@@ -3089,6 +3089,7 @@
         <a href="https://adsb.lol/" target="_blank" class="l-src">adsb.lol</a>
         <a href="https://adsb.fi/" target="_blank" class="l-src">adsb.fi</a>
         <a href="https://photon.komoot.io/" target="_blank" class="l-src">Photon (komoot)</a>
+        <a href="https://nominatim.openstreetmap.org/" target="_blank" class="l-src">Nominatim (OSM)</a>
         <a href="https://www.multikopterschule.de/Kontakt-Impressum/IMPRESSUM/" target="_blank"
           class="l-src">Impressum</a>
         <a href="https://www.michael-radeck.de" target="_blank" class="l-src">michael-radeck.de</a>
@@ -3347,6 +3348,7 @@
         <a href="https://adsb.lol/" target="_blank" class="l-src">adsb.lol</a>
         <a href="https://adsb.fi/" target="_blank" class="l-src">adsb.fi</a>
         <a href="https://photon.komoot.io/" target="_blank" class="l-src">Photon (komoot)</a>
+        <a href="https://nominatim.openstreetmap.org/" target="_blank" class="l-src">Nominatim (OSM)</a>
         <a href="https://www.multikopterschule.de/Kontakt-Impressum/IMPRESSUM/" target="_blank"
           class="l-src">Impressum</a>
         <a href="https://www.michael-radeck.de" target="_blank" class="l-src">michael-radeck.de</a>
@@ -3491,7 +3493,7 @@
   <script>
     'use strict';
 
-    const APP_VER = '26.10.118.6';
+    const APP_VER = '26.10.118.7';
     const APP_VERSION_CODE = 'v' + APP_VER;
 
     // [COUNTRY] Adapter-Layer für länderspezifische Datenquellen (Geozonen etc.)
@@ -3682,6 +3684,7 @@
         fzDesc: (rain, temp) => `${rain} mm Niederschlag bei ${temp} °C Bodentemperatur. Eisbildung auf Oberflächen und Drohne.`,
         fltcatExplainTitle: 'Flugkategorien erklärt', avBack: '← Zurück',
         geoUnavailable: 'Geolokalisierung nicht verfügbar.',
+        geoSearchUnavailable: 'Adresssuche derzeit nicht erreichbar. Bitte später erneut versuchen, einen Verlaufseintrag wählen oder den Standort-Knopf nutzen.',
         acAlt: 'Höhe', acGround: 'Boden', closeAria: 'Schließen', alarmIdle: '⚠️ Fluggerät in Alarmzone!',
         skyAlarmDesc: 'Echtzeit-Tiefflieger-Alarm und Geozonen-Karte — akustische und visuelle Warnung bei Annäherung von Luftfahrzeugen',
         alarmCraftCount: n => `${n} Fluggeräte`,
@@ -3879,6 +3882,7 @@
         fzDesc: (rain, temp) => `${rain} mm precipitation at ${temp} °C surface temperature. Ice formation on surfaces and drone.`,
         fltcatExplainTitle: 'Flight categories explained', avBack: '← Back',
         geoUnavailable: 'Geolocation not available.',
+        geoSearchUnavailable: 'Address search is currently unavailable. Please try again later, pick a recent place or use the location button.',
         acAlt: 'Altitude', acGround: 'Ground', closeAria: 'Close', alarmIdle: '⚠️ Aircraft in alarm zone!',
         skyAlarmDesc: 'Real-time low-altitude aircraft alarm and geozone map — acoustic and visual warning when aircraft approach',
         alarmCraftCount: n => `${n} aircraft`,
@@ -4072,6 +4076,7 @@
         fltcatExplainTitle: 'Catégories de vol expliquées',
         avBack: '← Retour',
         geoUnavailable: 'Géolocalisation indisponible.',
+        geoSearchUnavailable: 'La recherche d\'adresse est actuellement indisponible. Réessayez plus tard, choisissez un lieu récent ou utilisez le bouton de localisation.',
         acAlt: 'Altitude',
         acGround: 'Sol',
         closeAria: 'Fermer',
@@ -4269,6 +4274,7 @@
         fltcatExplainTitle: 'Categorías de vuelo explicadas',
         avBack: '← Atrás',
         geoUnavailable: 'Geolocalización no disponible.',
+        geoSearchUnavailable: 'La búsqueda de direcciones no está disponible en este momento. Inténtelo más tarde, elija un lugar reciente o use el botón de ubicación.',
         acAlt: 'Altitud',
         acGround: 'Suelo',
         closeAria: 'Cerrar',
@@ -4466,6 +4472,7 @@
         fltcatExplainTitle: 'Kategorie lotów wyjaśnione',
         avBack: '← Wstecz',
         geoUnavailable: 'Geolokalizacja niedostępna.',
+        geoSearchUnavailable: 'Wyszukiwanie adresów jest obecnie niedostępne. Spróbuj ponownie później, wybierz miejsce z historii lub użyj przycisku lokalizacji.',
         acAlt: 'Wysokość',
         acGround: 'Ziemia',
         closeAria: 'Zamknij',
@@ -4841,6 +4848,10 @@
     const KP_URL = 'https://kp.gfz.de/app/json/';
     const ADSB_URL = '/.netlify/functions/adsb';   // Proxy auf adsb.lol / adsb.fi (airplanes.live hat die API geschlossen)
     const PHOTON_URL = 'https://photon.komoot.io';
+    // Ausweichdienst für die Adresssuche, wenn Photon ausfällt. Nutzungsregeln (max. 1 Anfrage/s,
+    // keine Tippvorschläge): deshalb nur beim ausdrücklichen „Prüfen", nie im Autocomplete.
+    const NOMINATIM_URL = 'https://nominatim.openstreetmap.org';
+    const GEOCODE_TIMEOUT_MS = 6000;
     // Schweiz: geo.admin.ch (BGDI). WMS-Kachel-Layer fürs Overlay + Identify-REST-API
     // für die Punkt-Detailliste — beide CORS-offen, kein Proxy/Datei/Workflow nötig.
     const GEOADMIN_WMS_URL = 'https://wms.geo.admin.ch/';
@@ -5069,12 +5080,15 @@
     /* [J-GEOCODE] =======================================================
        GEOCODING / AUTOCOMPLETE
     ================================================================ */
-    async function geocode(q) {
+    // Photon (primär). Wirft bei Netzfehler, Zeitüberschreitung oder Nicht-2xx.
+    async function geocodePhoton(q) {
       const bbox = COUNTRY_BBOX[COUNTRY] || COUNTRY_BBOX.de;
       const cc = COUNTRY_CC[COUNTRY];
       const url = `${PHOTON_URL}/api/?q=${encodeURIComponent(q)}&lang=${_photonLang()}&limit=8`
         + `&bbox=${bbox}`;
-      const d = await (await fetch(url)).json();
+      const r = await safeFetch(url, GEOCODE_TIMEOUT_MS);
+      if (!r.ok) throw new Error('Photon: ' + r.status);
+      const d = await r.json();
       let feats = d.features || [];
       if (cc) {
         // Exakt aufs Zielland filtern; nur wenn dadurch nichts übrig bliebe, ungefiltert lassen.
@@ -5089,9 +5103,39 @@
       }));
     }
 
+    // Nominatim (Ausweichdienst), gleiches Ergebnisformat wie Photon. Wirft bei Fehlern.
+    async function geocodeNominatim(q) {
+      const cc = COUNTRY_CC[COUNTRY];
+      const url = `${NOMINATIM_URL}/search?q=${encodeURIComponent(q)}&format=jsonv2&addressdetails=1&limit=5`
+        + `&accept-language=${encodeURIComponent(LANG)}` + (cc ? `&countrycodes=${cc.toLowerCase()}` : '');
+      const r = await safeFetch(url, GEOCODE_TIMEOUT_MS);
+      if (!r.ok) throw new Error('Nominatim: ' + r.status);
+      const d = await r.json();
+      if (!Array.isArray(d)) throw new Error('Nominatim: bad response');
+      return d.map(x => {
+        const a = x.address || {};
+        const lat = parseFloat(x.lat), lon = parseFloat(x.lon);
+        const name = x.name || String(x.display_name || '').split(',')[0].trim();
+        return { lat, lon, display_name: [name, a.city || a.town || a.village || a.municipality, a.state]
+          .filter((v, i, arr) => v && arr.indexOf(v) === i).join(', ') };
+      }).filter(x => Number.isFinite(x.lat) && Number.isFinite(x.lon));
+    }
+
+    // Adresssuche. Mit fallback:true springt bei einem Photon-Ausfall Nominatim ein.
+    async function geocode(q, { fallback = false } = {}) {
+      try { return await geocodePhoton(q); }
+      catch (e) {
+        if (!fallback) throw e;
+        console.warn('Photon nicht erreichbar, weiche auf Nominatim aus:', e.message);
+        return await geocodeNominatim(q);
+      }
+    }
+
     async function reverseGeocode(lat, lon) {
       const url = `${PHOTON_URL}/reverse?lat=${lat}&lon=${lon}&lang=${_photonLang()}`;
-      const d = await (await fetch(url)).json();
+      const r = await safeFetch(url, GEOCODE_TIMEOUT_MS);
+      if (!r.ok) throw new Error('Photon: ' + r.status);
+      const d = await r.json();
       const p = d.features?.[0]?.properties || {};
       return [p.street || p.name, p.city || p.town || p.village, p.state]
         .filter(Boolean).join(', ') || `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
@@ -5626,14 +5670,14 @@
       if (S.lat == null) {
         showLoad('Standort wird gesucht…');
         try {
-          const r = await geocode(q);
+          const r = await geocode(q, { fallback: true });
           if (!r || !r.length) { hideLoad(); alert('Standort nicht gefunden.'); return; }
           S.lat = parseFloat(r[0].lat);
           S.lon = parseFloat(r[0].lon);
           S.gpsAltitudeM = S.gpsAltitudeAccuracyM = null;
           const pts = r[0].display_name.split(',');
           S.name = pts.slice(0, 3).join(',').trim();
-        } catch (e) { hideLoad(); alert('Fehler: ' + e.message); return; }
+        } catch (e) { hideLoad(); console.warn('Adresssuche:', e.message); alert(_t('geoSearchUnavailable')); return; }
       }
       saveToHistory(S.name, S.lat, S.lon);
       runCheck();

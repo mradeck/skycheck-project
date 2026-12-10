@@ -32,7 +32,7 @@ Wetter, Luftverkehr, METAR/TAF, Kp-Index und Geocoding sind überall identisch; 
 
 > Alle vierzehn sind **dasselbe** Deployment von `skycheck.html` aus diesem Repo, jeweils auf einer eigenen Netlify-Site ausgeliefert. Länder-Erkennung: Hostname (`skycheck-<xx>.netlify.app`) oder der URL-Parameter `?country=de|fr|at|ch|es|dk|ie|nl|pt|lu|no|ee|se|be`. Default: `de`. Jede Länder-Variante setzt zusätzlich die **UI-Sprache**, einen **Hauptstadt-Wahrzeichen-Suchhinweis** sowie eine **länderabhängige Adresssuche** voreingestellt.
 
-📦 **Aktuelle Version:** v26.10.118.6
+📦 **Aktuelle Version:** v26.10.118.7
 
 ---
 
@@ -75,6 +75,7 @@ Wetter, Luftverkehr, METAR/TAF, Kp-Index und Geocoding sind überall identisch; 
 | [NOAA SWPC](https://www.swpc.noaa.gov/) | Kp-Index Fallback | ✅ |
 | [adsb.lol](https://adsb.lol/) / [adsb.fi](https://adsb.fi/) | ADS-B Flugbewegungen | ❌ → Netlify Function `adsb.js` |
 | [Photon (Komoot)](https://photon.komoot.io/) | Geocoding / Ortssuche | ✅ |
+| [Nominatim (OSM)](https://nominatim.openstreetmap.org/) | Ausweichdienst für die Ortssuche bei Photon-Ausfall (nur bei „Prüfen“, nie für Tippvorschläge) | ✅ |
 | [Windy.com](https://www.windy.com/) | Externer Link für detaillierte Bewölkungsansicht | — |
 | **Geozonen 🇩🇪** [DiPUL / uas-betrieb.de](https://uas-betrieb.de/) | Drohnen-Luftraumzonen (WMS + GetFeatureInfo) | ✅ |
 | **Geozonen 🇫🇷** ED-269-Datensatz | Französische UAS-Zonen (`data/uas-zones-fr.json`) | via `zones-fr.js` |
@@ -257,6 +258,7 @@ netlify dev
 
 | Version | Änderung |
 |---|---|
+| v26.10.118.7 | 🔎 **Adresssuche hängt bei Photon-Ausfall nicht mehr.** Der öffentliche Photon-Geocoder (photon.komoot.io) war instabil; weil die Abfrage kein Zeitlimit hatte, konnte die Sanduhr nach der Adresseingabe endlos laufen. Adresssuche und Rückwärtssuche brechen jetzt nach 6 Sekunden ab. Fällt Photon beim Klick auf „Prüfen“ aus, springt Nominatim (OpenStreetMap) ein, beschränkt auf das aktive Land; Tippvorschläge nutzen Nominatim nie (Nutzungsregeln). Fallen beide Dienste aus, erscheint eine verständliche Meldung statt eines rohen Fehlertexts. Bekannte Grenzen: Die Rückwärtssuche (Standort-Knopf, Kartenklick) hat keinen Ausweichdienst und zeigt dann Koordinaten statt eines Ortsnamens; die Meldung „Standort nicht gefunden.“ ist in allen Sprachen deutsch. |
 | v26.10.118.6 | ✈️ **Hauptansicht warnt bei fehlenden Luftverkehrsdaten.** Bisher schaltete sich die Tiefflieger-Warnung der Hauptansicht bei einem Datenausfall still ab. Jetzt erscheint ein oranges Banner „Keine Luftverkehrsdaten – Tiefflieger-Warnung nicht aktiv“ ohne Ton, das sich schließen lässt; es erscheint an einem neuen Standort wieder und verschwindet, sobald Daten zurückkommen. Der Zurück-Knopf zur Startseite setzt Banner und Glocke jetzt zurück. |
 | v26.10.118.5 | ✈️ **Luftverkehr über adsb.lol/adsb.fi.** airplanes.live hat seine öffentliche API geschlossen, daher fehlte der Luftverkehr in allen Länder-Varianten, und die App zeigte den irreführenden Hinweis „Rate Limit“. Eine neue Netlify Function `adsb` fragt jetzt adsb.lol ab und fällt auf adsb.fi zurück. Die Meldung lautet nun „Luftverkehrsdaten derzeit nicht verfügbar“. Die Flugzeug-Alarm-Ansicht fragt alle 5 Sekunden ab, zeigt „Verbinde“, bis die ersten Daten da sind, und nach zwei fehlgeschlagenen Abfragen einen orangen Hinweis „Keine Luftverkehrsdaten – Flugzeug-Alarm nicht aktiv“, statt still zu versagen. Bekannte Grenze: Im Hauptfenster schaltet sich der Tiefflieger-Alarm bei einem Ausfall weiterhin still ab; nur die Karte „Luftverkehr“ zeigt den Ausfall. |
 | v26.10.118.4 | 🇩🇪 **Höhengitter: aktives temporäres Flugverbot hat Vorrang; wöchentlicher DiPUL-Schema-Wächter.** Aktive temporäre Flugverbote (U_NFZ, WFS `dipul:temporaere_betriebseinschraenkungen`) liegen als eigener roter Vektor-Layer über dem Raster, statt Zellen zu färben (kleine Zonen fielen durchs Raster). Der Hover nennt im aktiven Flugverbot „Temporäres Flugverbot · <Name>“ statt einer Flughöhe. Die Liste wird über die gesamte CTR-Fläche abgefragt und bei jedem Check aktualisiert, ohne das Raster neu aufzubauen. Schlägt der Abruf fehl, bleiben die bekannten Zonen, und Legende sowie Hover zeigen „Temporäre Flugverbote nicht prüfbar“. Bekannte Grenze: Die Inaktiv-Ebene ist nur per WMS abrufbar; eine Zeile, die die Zonenliste als aktiv wertet, ist dem Hover und dem Vektor-Layer deshalb unbekannt. Neu: `.github/workflows/check-dipul-schema.yml` und `scripts/check-dipul-schema.mjs` (mittwochs 06:23 UTC, ohne Artefakte und Cache) prüfen Felder, Ebenen, Werte, GetFeatureInfo-Pfad und BBOX-Reihenfolge. Ein roter Lauf ist der Alarm (Schemaänderung, Blockade, Totalausfall); ein Teilausfall ist nur eine Warnung. |

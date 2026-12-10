@@ -32,7 +32,7 @@ Pogoda, ruch lotniczy, METAR/TAF, indeks Kp i geokodowanie są identyczne wszęd
 
 > Wszystkie czternaście to **to samo** wdrożenie pliku `skycheck.html` z tego repozytorium, każde serwowane na własnej witrynie Netlify. Wykrywanie kraju: nazwa hosta (`skycheck-<xx>.netlify.app`) lub parametr URL `?country=de|fr|at|ch|es|dk|ie|nl|pt|lu|no|ee|se|be`. Domyślnie: `de`. Każdy wariant krajowy dodatkowo ustawia wstępnie **język interfejsu**, **wskazówkę wyszukiwania z punktem orientacyjnym stolicy** oraz **wyszukiwanie adresów ograniczone do danego kraju**.
 
-📦 **Aktualna wersja:** v26.10.118.6
+📦 **Aktualna wersja:** v26.10.118.7
 
 ---
 
@@ -75,6 +75,7 @@ Pogoda, ruch lotniczy, METAR/TAF, indeks Kp i geokodowanie są identyczne wszęd
 | [NOAA SWPC](https://www.swpc.noaa.gov/) | Zapasowy indeks Kp | ✅ |
 | [adsb.lol](https://adsb.lol/) / [adsb.fi](https://adsb.fi/) | Ruch ADS-B | ❌ → Netlify Function `adsb.js` |
 | [Photon (Komoot)](https://photon.komoot.io/) | Geokodowanie / wyszukiwanie miejsc | ✅ |
+| [Nominatim (OSM)](https://nominatim.openstreetmap.org/) | Zapasowe geokodowanie przy awarii Photon (tylko po kliknięciu „Sprawdź”, nigdy dla podpowiedzi) | ✅ |
 | [Windy.com](https://www.windy.com/) | Link zewnętrzny do szczegółowego widoku zachmurzenia | — |
 | **Geostrefy 🇩🇪** [DiPUL / uas-betrieb.de](https://uas-betrieb.de/) | Strefy przestrzeni powietrznej dla dronów (WMS + GetFeatureInfo) | ✅ |
 | **Geostrefy 🇫🇷** zbiór danych ED-269 | francuskie strefy UAS (`data/uas-zones-fr.json`) | via `zones-fr.js` |
@@ -257,6 +258,7 @@ netlify dev
 
 | Wersja | Zmiana |
 |---|---|
+| v26.10.118.7 | 🔎 **Wyszukiwanie adresów nie zawiesza się już przy awarii Photon.** Publiczny geokoder Photon (photon.komoot.io) działał niestabilnie; ponieważ zapytanie nie miało limitu czasu, wskaźnik ładowania mógł kręcić się bez końca po wpisaniu adresu. Wyszukiwanie adresu i wyszukiwanie odwrotne są teraz przerywane po 6 sekundach. Jeśli Photon zawiedzie po kliknięciu „Sprawdź”, zastępuje go Nominatim (OpenStreetMap), ograniczony do aktywnego kraju; podpowiedzi podczas pisania nigdy nie korzystają z Nominatim (zasady użytkowania). Gdy zawiodą obie usługi, pojawia się zrozumiały komunikat zamiast surowego tekstu błędu. Znane ograniczenia: wyszukiwanie odwrotne (przycisk lokalizacji, kliknięcie mapy) nie ma usługi zapasowej i pokazuje współrzędne; komunikat „Standort nicht gefunden.” jest po niemiecku we wszystkich językach. |
 | v26.10.118.6 | ✈️ **Widok główny ostrzega, gdy brakuje danych o ruchu lotniczym.** Dotąd alarm niskich lotów w widoku głównym wyłączał się po cichu przy awarii danych. Teraz pojawia się pomarańczowy baner „Brak danych o ruchu lotniczym – ostrzeżenie o niskich lotach nieaktywne”, bez dźwięku, który można zamknąć; wraca w nowej lokalizacji i znika, gdy dane wracają. Powrót na stronę startową resetuje teraz baner alarmu i dzwonek. |
 | v26.10.118.5 | ✈️ **Ruch lotniczy przez adsb.lol/adsb.fi.** airplanes.live zamknął swoje publiczne API, więc ruch lotniczy brakował we wszystkich wariantach krajowych, a aplikacja pokazywała mylący komunikat „rate limit”. Nowa funkcja Netlify `adsb` pyta teraz adsb.lol i w razie potrzeby przechodzi na adsb.fi. Komunikat brzmi teraz „Dane o ruchu lotniczym są obecnie niedostępne”. Widok alarmu samolotów odpytuje co 5 sekund, pokazuje „Łączenie”, aż pojawią się pierwsze dane, a po dwóch nieudanych zapytaniach z rzędu pomarańczowy baner „Brak danych o ruchu lotniczym – alarm samolotów nieaktywny” zamiast cichej awarii. Znana granica: w widoku głównym alarm niskich lotów nadal wyłącza się cicho przy braku danych; tylko karta „Ruch lotniczy” pokazuje awarię. |
 | v26.10.118.4 | 🇩🇪 **Siatka wysokości: aktywna tymczasowa strefa zakazu lotów ma pierwszeństwo; cotygodniowe sprawdzenie schematu DiPUL.** Aktywne tymczasowe strefy zakazu lotów (U_NFZ, WFS `dipul:temporaere_betriebseinschraenkungen`) są teraz osobną czerwoną warstwą wektorową nad rastrem, zamiast kolorować komórki (małe strefy wypadały między oczkami). Dymek po najechaniu pokazuje „Tymczasowa strefa zakazu lotów · <nazwa>” zamiast wysokości. Lista jest pobierana dla całego obszaru CTR i odświeżana przy każdym sprawdzeniu bez przebudowy rastra. Gdy pobieranie się nie powiedzie, znane strefy pozostają, a legenda i dymek pokazują „Nie sprawdzono tymczasowych stref zakazu”. Znane ograniczenie: `inaktive_temporaere_betriebseinschraenkungen` jest dostępna tylko przez WMS, więc wiersz, który lista stref uznaje za aktywny, jest nieznany dymkowi i warstwie wektorowej. Nowe: `.github/workflows/check-dipul-schema.yml` i `scripts/check-dipul-schema.mjs` (środy 06:23 UTC, bez artefaktów i cache) sprawdzają pola, warstwy, wartości, ścieżkę GetFeatureInfo i kolejność BBOX. Czerwony przebieg to alarm (zmiana schematu, blokada lub całkowita awaria); częściowa awaria to tylko ostrzeżenie. |

@@ -32,7 +32,7 @@ Weather, air traffic, METAR/TAF, Kp-index and geocoding are identical everywhere
 
 > All fourteen are the **same** deployment of `skycheck.html` from this repo, each served on its own Netlify site. Country detection: hostname (`skycheck-<xx>.netlify.app`) or the URL parameter `?country=de|fr|at|ch|es|dk|ie|nl|pt|lu|no|ee|se|be`. Default: `de`. Each country variant also presets the **UI language**, a **capital-landmark search hint**, and **country-scoped address search**.
 
-📦 **Current version:** v26.10.118.6
+📦 **Current version:** v26.10.118.7
 
 Version format: `vYY.MM.major.subversion`, matching PointCloud Manager. The
 existing sequential SkyCheck release is the `major` component; feature
@@ -81,6 +81,7 @@ the app header.
 | [NOAA SWPC](https://www.swpc.noaa.gov/) | Kp-index fallback | ✅ |
 | [adsb.lol](https://adsb.lol/) / [adsb.fi](https://adsb.fi/) | ADS-B flight movements | ❌ → Netlify Function `adsb.js` |
 | [Photon (Komoot)](https://photon.komoot.io/) | Geocoding / location search | ✅ |
+| [Nominatim (OSM)](https://nominatim.openstreetmap.org/) | Geocoding fallback when Photon is down (only on "Check", never for type-ahead) | ✅ |
 | [Windy.com](https://www.windy.com/) | External link for detailed cloud view | — |
 | **Geo-zones 🇩🇪** [DiPUL / uas-betrieb.de](https://uas-betrieb.de/) | Drone airspace zones (WMS + GetFeatureInfo) | ✅ |
 | **Geo-zones 🇫🇷** ED-269 dataset | French UAS zones (`data/uas-zones-fr.json`) | via `zones-fr.js` |
@@ -264,6 +265,7 @@ netlify dev
 
 | Version | Change |
 |---|---|
+| v26.10.118.7 | 🔎 **Address search no longer hangs when Photon is down.** The public Photon geocoder (photon.komoot.io) was unstable; because the lookup had no time limit, the loading spinner could run forever after entering an address. Address search and reverse lookup now stop after 6 seconds. If Photon fails when "Check" is pressed, Nominatim (OpenStreetMap) takes over, restricted to the active country; type-ahead suggestions never use Nominatim (usage policy). If both services fail, a clear message appears instead of a raw error text. Known limits: the reverse lookup (location button, map click) has no fallback and shows coordinates instead of a place name; the message "Standort nicht gefunden." is German in all languages. |
 | v26.10.118.6 | ✈️ **Main view warns when air traffic data is missing.** Until now the low-flyer alarm of the main view switched itself off silently during a data outage. It now shows an amber banner "No air traffic data – low-flyer warning not active", without sound, which can be dismissed; it reappears at a new location and disappears when data returns. Going back to the start page now resets the alarm banner and the bell. |
 | v26.10.118.5 | ✈️ **Air traffic via adsb.lol/adsb.fi.** Airplanes.live closed its public API, so live air traffic was missing in all country variants and the app showed a misleading "rate limit" message. A new Netlify function `adsb` now queries adsb.lol and falls back to adsb.fi. The message now reads "Air traffic data currently unavailable". The aircraft alarm view polls every 5 seconds, shows "Connecting" until the first data arrives, and shows an orange banner "No air traffic data – aircraft alarm not active" after two failed polls instead of failing silently. Known limit: in the main view the low-flyer alarm still switches off silently during an outage; only the air traffic card shows it. |
 | v26.10.118.4 | 🇩🇪 **Height grid: an active temporary no-fly zone takes precedence; weekly DiPUL schema check.** Active temporary no-fly zones (U_NFZ, WFS `dipul:temporaere_betriebseinschraenkungen`) now appear as a separate red vector layer above the raster instead of coloured cells (small zones fell through the raster). The hover shows "Temporary no-fly zone · <name>" instead of a height. The list is queried for the whole CTR area and refreshed on every check without rebuilding the raster. If the fetch fails, known zones stay, and the legend and hover show "Temporary no-fly zones could not be checked". Known limit: `inaktive_temporaere_betriebseinschraenkungen` is WMS-only, so a row that the zone list treats as active is unknown to the hover and the vector layer. New: `.github/workflows/check-dipul-schema.yml` and `scripts/check-dipul-schema.mjs` (Wednesdays 06:23 UTC, no artifacts or cache) check fields, layers, values, the GetFeatureInfo path and the bbox order. A red run is the alarm (schema change, block or total outage); a partial outage is a warning only. |

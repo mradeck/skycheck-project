@@ -12,6 +12,8 @@
 
 **Kein API-Key erforderlich · CORS erlaubt · kostenlos**
 
+**Verfügbarkeit:** Öffentlicher Demo-Server ohne Verfügbarkeitszusage. Seit v26.10.118.7 laufen alle Photon-Abfragen mit 6 s Zeitlimit; fällt Photon beim Klick auf „Prüfen“ aus, springt Nominatim ein (`https://nominatim.openstreetmap.org/search?q=…&format=jsonv2&addressdetails=1&limit=5&countrycodes=<cc>`). Nominatim wird wegen seiner Nutzungsregeln (max. 1 Anfrage/s, keine Tippvorschläge) nie für das Autocomplete und nicht für die Rückwärtssuche verwendet.
+
 ### Vorwärts-Geocoding (Freitext-Suche)
 
 ```
@@ -646,6 +648,7 @@ GET /.netlify/functions/notam-be
 | Dienst          | URL-Basis                              | CORS | Auth | Limit     |
 |-----------------|----------------------------------------|------|------|-----------|
 | Photon (Komoot) | `photon.komoot.io`                     | ✅   | –    | Fair Use  |
+| Nominatim (OSM) | `nominatim.openstreetmap.org` (Ausweichdienst) | ✅ | – | max. 1 Anfrage/s |
 | DWD BrightSky   | `api.brightsky.dev/weather`            | ✅   | –    | kostenlos |
 | GFZ Potsdam Kp  | `kp.gfz.de/app/json/`                  | ❌   | –    | kostenlos |
 | NOAA SWPC       | `services.swpc.noaa.gov`               | ✅   | –    | kostenlos |
