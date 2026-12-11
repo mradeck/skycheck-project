@@ -649,6 +649,7 @@ GET /.netlify/functions/notam-be
 |-----------------|----------------------------------------|------|------|-----------|
 | Photon (Komoot) | `photon.komoot.io`                     | ✅   | –    | Fair Use  |
 | Nominatim (OSM) | `nominatim.openstreetmap.org` (Ausweichdienst) | ✅ | – | max. 1 Anfrage/s |
+| Open-Meteo Ortssuche | `geocoding-api.open-meteo.com/v1/search` (Ortsmitten, seit v26.12.119.0) | ✅ | – | Fair Use |
 | DWD BrightSky   | `api.brightsky.dev/weather`            | ✅   | –    | kostenlos |
 | GFZ Potsdam Kp  | `kp.gfz.de/app/json/`                  | ❌   | –    | kostenlos |
 | NOAA SWPC       | `services.swpc.noaa.gov`               | ✅   | –    | kostenlos |

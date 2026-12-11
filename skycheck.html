@@ -3083,7 +3083,7 @@
         <a href="ctr-hoehenregeln.html" target="_blank" rel="noopener" class="l-src l-src-feature">📐 CTR-Höhenregeln</a>
         <span id="l-src-zones-landing" style="display:contents"></span>
         <a href="https://brightsky.dev/" target="_blank" class="l-src">DWD · Bright Sky</a>
-        <a href="https://open-meteo.com/" target="_blank" rel="noopener" class="l-src">Open-Meteo · Punkthöhe</a>
+        <a href="https://open-meteo.com/" target="_blank" rel="noopener" class="l-src">Open-Meteo · Punkthöhe · Ortssuche</a>
         <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener" class="l-src">Terrain Tiles (AWS) · Höhengitter</a>
         <a href="https://kp.gfz.de/" target="_blank" class="l-src">GFZ Kp-Index</a>
         <a href="https://adsb.lol/" target="_blank" class="l-src">adsb.lol</a>
@@ -3342,7 +3342,7 @@
       <div class="l-sources" style="margin-top: 0;">
         <span id="l-src-zones-results" style="display:contents"></span>
         <a href="https://brightsky.dev/" target="_blank" class="l-src">DWD · Bright Sky</a>
-        <a href="https://open-meteo.com/" target="_blank" rel="noopener" class="l-src">Open-Meteo · Punkthöhe</a>
+        <a href="https://open-meteo.com/" target="_blank" rel="noopener" class="l-src">Open-Meteo · Punkthöhe · Ortssuche</a>
         <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener" class="l-src">Terrain Tiles (AWS) · Höhengitter</a>
         <a href="https://kp.gfz.de/" target="_blank" class="l-src">GFZ Kp-Index</a>
         <a href="https://adsb.lol/" target="_blank" class="l-src">adsb.lol</a>
@@ -3493,7 +3493,7 @@
   <script>
     'use strict';
 
-    const APP_VER = '26.10.118.9';
+    const APP_VER = '26.12.119.0';
     const APP_VERSION_CODE = 'v' + APP_VER;
 
     // [COUNTRY] Adapter-Layer für länderspezifische Datenquellen (Geozonen etc.)
@@ -3684,6 +3684,9 @@
         fzDesc: (rain, temp) => `${rain} mm Niederschlag bei ${temp} °C Bodentemperatur. Eisbildung auf Oberflächen und Drohne.`,
         fltcatExplainTitle: 'Flugkategorien erklärt', avBack: '← Zurück',
         geoUnavailable: 'Geolokalisierung nicht verfügbar.',
+        geoCenter: 'Ortsmitte', rescueCenters: 'Zur Ortsmitte springen',
+        rescueNotFound: 'Adresse nicht gefunden. Stattdessen einen Ort wählen und den Punkt auf der Karte anklicken:',
+        rescueDown: 'Adresssuche derzeit nicht erreichbar. Stattdessen einen Ort wählen und den Punkt auf der Karte anklicken:',
         geoNoSuggest: 'Vorschläge derzeit nicht verfügbar. Adresse ausschreiben und Enter oder „Prüfen“ drücken.',
         geoNotFound: 'Standort nicht gefunden. Bitte Ort oder Adresse ausschreiben, zum Beispiel „Marienplatz München“.',
         geoSearchUnavailable: 'Adresssuche derzeit nicht erreichbar. Bitte später erneut versuchen, einen Verlaufseintrag wählen oder den Standort-Knopf nutzen.',
@@ -3884,6 +3887,9 @@
         fzDesc: (rain, temp) => `${rain} mm precipitation at ${temp} °C surface temperature. Ice formation on surfaces and drone.`,
         fltcatExplainTitle: 'Flight categories explained', avBack: '← Back',
         geoUnavailable: 'Geolocation not available.',
+        geoCenter: 'town centre', rescueCenters: 'Jump to a town centre',
+        rescueNotFound: 'Address not found. Pick a place instead and click the point on the map:',
+        rescueDown: 'Address search is currently unavailable. Pick a place instead and click the point on the map:',
         geoNoSuggest: 'Suggestions are currently unavailable. Type the full address and press Enter or "Check".',
         geoNotFound: 'Location not found. Please spell out the place or address, for example "Marienplatz München".',
         geoSearchUnavailable: 'Address search is currently unavailable. Please try again later, pick a recent place or use the location button.',
@@ -4080,6 +4086,9 @@
         fltcatExplainTitle: 'Catégories de vol expliquées',
         avBack: '← Retour',
         geoUnavailable: 'Géolocalisation indisponible.',
+        geoCenter: 'centre-ville', rescueCenters: 'Aller au centre d\'une localité',
+        rescueNotFound: 'Adresse introuvable. Choisissez plutôt un lieu, puis cliquez sur le point sur la carte :',
+        rescueDown: 'La recherche d\'adresse est actuellement indisponible. Choisissez plutôt un lieu, puis cliquez sur le point sur la carte :',
         geoNoSuggest: 'Suggestions actuellement indisponibles. Saisissez l\'adresse complète puis appuyez sur Entrée ou « Vérifier ».',
         geoNotFound: 'Lieu introuvable. Veuillez écrire le lieu ou l\'adresse en entier, par exemple « Marienplatz München ».',
         geoSearchUnavailable: 'La recherche d\'adresse est actuellement indisponible. Réessayez plus tard, choisissez un lieu récent ou utilisez le bouton de localisation.',
@@ -4280,6 +4289,9 @@
         fltcatExplainTitle: 'Categorías de vuelo explicadas',
         avBack: '← Atrás',
         geoUnavailable: 'Geolocalización no disponible.',
+        geoCenter: 'centro', rescueCenters: 'Ir al centro de una localidad',
+        rescueNotFound: 'Dirección no encontrada. Elija un lugar y pulse el punto en el mapa:',
+        rescueDown: 'La búsqueda de direcciones no está disponible en este momento. Elija un lugar y pulse el punto en el mapa:',
         geoNoSuggest: 'Sugerencias no disponibles en este momento. Escriba la dirección completa y pulse Intro o «Comprobar».',
         geoNotFound: 'Ubicación no encontrada. Escriba el lugar o la dirección completos, por ejemplo «Marienplatz München».',
         geoSearchUnavailable: 'La búsqueda de direcciones no está disponible en este momento. Inténtelo más tarde, elija un lugar reciente o use el botón de ubicación.',
@@ -4480,6 +4492,9 @@
         fltcatExplainTitle: 'Kategorie lotów wyjaśnione',
         avBack: '← Wstecz',
         geoUnavailable: 'Geolokalizacja niedostępna.',
+        geoCenter: 'centrum', rescueCenters: 'Przejdź do centrum miejscowości',
+        rescueNotFound: 'Nie znaleziono adresu. Wybierz miejscowość i kliknij punkt na mapie:',
+        rescueDown: 'Wyszukiwanie adresów jest obecnie niedostępne. Wybierz miejscowość i kliknij punkt na mapie:',
         geoNoSuggest: 'Podpowiedzi są obecnie niedostępne. Wpisz pełny adres i naciśnij Enter lub „Sprawdź”.',
         geoNotFound: 'Nie znaleziono lokalizacji. Wpisz pełną nazwę miejsca lub adres, na przykład „Marienplatz München”.',
         geoSearchUnavailable: 'Wyszukiwanie adresów jest obecnie niedostępne. Spróbuj ponownie później, wybierz miejsce z historii lub użyj przycisku lokalizacji.',
@@ -4862,6 +4877,10 @@
     // keine Tippvorschläge): deshalb nur beim ausdrücklichen „Prüfen", nie im Autocomplete.
     const NOMINATIM_URL = 'https://nominatim.openstreetmap.org';
     const GEOCODE_TIMEOUT_MS = 6000;
+    // Ortssuche (nur Städte/Gemeinden mit Mittelpunkt, keine Straßen): Grundlage für den Sprung zur
+    // Ortsmitte, wenn eine Adresse nicht gefunden wird oder die Adresssuche gestört ist.
+    const PLACE_SEARCH_URL = 'https://geocoding-api.open-meteo.com/v1/search';
+    const PLACE_TIMEOUT_MS = 4000;
     const NOMINATIM_GAP_MS = 1100;   // Abstand zwischen zwei Nominatim-Anfragen (Regel: max. 1 pro Sekunde)
     // Schweiz: geo.admin.ch (BGDI). WMS-Kachel-Layer fürs Overlay + Identify-REST-API
     // für die Punkt-Detailliste — beide CORS-offen, kein Proxy/Datei/Workflow nötig.
@@ -4980,12 +4999,32 @@
       localStorage.setItem(HIST_KEY,
         JSON.stringify(getHistory().filter(e => e.name !== name)));
     }
+    // Gemerkte Ortsmitten (Notfall-Auswahl): wird bei erfolgreichen Suchen gefüllt und funktioniert
+    // auch dann, wenn kein Suchdienst erreichbar ist. Nur im Browser dieses Geräts gespeichert.
+    const CENTER_KEY = 'skycheck-city-centers';
+    const CENTER_MAX = 10;
+    const CENTER_NEAR_KM = 30;
+    function getCenters() {
+      try {
+        const c = JSON.parse(localStorage.getItem(CENTER_KEY) || '[]');
+        return Array.isArray(c) ? c.filter(e => e && typeof e.name === 'string' && Number.isFinite(e.lat) && Number.isFinite(e.lon)) : [];
+      } catch { return []; }
+    }
+    function rememberCenter(c) {
+      if (!c || !c.name || !Number.isFinite(+c.lat) || !Number.isFinite(+c.lon)) return;
+      const entry = { name: String(c.name), region: String(c.region || ''), lat: +c.lat, lon: +c.lon };
+      const rest = getCenters().filter(e => _acDistKm(e.lat, e.lon, entry.lat, entry.lon) > 1);
+      try { localStorage.setItem(CENTER_KEY, JSON.stringify([entry, ...rest].slice(0, CENTER_MAX))); } catch { /* Speicher voll/gesperrt */ }
+    }
+    function histItemsHtml(h) {
+      const lbl = (typeof LANG !== 'undefined') ? (HIST_LBL[LANG] || HIST_LBL.de) : HIST_LBL.de;
+      return `<div class="sug-hist-label">${escapeHtml(lbl)}</div>` +
+        h.map(e => { const n = escapeHtml(e.name); return `<div class="sug-item sug-hist-item" data-lat="${escapeHtml(e.lat)}" data-lon="${escapeHtml(e.lon)}" data-name="${n}"><span>${n}</span><button class="sug-hist-del" data-name="${n}" title="Entfernen">×</button></div>`; }).join('');
+    }
     function showHistory() {
       const h = getHistory();
       if (!h.length) { $sugs.classList.remove('open'); return; }
-      const lbl = (typeof LANG !== 'undefined') ? (HIST_LBL[LANG] || HIST_LBL.de) : HIST_LBL.de;
-      $sugs.innerHTML = `<div class="sug-hist-label">${escapeHtml(lbl)}</div>` +
-        h.map(e => { const n = escapeHtml(e.name); return `<div class="sug-item sug-hist-item" data-lat="${escapeHtml(e.lat)}" data-lon="${escapeHtml(e.lon)}" data-name="${n}"><span>${n}</span><button class="sug-hist-del" data-name="${n}" title="Entfernen">×</button></div>`; }).join('');
+      $sugs.innerHTML = histItemsHtml(h);
       $sugs.classList.add('open');
     }
 
@@ -5167,6 +5206,85 @@
       }
     }
 
+    // Eine Anfrage an die Ortssuche. Liefert Orte mit Mittelpunkt, einwohnerstärkste zuerst. Wirft bei Fehlern.
+    async function placeSearch(name, count = 5) {
+      const cc = COUNTRY_CC[COUNTRY];
+      const url = `${PLACE_SEARCH_URL}?name=${encodeURIComponent(name)}&count=${count}&language=${encodeURIComponent(LANG)}`
+        + (cc ? `&countryCode=${cc}` : '');
+      const r = await safeFetch(url, PLACE_TIMEOUT_MS);
+      if (!r.ok) throw new Error('Ortssuche: ' + r.status);
+      const d = await r.json();
+      return (Array.isArray(d.results) ? d.results : []).map(x => ({
+        name: String(x.name || ''), region: String(x.admin1 || ''),
+        lat: Number(x.latitude), lon: Number(x.longitude), population: Number(x.population) || 0,
+      })).filter(x => x.name && Number.isFinite(x.lat) && Number.isFinite(x.lon));
+    }
+
+    const _geoNorm = v => String(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    // Wörter, die fast immer Teil eines Straßen- oder Objektnamens sind und keinen Ort bezeichnen.
+    const _STREET_WORD = /^(am|an|auf|der|die|das|im|in|bei|von|vom|zum|zur|str|platz|weg|allee|gasse|rue|calle|plaza|street|road|ulica|tor|hbf|bahnhof|kirche|schloss|dom|park)$|(stra(ß|ss)e|str|platz|gasse|allee)$/;
+
+    // Sucht in einer Adresseingabe nach Ortsnamen (vom Ende her, höchstens maxReq Anfragen, parallel).
+    // Liefert bis zu drei Orte. Einzelwörter zählen nur, wenn der Ortsname mit ihnen beginnt und der Ort
+    // nicht winzig ist (sonst würden Straßenwörter zufällige Weiler treffen). Wirft nie.
+    async function detectPlaces(q, maxReq = 3) {
+      const toks = String(q).split(/[\s,()]+/).map(t => t.replace(/\.+$/, ''))
+        .filter(t => t.length >= 3 && !/^\d/.test(t) && !_STREET_WORD.test(_geoNorm(t)));
+      const cands = [];
+      if (toks.length >= 2) cands.push({ text: toks.slice(-2).join(' '), pair: true });
+      for (let i = toks.length - 1; i >= 0 && cands.length < maxReq; i--) cands.push({ text: toks[i], pair: false });
+      const found = await Promise.all(cands.map(async c => {
+        try {
+          const hit = (await placeSearch(c.text, 3))[0];
+          if (!hit) return null;
+          const a = _geoNorm(hit.name), b = _geoNorm(c.text);
+          if (c.pair) return a === b ? hit : null;
+          return a === b || (a.startsWith(b) && hit.population >= 500) ? hit : null;
+        } catch { return null; }
+      }));
+      const out = [];
+      for (const h of found) if (h && !out.some(o => _acDistKm(o.lat, o.lon, h.lat, h.lon) < 1)) out.push(h);
+      return out.slice(0, 3);
+    }
+
+    // Merkt sich nach einer erfolgreichen Suche die Ortsmitte der gefundenen Stadt (im Hintergrund,
+    // höchstens zwei Anfragen, keine bei bereits bekannter Stadt). Fehler bleiben folgenlos.
+    async function learnCenter(displayName, lat, lon) {
+      try {
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+        if (getCenters().some(c => _acDistKm(c.lat, c.lon, lat, lon) < CENTER_NEAR_KM)) return;
+        const parts = String(displayName || '').split(',').map(t => t.trim()).filter(Boolean);
+        const names = parts.length >= 3 ? [parts[1]] : parts.slice(0, 2);
+        for (const n of names) {
+          const hit = (await placeSearch(n, 3)).find(h => _acDistKm(h.lat, h.lon, lat, lon) < CENTER_NEAR_KM);
+          if (hit) { rememberCenter(hit); return; }
+        }
+      } catch { /* Ortssuche nicht erreichbar */ }
+    }
+
+    const centerItemHtml = c => {
+      const n = escapeHtml(c.name), reg = escapeHtml(c.region || ''), lbl = escapeHtml(_t('geoCenter'));
+      return `<div class="sug-item" data-center="1" data-lat="${escapeHtml(c.lat)}" data-lon="${escapeHtml(c.lon)}"
+                data-city="${n}" data-region="${reg}" data-name="${n} (${lbl})"><strong>${n}</strong>${reg ? ', ' + reg : ''} · ${lbl}</div>`;
+    };
+    const hintHtml = text => `<div class="sug-hint" style="padding:10px 14px;font-size:.85em;opacity:.8">${escapeHtml(text)}</div>`;
+
+    // Auswahlliste statt Fehlermeldung: erkannte Orte der Eingabe, gemerkte Ortsmitten, Verlauf.
+    // kind: 'notFound' (kein Treffer) oder 'down' (Adresssuche nicht erreichbar).
+    async function showRescue(q, kind) {
+      const places = await detectPlaces(q, 3);
+      const centers = [...places, ...getCenters().filter(c => !places.some(p => _acDistKm(p.lat, p.lon, c.lat, c.lon) < 1))];
+      const hist = getHistory();
+      if (!centers.length && !hist.length) {
+        $sugs.innerHTML = hintHtml(_t(kind === 'down' ? 'geoSearchUnavailable' : 'geoNotFound'));
+      } else {
+        $sugs.innerHTML = hintHtml(_t(kind === 'down' ? 'rescueDown' : 'rescueNotFound'))
+          + (centers.length ? `<div class="sug-hist-label">${escapeHtml(_t('rescueCenters'))}</div>` + centers.map(centerItemHtml).join('') : '')
+          + (hist.length ? histItemsHtml(hist) : '');
+      }
+      $sugs.classList.add('open');
+    }
+
     async function reverseGeocode(lat, lon) {
       const url = `${PHOTON_URL}/reverse?lat=${lat}&lon=${lon}&lang=${_photonLang()}`;
       const r = await safeFetch(url, GEOCODE_TIMEOUT_MS);
@@ -5205,7 +5323,10 @@
           if (seq !== acSeq) return;
           // Vorschlagsdienst (Photon) nicht erreichbar: statt „nichts passiert" ein Hinweis, dass die
           // ausgeschriebene Adresse mit Enter bzw. „Prüfen" trotzdem gesucht wird (Ausweichdienst).
-          $sugs.innerHTML = `<div class="sug-hint" style="padding:10px 14px;font-size:.85em;opacity:.8">${escapeHtml(_t('geoNoSuggest'))}</div>`;
+          // Dazu Ortsvorschläge aus der Ortssuche (nur Ortsmitten, keine Straßen).
+          const places = await detectPlaces(q, 2);
+          if (seq !== acSeq) return;
+          $sugs.innerHTML = hintHtml(_t('geoNoSuggest')) + places.map(centerItemHtml).join('');
           $sugs.classList.add('open');
         }
       }, 380);
@@ -5223,7 +5344,9 @@
       S.name = item.dataset.name;
       $input.value = S.name;
       $sugs.classList.remove('open');
-      saveToHistory(S.name, S.lat, S.lon);
+      // Ortsmitten stehen in ihrer eigenen Liste und kommen nicht zusätzlich in den Suchverlauf.
+      if (item.dataset.center) rememberCenter({ name: item.dataset.city, region: item.dataset.region, lat: S.lat, lon: S.lon });
+      else { learnCenter(S.name, S.lat, S.lon); saveToHistory(S.name, S.lat, S.lon); }
       runCheck();
     });
 
@@ -5709,17 +5832,21 @@
     async function doCheck() {
       const q = $input.value.trim();
       if (!q) return;
+      // Laufende Tippvorschlags-Abfrage verwerfen: ihre späte Antwort würde sonst die Auswahlliste
+      // (showRescue) wieder schließen oder überschreiben.
+      clearTimeout(acTimer); ++acSeq;
       if (S.lat == null) {
         showLoad('Standort wird gesucht…');
         try {
           const r = await geocode(q, { fallback: true });
-          if (!r || !r.length) { hideLoad(); alert(_t('geoNotFound')); return; }
+          if (!r || !r.length) { await showRescue(q, 'notFound'); hideLoad(); return; }
           S.lat = parseFloat(r[0].lat);
           S.lon = parseFloat(r[0].lon);
           S.gpsAltitudeM = S.gpsAltitudeAccuracyM = null;
           const pts = r[0].display_name.split(',');
           S.name = pts.slice(0, 3).join(',').trim();
-        } catch (e) { hideLoad(); console.warn('Adresssuche:', e.message); alert(_t('geoSearchUnavailable')); return; }
+          learnCenter(S.name, S.lat, S.lon);
+        } catch (e) { console.warn('Adresssuche:', e.message); await showRescue(q, 'down'); hideLoad(); return; }
       }
       saveToHistory(S.name, S.lat, S.lon);
       runCheck();

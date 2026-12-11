@@ -32,7 +32,7 @@ Pogoda, ruch lotniczy, METAR/TAF, indeks Kp i geokodowanie są identyczne wszęd
 
 > Wszystkie czternaście to **to samo** wdrożenie pliku `skycheck.html` z tego repozytorium, każde serwowane na własnej witrynie Netlify. Wykrywanie kraju: nazwa hosta (`skycheck-<xx>.netlify.app`) lub parametr URL `?country=de|fr|at|ch|es|dk|ie|nl|pt|lu|no|ee|se|be`. Domyślnie: `de`. Każdy wariant krajowy dodatkowo ustawia wstępnie **język interfejsu**, **wskazówkę wyszukiwania z punktem orientacyjnym stolicy** oraz **wyszukiwanie adresów ograniczone do danego kraju**.
 
-📦 **Aktualna wersja:** v26.10.118.9
+📦 **Aktualna wersja:** v26.12.119.0
 
 ---
 
@@ -76,6 +76,7 @@ Pogoda, ruch lotniczy, METAR/TAF, indeks Kp i geokodowanie są identyczne wszęd
 | [adsb.lol](https://adsb.lol/) / [adsb.fi](https://adsb.fi/) | Ruch ADS-B | ❌ → Netlify Function `adsb.js` |
 | [Photon (Komoot)](https://photon.komoot.io/) | Geokodowanie / wyszukiwanie miejsc | ✅ |
 | [Nominatim (OSM)](https://nominatim.openstreetmap.org/) | Zapasowe geokodowanie przy awarii Photon (tylko po kliknięciu „Sprawdź”, nigdy dla podpowiedzi) | ✅ |
+| [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api) | Wyszukiwanie miejscowości (z punktem centralnym): przejście do centrum miejscowości, gdy adres nie został znaleziony | ✅ |
 | [Windy.com](https://www.windy.com/) | Link zewnętrzny do szczegółowego widoku zachmurzenia | — |
 | **Geostrefy 🇩🇪** [DiPUL / uas-betrieb.de](https://uas-betrieb.de/) | Strefy przestrzeni powietrznej dla dronów (WMS + GetFeatureInfo) | ✅ |
 | **Geostrefy 🇫🇷** zbiór danych ED-269 | francuskie strefy UAS (`data/uas-zones-fr.json`) | via `zones-fr.js` |
@@ -258,6 +259,7 @@ netlify dev
 
 | Wersja | Zmiana |
 |---|---|
+| v26.12.119.0 | 🧭 **Przejście do centrum miejscowości zamiast ślepego zaułka.** Gdy adres nie zostanie znaleziony lub wyszukiwanie adresów nie działa, zamiast okna dialogowego pod polem wyszukiwania pojawia się lista wyboru: miejscowości rozpoznane we wpisie („München · centrum”), zapamiętane centra i ostatnie wyszukiwania. Jedno kliknięcie otwiera tam mapę; dokładny punkt wybiera się potem kliknięciem na mapie. Miejscowości pochodzą z trzeciej, niezależnej usługi (wyszukiwanie miejscowości Open-Meteo: tylko miejscowości, bez ulic). Po każdym udanym wyszukiwaniu aplikacja zapamiętuje w przeglądarce centrum znalezionego miasta (do dziesięciu), więc ta lista awaryjna działa także bez dostępnej usługi wyszukiwania. Gdy usługa podpowiedzi nie działa, podczas pisania pojawiają się podpowiedzi miejscowości. Znane ograniczenia: nazwy miejscowości są niejednoznaczne (wygrywa najludniejszy wynik w aktywnym kraju); lista istnieje tylko w tej przeglądarce. |
 | v26.10.118.9 | 🔎 **Komunikat zamiast pustej listy podpowiedzi.** Dopóki usługa podpowiedzi (Photon) jest niedostępna, wpisywanie adresu wyglądało tak, jakby nic się nie działo. Pole podpowiedzi pokazuje teraz „Podpowiedzi są obecnie niedostępne. Wpisz pełny adres i naciśnij Enter lub ‚Sprawdź’” (5 języków); samo wyszukiwanie przebiega wtedy przez usługę zapasową. |
 | v26.10.118.8 | 🔎 **Zapasowe wyszukiwanie adresów toleruje niepełne i dodatkowe słowa.** Przy awarii Photon usługa Nominatim odpowiadała „nie znaleziono” na wiele zwykłych zapytań, ponieważ każde słowo musi tam pasować do tego samego obiektu, a części słów nie są rozpoznawane („geschwister scholl platz mün”, „geschwister scholl platz lmu münchen”). Przy braku wyników aplikacja ponawia teraz zapytanie maksymalnie dwa razy bez ostatniego słowa (w odstępie 1,1 s, zgodnie z zasadami użytkowania); pominięte słowa muszą występować w wyniku jako początki słów, aby nie zwrócić miejsca o tej samej nazwie gdzie indziej. Komunikat „nie znaleziono lokalizacji” jest teraz przetłumaczony (5 języków) i prosi o pełne wpisanie. Znane ograniczenie: dopóki Photon nie działa, nie ma podpowiedzi podczas pisania. |
 | v26.10.118.7 | 🔎 **Wyszukiwanie adresów nie zawiesza się już przy awarii Photon.** Publiczny geokoder Photon (photon.komoot.io) działał niestabilnie; ponieważ zapytanie nie miało limitu czasu, wskaźnik ładowania mógł kręcić się bez końca po wpisaniu adresu. Wyszukiwanie adresu i wyszukiwanie odwrotne są teraz przerywane po 6 sekundach. Jeśli Photon zawiedzie po kliknięciu „Sprawdź”, zastępuje go Nominatim (OpenStreetMap), ograniczony do aktywnego kraju; podpowiedzi podczas pisania nigdy nie korzystają z Nominatim (zasady użytkowania). Gdy zawiodą obie usługi, pojawia się zrozumiały komunikat zamiast surowego tekstu błędu. Znane ograniczenia: wyszukiwanie odwrotne (przycisk lokalizacji, kliknięcie mapy) nie ma usługi zapasowej i pokazuje współrzędne; komunikat „Standort nicht gefunden.” jest po niemiecku we wszystkich językach. |

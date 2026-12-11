@@ -32,7 +32,7 @@ Wetter, Luftverkehr, METAR/TAF, Kp-Index und Geocoding sind überall identisch; 
 
 > Alle vierzehn sind **dasselbe** Deployment von `skycheck.html` aus diesem Repo, jeweils auf einer eigenen Netlify-Site ausgeliefert. Länder-Erkennung: Hostname (`skycheck-<xx>.netlify.app`) oder der URL-Parameter `?country=de|fr|at|ch|es|dk|ie|nl|pt|lu|no|ee|se|be`. Default: `de`. Jede Länder-Variante setzt zusätzlich die **UI-Sprache**, einen **Hauptstadt-Wahrzeichen-Suchhinweis** sowie eine **länderabhängige Adresssuche** voreingestellt.
 
-📦 **Aktuelle Version:** v26.10.118.9
+📦 **Aktuelle Version:** v26.12.119.0
 
 ---
 
@@ -76,6 +76,7 @@ Wetter, Luftverkehr, METAR/TAF, Kp-Index und Geocoding sind überall identisch; 
 | [adsb.lol](https://adsb.lol/) / [adsb.fi](https://adsb.fi/) | ADS-B Flugbewegungen | ❌ → Netlify Function `adsb.js` |
 | [Photon (Komoot)](https://photon.komoot.io/) | Geocoding / Ortssuche | ✅ |
 | [Nominatim (OSM)](https://nominatim.openstreetmap.org/) | Ausweichdienst für die Ortssuche bei Photon-Ausfall (nur bei „Prüfen“, nie für Tippvorschläge) | ✅ |
+| [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api) | Ortssuche (Städte und Gemeinden mit Mittelpunkt): Sprung zur Ortsmitte, wenn eine Adresse nicht gefunden wird | ✅ |
 | [Windy.com](https://www.windy.com/) | Externer Link für detaillierte Bewölkungsansicht | — |
 | **Geozonen 🇩🇪** [DiPUL / uas-betrieb.de](https://uas-betrieb.de/) | Drohnen-Luftraumzonen (WMS + GetFeatureInfo) | ✅ |
 | **Geozonen 🇫🇷** ED-269-Datensatz | Französische UAS-Zonen (`data/uas-zones-fr.json`) | via `zones-fr.js` |
@@ -258,6 +259,7 @@ netlify dev
 
 | Version | Änderung |
 |---|---|
+| v26.12.119.0 | 🧭 **Sprung zur Ortsmitte statt Sackgasse.** Wird eine Adresse nicht gefunden oder ist die Adresssuche gestört, erscheint statt eines Dialogs eine Auswahlliste unter dem Suchfeld: in der Eingabe erkannte Orte („München · Ortsmitte“), gemerkte Ortsmitten und die zuletzt gesuchten Adressen. Ein Klick öffnet dort die Karte; der genaue Punkt wird dann per Kartenklick gewählt. Die Orte stammen von einem dritten, unabhängigen Dienst (Open-Meteo-Ortssuche: nur Orte, keine Straßen). Nach jeder erfolgreichen Suche merkt sich die App die Mitte der gefundenen Stadt im Browser (bis zu zehn), sodass diese Notfall-Liste auch ohne erreichbaren Suchdienst funktioniert. Fällt der Vorschlagsdienst aus, erscheinen beim Tippen Ortsvorschläge. Bekannte Grenzen: Ortsnamen sind mehrdeutig (es gewinnt der einwohnerstärkste Treffer im aktiven Land); die Liste liegt nur in diesem Browser. |
 | v26.10.118.9 | 🔎 **Hinweis statt leerer Vorschlagsliste.** Solange der Vorschlagsdienst (Photon) nicht erreichbar ist, wirkte die Adresseingabe, als passiere nichts. Das Vorschlagsfeld zeigt jetzt „Vorschläge derzeit nicht verfügbar. Adresse ausschreiben und Enter oder ‚Prüfen‘ drücken“ (5 Sprachen); die Suche selbst läuft dann über den Ausweichdienst. |
 | v26.10.118.8 | 🔎 **Ausweich-Adresssuche verträgt unvollständige und zusätzliche Wörter.** Bei Photon-Ausfall beantwortete Nominatim viele alltägliche Eingaben mit „nicht gefunden“, weil dort jedes Wort zum selben Objekt passen muss und Teilwörter unbekannt sind („geschwister scholl platz mün“, „geschwister scholl platz lmu münchen“). Bei null Treffern fragt die App jetzt bis zu zweimal ohne das jeweils letzte Wort nach (1,1 s Abstand, gemäß Nutzungsregeln); die weggelassenen Wörter müssen als Wortanfang im Treffer vorkommen, damit kein gleichnamiger Ort anderswo zurückkommt. Die Meldung „Standort nicht gefunden“ ist jetzt übersetzt (5 Sprachen) und bittet um eine ausgeschriebene Eingabe. Bekannte Grenze: Solange Photon ausfällt, gibt es keine Tippvorschläge. |
 | v26.10.118.7 | 🔎 **Adresssuche hängt bei Photon-Ausfall nicht mehr.** Der öffentliche Photon-Geocoder (photon.komoot.io) war instabil; weil die Abfrage kein Zeitlimit hatte, konnte die Sanduhr nach der Adresseingabe endlos laufen. Adresssuche und Rückwärtssuche brechen jetzt nach 6 Sekunden ab. Fällt Photon beim Klick auf „Prüfen“ aus, springt Nominatim (OpenStreetMap) ein, beschränkt auf das aktive Land; Tippvorschläge nutzen Nominatim nie (Nutzungsregeln). Fallen beide Dienste aus, erscheint eine verständliche Meldung statt eines rohen Fehlertexts. Bekannte Grenzen: Die Rückwärtssuche (Standort-Knopf, Kartenklick) hat keinen Ausweichdienst und zeigt dann Koordinaten statt eines Ortsnamens; die Meldung „Standort nicht gefunden.“ ist in allen Sprachen deutsch. |

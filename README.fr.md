@@ -32,7 +32,7 @@ Météo, trafic aérien, METAR/TAF, indice Kp et géocodage sont identiques part
 
 > Les quatorze sont le **même** déploiement de `skycheck.html` issu de ce dépôt, chacun servi sur son propre site Netlify. Détection du pays : nom d'hôte (`skycheck-<xx>.netlify.app`) ou paramètre URL `?country=de|fr|at|ch|es|dk|ie|nl|pt|lu|no|ee|se|be`. Défaut : `de`. Chaque variante de pays prédéfinit aussi la **langue de l'interface**, un **indice de recherche de point de repère de la capitale** et une **recherche d'adresse restreinte au pays**.
 
-📦 **Version actuelle :** v26.10.118.9
+📦 **Version actuelle :** v26.12.119.0
 
 ---
 
@@ -76,6 +76,7 @@ Météo, trafic aérien, METAR/TAF, indice Kp et géocodage sont identiques part
 | [adsb.lol](https://adsb.lol/) / [adsb.fi](https://adsb.fi/) | Mouvements ADS-B | ❌ → Netlify Function `adsb.js` |
 | [Photon (Komoot)](https://photon.komoot.io/) | Géocodage / recherche de lieu | ✅ |
 | [Nominatim (OSM)](https://nominatim.openstreetmap.org/) | Géocodage de secours si Photon est en panne (uniquement sur « Vérifier », jamais pour les suggestions) | ✅ |
+| [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api) | Recherche de localités (avec point central) : aller au centre d'une localité quand une adresse est introuvable | ✅ |
 | [Windy.com](https://www.windy.com/) | Lien externe pour la vue détaillée des nuages | — |
 | **Géozones 🇩🇪** [DiPUL / uas-betrieb.de](https://uas-betrieb.de/) | Zones d'espace aérien drone (WMS + GetFeatureInfo) | ✅ |
 | **Géozones 🇫🇷** Jeu de données ED-269 | Zones UAS françaises (`data/uas-zones-fr.json`) | via `zones-fr.js` |
@@ -258,6 +259,7 @@ netlify dev
 
 | Version | Changement |
 |---|---|
+| v26.12.119.0 | 🧭 **Aller au centre d'une localité au lieu d'une impasse.** Si une adresse est introuvable ou si la recherche d'adresse est en panne, une liste de choix apparaît sous le champ de recherche au lieu d'une boîte de dialogue : localités reconnues dans la saisie (« München · centre-ville »), centres mémorisés et recherches récentes. Un clic ouvre la carte à cet endroit ; le point exact se choisit ensuite d'un clic sur la carte. Les localités proviennent d'un troisième service indépendant (recherche de localités Open-Meteo : localités uniquement, pas de rues). Après chaque recherche réussie, l'application mémorise dans le navigateur le centre de la ville trouvée (dix au maximum), de sorte que cette liste de secours fonctionne même sans service de recherche. Quand le service de suggestions est en panne, la saisie affiche des suggestions de localités. Limites connues : les noms de localités sont ambigus (le résultat le plus peuplé du pays actif l'emporte) ; la liste n'existe que dans ce navigateur. |
 | v26.10.118.9 | 🔎 **Un message au lieu d'une liste de suggestions vide.** Tant que le service de suggestions (Photon) est injoignable, la saisie d'une adresse donnait l'impression que rien ne se passait. La zone de suggestions affiche désormais « Suggestions actuellement indisponibles. Saisissez l'adresse complète puis appuyez sur Entrée ou ‹ Vérifier › » (5 langues) ; la recherche passe alors par le service de secours. |
 | v26.10.118.8 | 🔎 **La recherche d'adresse de secours tolère les mots incomplets ou en trop.** Photon étant en panne, Nominatim répondait « introuvable » à de nombreuses saisies courantes, car chaque mot doit y correspondre au même objet et les mots partiels sont inconnus (« geschwister scholl platz mün », « geschwister scholl platz lmu münchen »). Sans résultat, l'application réessaie désormais jusqu'à deux fois sans le dernier mot (1,1 s d'intervalle, selon les règles d'utilisation) ; les mots omis doivent figurer comme débuts de mots dans le résultat, afin de ne pas renvoyer un lieu homonyme ailleurs. Le message « lieu introuvable » est désormais traduit (5 langues) et demande une saisie complète. Limite connue : tant que Photon est en panne, il n'y a pas de suggestions de saisie. |
 | v26.10.118.7 | 🔎 **La recherche d'adresse ne se bloque plus quand Photon est en panne.** Le géocodeur public Photon (photon.komoot.io) était instable ; faute de délai maximal, l'indicateur de chargement pouvait tourner indéfiniment après la saisie d'une adresse. La recherche d'adresse et la recherche inverse s'arrêtent désormais après 6 secondes. Si Photon échoue lors d'un clic sur « Vérifier », Nominatim (OpenStreetMap) prend le relais, limité au pays actif ; les suggestions de saisie n'utilisent jamais Nominatim (règles d'utilisation). Si les deux services échouent, un message clair remplace le texte d'erreur brut. Limites connues : la recherche inverse (bouton de localisation, clic sur la carte) n'a pas de service de secours et affiche alors des coordonnées ; le message « Standort nicht gefunden. » est en allemand dans toutes les langues. |

@@ -153,12 +153,105 @@ test('reverseGeocode: Zeitlimit und Nicht-2xx werfen (Aufrufer fallen auf Koordi
 test('Verdrahtung: doCheck nutzt den Ausweichdienst, Autocomplete nicht; CSP und i18n vollständig', () => {
   const doCheck = grab('doCheck');
   assert.ok(doCheck.includes('geocode(q, { fallback: true })'));
-  assert.ok(doCheck.includes("_t('geoSearchUnavailable')"));
-  assert.ok(doCheck.includes("_t('geoNotFound')"));
+  assert.ok(doCheck.includes("showRescue(q, 'notFound')") && doCheck.includes("showRescue(q, 'down')"));
+  assert.ok(!doCheck.includes('alert('));                                // Auswahlliste statt Dialog
+  const rescue = grab('showRescue');
+  assert.ok(rescue.includes("'geoSearchUnavailable'") && rescue.includes("'geoNotFound'"));
+  for (const k of ['geoCenter', 'rescueCenters', 'rescueNotFound', 'rescueDown'])
+    assert.equal((html.match(new RegExp(k + ": '", 'g')) || []).length, 5, k);
+  assert.ok(/connect-src[^"]*https:\/\/geocoding-api\.open-meteo\.com/.test(toml));
   assert.equal((html.match(/geoNotFound: '/g) || []).length, 5);
   assert.equal((html.match(/geoNoSuggest: '/g) || []).length, 5);
-  assert.ok(html.includes("escapeHtml(_t('geoNoSuggest'))"));   // Hinweis im Vorschlagsfeld bei Photon-Ausfall
+  assert.ok(html.includes("hintHtml(_t('geoNoSuggest'))"));   // Hinweis im Vorschlagsfeld bei Photon-Ausfall
   assert.equal((html.match(/await geocode\(q\);/g) || []).length, 1);   // nur das Autocomplete
   assert.equal((html.match(/geoSearchUnavailable: '/g) || []).length, 5);
   assert.ok(/connect-src[^"]*https:\/\/nominatim\.openstreetmap\.org/.test(toml));
+});
+
+// ── Ortssuche, Ortserkennung, gemerkte Ortsmitten ────────────────────────────
+// places: Antworttabelle der Ortssuche je name-Parameter; store: localStorage-Ersatz.
+function placeEnv(places, store = {}) {
+  const names = [];
+  const fetchImpl = async u => {
+    const name = new URL(u).searchParams.get('name'); names.push(name);
+    if (places === 'down') throw new TypeError('Failed to fetch');
+    return json({ results: places[name] });
+  };
+  const localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };
+  const code = `
+    const COUNTRY = 'de', LANG = 'de';
+    const COUNTRY_CC = { de: 'DE' };
+    ${grabLine(/const PLACE_SEARCH_URL = [^\n]*/)}
+    const PLACE_TIMEOUT_MS = 50;
+    ${grabLine(/const CENTER_KEY = [^\n]*/)}
+    ${grabLine(/const CENTER_MAX = [^\n]*/)}
+    ${grabLine(/const CENTER_NEAR_KM = [^\n]*/)}
+    ${grabLine(/const _geoNorm = [^\n]*/)}
+    ${grabLine(/const _STREET_WORD = [^\n]*/)}
+    ${grab('_acDistKm')}
+    ${grab('safeFetch')}
+    ${grab('getCenters')}
+    ${grab('rememberCenter')}
+    ${grab('placeSearch')}
+    ${grab('detectPlaces')}
+    ${grab('learnCenter')}
+    return { getCenters, rememberCenter, placeSearch, detectPlaces, learnCenter };`;
+  return { ...new Function('fetch', 'localStorage', 'console', code)(fetchImpl, localStorage, { warn() {} }), names, store };
+}
+const place = (name, latitude, longitude, population, admin1 = 'Bayern') => ({ name, latitude, longitude, population, admin1 });
+const MUC = place('München', 48.137, 11.575, 1505005);
+
+test('detectPlaces: Ort am Ende der Adresse wird erkannt, Straßenwörter und Zahlen werden nicht abgefragt', async () => {
+  const e = placeEnv({ 'münchen': [MUC], 'scholl': [place('Schollbrunn', 49.8, 9.4, 900)] });
+  const r = await e.detectPlaces('Geschwister-Scholl-Platz 1, lmu münchen');
+  assert.deepEqual(r.map(x => x.name), ['München']);
+  assert.deepEqual(e.names, ['lmu münchen', 'münchen', 'lmu']);          // höchstens drei Anfragen, kein „Platz", keine „1"
+  assert.ok(e.names.every(n => !/platz|^1$/.test(n)));
+});
+
+test('detectPlaces: Teilwort trifft per Wortanfang, winzige oder unpassende Orte entfallen, Doppelname zählt', async () => {
+  assert.deepEqual((await placeEnv({ 'mün': [MUC] }).detectPlaces('marienplatz mün')).map(x => x.name), ['München']);
+  assert.deepEqual(await placeEnv({ 'tor': [place('Torgau', 51.5, 13.0, 300)] }).detectPlaces('brandenburger tor'), []);
+  assert.deepEqual(await placeEnv({ 'lmu': [place('Ulm', 48.4, 9.99, 120000)] }).detectPlaces('lmu'), []);
+  const bad = placeEnv({ 'bad tölz': [place('Bad Tölz', 47.76, 11.56, 18000)], 'tölz': [place('Bad Tölz', 47.76, 11.56, 18000)] });
+  assert.deepEqual((await bad.detectPlaces('marktstraße 5 bad tölz')).map(x => x.name), ['Bad Tölz']);   // nicht doppelt
+});
+
+test('detectPlaces: gestörte Ortssuche wirft nicht, sondern liefert eine leere Liste', async () => {
+  assert.deepEqual(await placeEnv('down').detectPlaces('marienplatz münchen'), []);
+});
+
+test('rememberCenter/getCenters: neueste zuerst, gleicher Ort nur einmal, höchstens zehn, kaputter Speicher = leer', () => {
+  const e = placeEnv({});
+  for (let i = 0; i < 12; i++) e.rememberCenter({ name: 'Ort' + i, lat: 48 + i * 0.1, lon: 11 });
+  e.rememberCenter({ name: 'Ort11', region: 'Bayern', lat: 49.1, lon: 11.001 });     // derselbe Ort noch einmal
+  const c = e.getCenters();
+  assert.equal(c.length, 10);
+  assert.deepEqual(c.slice(0, 2).map(x => x.name), ['Ort11', 'Ort10']);
+  e.rememberCenter({ name: '', lat: 1, lon: 1 }); e.rememberCenter({ name: 'x', lat: 'a', lon: 1 });
+  assert.equal(e.getCenters().length, 10);
+  assert.deepEqual(placeEnv({}, { 'skycheck-city-centers': '{kaputt' }).getCenters(), []);
+});
+
+test('learnCenter: merkt die Ortsmitte der gefundenen Stadt, aber nur in der Nähe des Treffers und nur einmal', async () => {
+  const e = placeEnv({ 'München': [place('München', 51.607, 13.312, 0, 'Brandenburg'), MUC] });
+  await e.learnCenter('Marienplatz, München, Bayern', 48.1373, 11.5755);
+  assert.deepEqual(e.getCenters(), [{ name: 'München', region: 'Bayern', lat: 48.137, lon: 11.575 }]);
+  await e.learnCenter('Leopoldstraße, München, Bayern', 48.16, 11.58);                // Stadt bereits bekannt
+  assert.equal(e.names.length, 1);
+  const far = placeEnv({ 'Neustadt': [place('Neustadt', 49.35, 8.14, 53000, 'Rheinland-Pfalz')] });
+  await far.learnCenter('Hauptstraße, Neustadt, Sachsen', 51.03, 14.22);              // gleichnamiger Ort weit weg
+  assert.deepEqual(far.getCenters(), []);
+  const two = placeEnv({ 'Freising': [place('Freising', 48.404, 11.749, 42570)] });
+  await two.learnCenter('Freising, Bayern', 48.40, 11.75);                            // zweiteiliger Name
+  assert.equal(two.getCenters()[0].name, 'Freising');
+  await placeEnv('down').learnCenter('Marienplatz, München, Bayern', 48.1373, 11.5755);   // wirft nicht
+});
+
+test('Verdrahtung Ortsmitten: Klick merkt bzw. lernt, Autocomplete zeigt Ortsvorschläge bei Photon-Ausfall', () => {
+  assert.ok(html.includes('if (item.dataset.center) rememberCenter('));
+  assert.ok(html.includes('else { learnCenter(S.name, S.lat, S.lon); saveToHistory(S.name, S.lat, S.lon); }'));
+  assert.ok(html.includes("hintHtml(_t('geoNoSuggest')) + places.map(centerItemHtml).join('')"));
+  assert.ok(grab('doCheck').includes('learnCenter(S.name, S.lat, S.lon);'));
+  assert.ok(grab('doCheck').includes('clearTimeout(acTimer); ++acSeq;'));   // späte Tippvorschläge schließen die Liste nicht
 });
