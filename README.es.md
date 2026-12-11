@@ -32,7 +32,7 @@ La meteorología, el tráfico aéreo, METAR/TAF, el índice Kp y la geocodificac
 
 > Los catorce son el **mismo** despliegue de `skycheck.html` de este repositorio, cada uno servido en su propio sitio Netlify. Detección de país: nombre de host (`skycheck-<xx>.netlify.app`) o el parámetro URL `?country=de|fr|at|ch|es|dk|ie|nl|pt|lu|no|ee|se|be`. Por defecto: `de`. Cada variante de país también preajusta el **idioma de la interfaz**, una **sugerencia de búsqueda con un monumento de la capital** y la **búsqueda de direcciones acotada al país**.
 
-📦 **Versión actual:** v26.10.118.8
+📦 **Versión actual:** v26.10.118.9
 
 ---
 
@@ -258,6 +258,7 @@ netlify dev
 
 | Versión | Cambio |
 |---|---|
+| v26.10.118.9 | 🔎 **Aviso en lugar de una lista de sugerencias vacía.** Mientras el servicio de sugerencias (Photon) no esté disponible, al escribir una dirección parecía que no ocurría nada. El cuadro de sugerencias muestra ahora «Sugerencias no disponibles en este momento. Escriba la dirección completa y pulse Intro o ‹Comprobar›» (5 idiomas); la búsqueda se realiza entonces mediante el servicio de reserva. |
 | v26.10.118.8 | 🔎 **La búsqueda de direcciones de reserva tolera palabras incompletas o sobrantes.** Con Photon caído, Nominatim respondía «no encontrado» a muchas entradas habituales, porque exige que cada palabra corresponda al mismo objeto y no conoce palabras parciales («geschwister scholl platz mün», «geschwister scholl platz lmu münchen»). Sin resultados, la aplicación reintenta ahora hasta dos veces sin la última palabra (con 1,1 s de separación, según las normas de uso); las palabras omitidas deben aparecer como inicio de palabra en el resultado, para no devolver un lugar homónimo en otro sitio. El mensaje «ubicación no encontrada» está ahora traducido (5 idiomas) y pide una entrada completa. Límite conocido: mientras Photon esté caído no hay sugerencias al escribir. |
 | v26.10.118.7 | 🔎 **La búsqueda de direcciones ya no se queda colgada cuando Photon falla.** El geocodificador público Photon (photon.komoot.io) estaba inestable; como la consulta no tenía límite de tiempo, el indicador de carga podía girar indefinidamente tras introducir una dirección. La búsqueda de direcciones y la búsqueda inversa se cancelan ahora a los 6 segundos. Si Photon falla al pulsar «Comprobar», Nominatim (OpenStreetMap) toma el relevo, limitado al país activo; las sugerencias al escribir nunca usan Nominatim (normas de uso). Si fallan ambos servicios, aparece un mensaje claro en lugar de un texto de error sin procesar. Límites conocidos: la búsqueda inversa (botón de ubicación, clic en el mapa) no tiene servicio de reserva y muestra coordenadas; el mensaje «Standort nicht gefunden.» está en alemán en todos los idiomas. |
 | v26.10.118.6 | ✈️ **La vista principal avisa cuando faltan datos de tráfico aéreo.** Hasta ahora, la alarma de vuelo bajo de la vista principal se desactivaba en silencio durante una caída de datos. Ahora muestra un aviso naranja «Sin datos de tráfico aéreo – aviso de aeronaves a baja altura inactivo», sin sonido, que se puede cerrar; vuelve a aparecer en una nueva ubicación y desaparece cuando regresan los datos. Volver a la página de inicio ahora restablece el aviso de alarma y la campana. |

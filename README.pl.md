@@ -32,7 +32,7 @@ Pogoda, ruch lotniczy, METAR/TAF, indeks Kp i geokodowanie są identyczne wszęd
 
 > Wszystkie czternaście to **to samo** wdrożenie pliku `skycheck.html` z tego repozytorium, każde serwowane na własnej witrynie Netlify. Wykrywanie kraju: nazwa hosta (`skycheck-<xx>.netlify.app`) lub parametr URL `?country=de|fr|at|ch|es|dk|ie|nl|pt|lu|no|ee|se|be`. Domyślnie: `de`. Każdy wariant krajowy dodatkowo ustawia wstępnie **język interfejsu**, **wskazówkę wyszukiwania z punktem orientacyjnym stolicy** oraz **wyszukiwanie adresów ograniczone do danego kraju**.
 
-📦 **Aktualna wersja:** v26.10.118.8
+📦 **Aktualna wersja:** v26.10.118.9
 
 ---
 
@@ -258,6 +258,7 @@ netlify dev
 
 | Wersja | Zmiana |
 |---|---|
+| v26.10.118.9 | 🔎 **Komunikat zamiast pustej listy podpowiedzi.** Dopóki usługa podpowiedzi (Photon) jest niedostępna, wpisywanie adresu wyglądało tak, jakby nic się nie działo. Pole podpowiedzi pokazuje teraz „Podpowiedzi są obecnie niedostępne. Wpisz pełny adres i naciśnij Enter lub ‚Sprawdź’” (5 języków); samo wyszukiwanie przebiega wtedy przez usługę zapasową. |
 | v26.10.118.8 | 🔎 **Zapasowe wyszukiwanie adresów toleruje niepełne i dodatkowe słowa.** Przy awarii Photon usługa Nominatim odpowiadała „nie znaleziono” na wiele zwykłych zapytań, ponieważ każde słowo musi tam pasować do tego samego obiektu, a części słów nie są rozpoznawane („geschwister scholl platz mün”, „geschwister scholl platz lmu münchen”). Przy braku wyników aplikacja ponawia teraz zapytanie maksymalnie dwa razy bez ostatniego słowa (w odstępie 1,1 s, zgodnie z zasadami użytkowania); pominięte słowa muszą występować w wyniku jako początki słów, aby nie zwrócić miejsca o tej samej nazwie gdzie indziej. Komunikat „nie znaleziono lokalizacji” jest teraz przetłumaczony (5 języków) i prosi o pełne wpisanie. Znane ograniczenie: dopóki Photon nie działa, nie ma podpowiedzi podczas pisania. |
 | v26.10.118.7 | 🔎 **Wyszukiwanie adresów nie zawiesza się już przy awarii Photon.** Publiczny geokoder Photon (photon.komoot.io) działał niestabilnie; ponieważ zapytanie nie miało limitu czasu, wskaźnik ładowania mógł kręcić się bez końca po wpisaniu adresu. Wyszukiwanie adresu i wyszukiwanie odwrotne są teraz przerywane po 6 sekundach. Jeśli Photon zawiedzie po kliknięciu „Sprawdź”, zastępuje go Nominatim (OpenStreetMap), ograniczony do aktywnego kraju; podpowiedzi podczas pisania nigdy nie korzystają z Nominatim (zasady użytkowania). Gdy zawiodą obie usługi, pojawia się zrozumiały komunikat zamiast surowego tekstu błędu. Znane ograniczenia: wyszukiwanie odwrotne (przycisk lokalizacji, kliknięcie mapy) nie ma usługi zapasowej i pokazuje współrzędne; komunikat „Standort nicht gefunden.” jest po niemiecku we wszystkich językach. |
 | v26.10.118.6 | ✈️ **Widok główny ostrzega, gdy brakuje danych o ruchu lotniczym.** Dotąd alarm niskich lotów w widoku głównym wyłączał się po cichu przy awarii danych. Teraz pojawia się pomarańczowy baner „Brak danych o ruchu lotniczym – ostrzeżenie o niskich lotach nieaktywne”, bez dźwięku, który można zamknąć; wraca w nowej lokalizacji i znika, gdy dane wracają. Powrót na stronę startową resetuje teraz baner alarmu i dzwonek. |

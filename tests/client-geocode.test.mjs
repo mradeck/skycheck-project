@@ -156,6 +156,8 @@ test('Verdrahtung: doCheck nutzt den Ausweichdienst, Autocomplete nicht; CSP und
   assert.ok(doCheck.includes("_t('geoSearchUnavailable')"));
   assert.ok(doCheck.includes("_t('geoNotFound')"));
   assert.equal((html.match(/geoNotFound: '/g) || []).length, 5);
+  assert.equal((html.match(/geoNoSuggest: '/g) || []).length, 5);
+  assert.ok(html.includes("escapeHtml(_t('geoNoSuggest'))"));   // Hinweis im Vorschlagsfeld bei Photon-Ausfall
   assert.equal((html.match(/await geocode\(q\);/g) || []).length, 1);   // nur das Autocomplete
   assert.equal((html.match(/geoSearchUnavailable: '/g) || []).length, 5);
   assert.ok(/connect-src[^"]*https:\/\/nominatim\.openstreetmap\.org/.test(toml));

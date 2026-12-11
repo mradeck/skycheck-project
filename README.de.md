@@ -32,7 +32,7 @@ Wetter, Luftverkehr, METAR/TAF, Kp-Index und Geocoding sind überall identisch; 
 
 > Alle vierzehn sind **dasselbe** Deployment von `skycheck.html` aus diesem Repo, jeweils auf einer eigenen Netlify-Site ausgeliefert. Länder-Erkennung: Hostname (`skycheck-<xx>.netlify.app`) oder der URL-Parameter `?country=de|fr|at|ch|es|dk|ie|nl|pt|lu|no|ee|se|be`. Default: `de`. Jede Länder-Variante setzt zusätzlich die **UI-Sprache**, einen **Hauptstadt-Wahrzeichen-Suchhinweis** sowie eine **länderabhängige Adresssuche** voreingestellt.
 
-📦 **Aktuelle Version:** v26.10.118.8
+📦 **Aktuelle Version:** v26.10.118.9
 
 ---
 
@@ -258,6 +258,7 @@ netlify dev
 
 | Version | Änderung |
 |---|---|
+| v26.10.118.9 | 🔎 **Hinweis statt leerer Vorschlagsliste.** Solange der Vorschlagsdienst (Photon) nicht erreichbar ist, wirkte die Adresseingabe, als passiere nichts. Das Vorschlagsfeld zeigt jetzt „Vorschläge derzeit nicht verfügbar. Adresse ausschreiben und Enter oder ‚Prüfen‘ drücken“ (5 Sprachen); die Suche selbst läuft dann über den Ausweichdienst. |
 | v26.10.118.8 | 🔎 **Ausweich-Adresssuche verträgt unvollständige und zusätzliche Wörter.** Bei Photon-Ausfall beantwortete Nominatim viele alltägliche Eingaben mit „nicht gefunden“, weil dort jedes Wort zum selben Objekt passen muss und Teilwörter unbekannt sind („geschwister scholl platz mün“, „geschwister scholl platz lmu münchen“). Bei null Treffern fragt die App jetzt bis zu zweimal ohne das jeweils letzte Wort nach (1,1 s Abstand, gemäß Nutzungsregeln); die weggelassenen Wörter müssen als Wortanfang im Treffer vorkommen, damit kein gleichnamiger Ort anderswo zurückkommt. Die Meldung „Standort nicht gefunden“ ist jetzt übersetzt (5 Sprachen) und bittet um eine ausgeschriebene Eingabe. Bekannte Grenze: Solange Photon ausfällt, gibt es keine Tippvorschläge. |
 | v26.10.118.7 | 🔎 **Adresssuche hängt bei Photon-Ausfall nicht mehr.** Der öffentliche Photon-Geocoder (photon.komoot.io) war instabil; weil die Abfrage kein Zeitlimit hatte, konnte die Sanduhr nach der Adresseingabe endlos laufen. Adresssuche und Rückwärtssuche brechen jetzt nach 6 Sekunden ab. Fällt Photon beim Klick auf „Prüfen“ aus, springt Nominatim (OpenStreetMap) ein, beschränkt auf das aktive Land; Tippvorschläge nutzen Nominatim nie (Nutzungsregeln). Fallen beide Dienste aus, erscheint eine verständliche Meldung statt eines rohen Fehlertexts. Bekannte Grenzen: Die Rückwärtssuche (Standort-Knopf, Kartenklick) hat keinen Ausweichdienst und zeigt dann Koordinaten statt eines Ortsnamens; die Meldung „Standort nicht gefunden.“ ist in allen Sprachen deutsch. |
 | v26.10.118.6 | ✈️ **Hauptansicht warnt bei fehlenden Luftverkehrsdaten.** Bisher schaltete sich die Tiefflieger-Warnung der Hauptansicht bei einem Datenausfall still ab. Jetzt erscheint ein oranges Banner „Keine Luftverkehrsdaten – Tiefflieger-Warnung nicht aktiv“ ohne Ton, das sich schließen lässt; es erscheint an einem neuen Standort wieder und verschwindet, sobald Daten zurückkommen. Der Zurück-Knopf zur Startseite setzt Banner und Glocke jetzt zurück. |

@@ -3493,7 +3493,7 @@
   <script>
     'use strict';
 
-    const APP_VER = '26.10.118.8';
+    const APP_VER = '26.10.118.9';
     const APP_VERSION_CODE = 'v' + APP_VER;
 
     // [COUNTRY] Adapter-Layer für länderspezifische Datenquellen (Geozonen etc.)
@@ -3684,6 +3684,7 @@
         fzDesc: (rain, temp) => `${rain} mm Niederschlag bei ${temp} °C Bodentemperatur. Eisbildung auf Oberflächen und Drohne.`,
         fltcatExplainTitle: 'Flugkategorien erklärt', avBack: '← Zurück',
         geoUnavailable: 'Geolokalisierung nicht verfügbar.',
+        geoNoSuggest: 'Vorschläge derzeit nicht verfügbar. Adresse ausschreiben und Enter oder „Prüfen“ drücken.',
         geoNotFound: 'Standort nicht gefunden. Bitte Ort oder Adresse ausschreiben, zum Beispiel „Marienplatz München“.',
         geoSearchUnavailable: 'Adresssuche derzeit nicht erreichbar. Bitte später erneut versuchen, einen Verlaufseintrag wählen oder den Standort-Knopf nutzen.',
         acAlt: 'Höhe', acGround: 'Boden', closeAria: 'Schließen', alarmIdle: '⚠️ Fluggerät in Alarmzone!',
@@ -3883,6 +3884,7 @@
         fzDesc: (rain, temp) => `${rain} mm precipitation at ${temp} °C surface temperature. Ice formation on surfaces and drone.`,
         fltcatExplainTitle: 'Flight categories explained', avBack: '← Back',
         geoUnavailable: 'Geolocation not available.',
+        geoNoSuggest: 'Suggestions are currently unavailable. Type the full address and press Enter or "Check".',
         geoNotFound: 'Location not found. Please spell out the place or address, for example "Marienplatz München".',
         geoSearchUnavailable: 'Address search is currently unavailable. Please try again later, pick a recent place or use the location button.',
         acAlt: 'Altitude', acGround: 'Ground', closeAria: 'Close', alarmIdle: '⚠️ Aircraft in alarm zone!',
@@ -4078,6 +4080,7 @@
         fltcatExplainTitle: 'Catégories de vol expliquées',
         avBack: '← Retour',
         geoUnavailable: 'Géolocalisation indisponible.',
+        geoNoSuggest: 'Suggestions actuellement indisponibles. Saisissez l\'adresse complète puis appuyez sur Entrée ou « Vérifier ».',
         geoNotFound: 'Lieu introuvable. Veuillez écrire le lieu ou l\'adresse en entier, par exemple « Marienplatz München ».',
         geoSearchUnavailable: 'La recherche d\'adresse est actuellement indisponible. Réessayez plus tard, choisissez un lieu récent ou utilisez le bouton de localisation.',
         acAlt: 'Altitude',
@@ -4277,6 +4280,7 @@
         fltcatExplainTitle: 'Categorías de vuelo explicadas',
         avBack: '← Atrás',
         geoUnavailable: 'Geolocalización no disponible.',
+        geoNoSuggest: 'Sugerencias no disponibles en este momento. Escriba la dirección completa y pulse Intro o «Comprobar».',
         geoNotFound: 'Ubicación no encontrada. Escriba el lugar o la dirección completos, por ejemplo «Marienplatz München».',
         geoSearchUnavailable: 'La búsqueda de direcciones no está disponible en este momento. Inténtelo más tarde, elija un lugar reciente o use el botón de ubicación.',
         acAlt: 'Altitud',
@@ -4476,6 +4480,7 @@
         fltcatExplainTitle: 'Kategorie lotów wyjaśnione',
         avBack: '← Wstecz',
         geoUnavailable: 'Geolokalizacja niedostępna.',
+        geoNoSuggest: 'Podpowiedzi są obecnie niedostępne. Wpisz pełny adres i naciśnij Enter lub „Sprawdź”.',
         geoNotFound: 'Nie znaleziono lokalizacji. Wpisz pełną nazwę miejsca lub adres, na przykład „Marienplatz München”.',
         geoSearchUnavailable: 'Wyszukiwanie adresów jest obecnie niedostępne. Spróbuj ponownie później, wybierz miejsce z historii lub użyj przycisku lokalizacji.',
         acAlt: 'Wysokość',
@@ -5196,7 +5201,13 @@
                 </div>`;
           }).join('');
           $sugs.classList.add('open');
-        } catch { $sugs.classList.remove('open'); }
+        } catch {
+          if (seq !== acSeq) return;
+          // Vorschlagsdienst (Photon) nicht erreichbar: statt „nichts passiert" ein Hinweis, dass die
+          // ausgeschriebene Adresse mit Enter bzw. „Prüfen" trotzdem gesucht wird (Ausweichdienst).
+          $sugs.innerHTML = `<div class="sug-hint" style="padding:10px 14px;font-size:.85em;opacity:.8">${escapeHtml(_t('geoNoSuggest'))}</div>`;
+          $sugs.classList.add('open');
+        }
       }, 380);
     });
 

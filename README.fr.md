@@ -32,7 +32,7 @@ Météo, trafic aérien, METAR/TAF, indice Kp et géocodage sont identiques part
 
 > Les quatorze sont le **même** déploiement de `skycheck.html` issu de ce dépôt, chacun servi sur son propre site Netlify. Détection du pays : nom d'hôte (`skycheck-<xx>.netlify.app`) ou paramètre URL `?country=de|fr|at|ch|es|dk|ie|nl|pt|lu|no|ee|se|be`. Défaut : `de`. Chaque variante de pays prédéfinit aussi la **langue de l'interface**, un **indice de recherche de point de repère de la capitale** et une **recherche d'adresse restreinte au pays**.
 
-📦 **Version actuelle :** v26.10.118.8
+📦 **Version actuelle :** v26.10.118.9
 
 ---
 
@@ -258,6 +258,7 @@ netlify dev
 
 | Version | Changement |
 |---|---|
+| v26.10.118.9 | 🔎 **Un message au lieu d'une liste de suggestions vide.** Tant que le service de suggestions (Photon) est injoignable, la saisie d'une adresse donnait l'impression que rien ne se passait. La zone de suggestions affiche désormais « Suggestions actuellement indisponibles. Saisissez l'adresse complète puis appuyez sur Entrée ou ‹ Vérifier › » (5 langues) ; la recherche passe alors par le service de secours. |
 | v26.10.118.8 | 🔎 **La recherche d'adresse de secours tolère les mots incomplets ou en trop.** Photon étant en panne, Nominatim répondait « introuvable » à de nombreuses saisies courantes, car chaque mot doit y correspondre au même objet et les mots partiels sont inconnus (« geschwister scholl platz mün », « geschwister scholl platz lmu münchen »). Sans résultat, l'application réessaie désormais jusqu'à deux fois sans le dernier mot (1,1 s d'intervalle, selon les règles d'utilisation) ; les mots omis doivent figurer comme débuts de mots dans le résultat, afin de ne pas renvoyer un lieu homonyme ailleurs. Le message « lieu introuvable » est désormais traduit (5 langues) et demande une saisie complète. Limite connue : tant que Photon est en panne, il n'y a pas de suggestions de saisie. |
 | v26.10.118.7 | 🔎 **La recherche d'adresse ne se bloque plus quand Photon est en panne.** Le géocodeur public Photon (photon.komoot.io) était instable ; faute de délai maximal, l'indicateur de chargement pouvait tourner indéfiniment après la saisie d'une adresse. La recherche d'adresse et la recherche inverse s'arrêtent désormais après 6 secondes. Si Photon échoue lors d'un clic sur « Vérifier », Nominatim (OpenStreetMap) prend le relais, limité au pays actif ; les suggestions de saisie n'utilisent jamais Nominatim (règles d'utilisation). Si les deux services échouent, un message clair remplace le texte d'erreur brut. Limites connues : la recherche inverse (bouton de localisation, clic sur la carte) n'a pas de service de secours et affiche alors des coordonnées ; le message « Standort nicht gefunden. » est en allemand dans toutes les langues. |
 | v26.10.118.6 | ✈️ **La vue principale signale l'absence de données de trafic aérien.** Jusqu'ici, l'alarme des vols à basse altitude de la vue principale se désactivait silencieusement en cas de panne de données. Elle affiche désormais une bannière orange « Aucune donnée de trafic aérien – alerte aéronefs à basse altitude inactive », sans son, qui peut être fermée ; elle réapparaît à un nouvel emplacement et disparaît dès que les données reviennent. Le retour à la page d'accueil réinitialise désormais la bannière d'alarme et la cloche. |
