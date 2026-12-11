@@ -3493,7 +3493,7 @@
   <script>
     'use strict';
 
-    const APP_VER = '26.10.118.7';
+    const APP_VER = '26.10.118.8';
     const APP_VERSION_CODE = 'v' + APP_VER;
 
     // [COUNTRY] Adapter-Layer für länderspezifische Datenquellen (Geozonen etc.)
@@ -3684,6 +3684,7 @@
         fzDesc: (rain, temp) => `${rain} mm Niederschlag bei ${temp} °C Bodentemperatur. Eisbildung auf Oberflächen und Drohne.`,
         fltcatExplainTitle: 'Flugkategorien erklärt', avBack: '← Zurück',
         geoUnavailable: 'Geolokalisierung nicht verfügbar.',
+        geoNotFound: 'Standort nicht gefunden. Bitte Ort oder Adresse ausschreiben, zum Beispiel „Marienplatz München“.',
         geoSearchUnavailable: 'Adresssuche derzeit nicht erreichbar. Bitte später erneut versuchen, einen Verlaufseintrag wählen oder den Standort-Knopf nutzen.',
         acAlt: 'Höhe', acGround: 'Boden', closeAria: 'Schließen', alarmIdle: '⚠️ Fluggerät in Alarmzone!',
         skyAlarmDesc: 'Echtzeit-Tiefflieger-Alarm und Geozonen-Karte — akustische und visuelle Warnung bei Annäherung von Luftfahrzeugen',
@@ -3882,6 +3883,7 @@
         fzDesc: (rain, temp) => `${rain} mm precipitation at ${temp} °C surface temperature. Ice formation on surfaces and drone.`,
         fltcatExplainTitle: 'Flight categories explained', avBack: '← Back',
         geoUnavailable: 'Geolocation not available.',
+        geoNotFound: 'Location not found. Please spell out the place or address, for example "Marienplatz München".',
         geoSearchUnavailable: 'Address search is currently unavailable. Please try again later, pick a recent place or use the location button.',
         acAlt: 'Altitude', acGround: 'Ground', closeAria: 'Close', alarmIdle: '⚠️ Aircraft in alarm zone!',
         skyAlarmDesc: 'Real-time low-altitude aircraft alarm and geozone map — acoustic and visual warning when aircraft approach',
@@ -4076,6 +4078,7 @@
         fltcatExplainTitle: 'Catégories de vol expliquées',
         avBack: '← Retour',
         geoUnavailable: 'Géolocalisation indisponible.',
+        geoNotFound: 'Lieu introuvable. Veuillez écrire le lieu ou l\'adresse en entier, par exemple « Marienplatz München ».',
         geoSearchUnavailable: 'La recherche d\'adresse est actuellement indisponible. Réessayez plus tard, choisissez un lieu récent ou utilisez le bouton de localisation.',
         acAlt: 'Altitude',
         acGround: 'Sol',
@@ -4274,6 +4277,7 @@
         fltcatExplainTitle: 'Categorías de vuelo explicadas',
         avBack: '← Atrás',
         geoUnavailable: 'Geolocalización no disponible.',
+        geoNotFound: 'Ubicación no encontrada. Escriba el lugar o la dirección completos, por ejemplo «Marienplatz München».',
         geoSearchUnavailable: 'La búsqueda de direcciones no está disponible en este momento. Inténtelo más tarde, elija un lugar reciente o use el botón de ubicación.',
         acAlt: 'Altitud',
         acGround: 'Suelo',
@@ -4472,6 +4476,7 @@
         fltcatExplainTitle: 'Kategorie lotów wyjaśnione',
         avBack: '← Wstecz',
         geoUnavailable: 'Geolokalizacja niedostępna.',
+        geoNotFound: 'Nie znaleziono lokalizacji. Wpisz pełną nazwę miejsca lub adres, na przykład „Marienplatz München”.',
         geoSearchUnavailable: 'Wyszukiwanie adresów jest obecnie niedostępne. Spróbuj ponownie później, wybierz miejsce z historii lub użyj przycisku lokalizacji.',
         acAlt: 'Wysokość',
         acGround: 'Ziemia',
@@ -4852,6 +4857,7 @@
     // keine Tippvorschläge): deshalb nur beim ausdrücklichen „Prüfen", nie im Autocomplete.
     const NOMINATIM_URL = 'https://nominatim.openstreetmap.org';
     const GEOCODE_TIMEOUT_MS = 6000;
+    const NOMINATIM_GAP_MS = 1100;   // Abstand zwischen zwei Nominatim-Anfragen (Regel: max. 1 pro Sekunde)
     // Schweiz: geo.admin.ch (BGDI). WMS-Kachel-Layer fürs Overlay + Identify-REST-API
     // für die Punkt-Detailliste — beide CORS-offen, kein Proxy/Datei/Workflow nötig.
     const GEOADMIN_WMS_URL = 'https://wms.geo.admin.ch/';
@@ -5103,10 +5109,10 @@
       }));
     }
 
-    // Nominatim (Ausweichdienst), gleiches Ergebnisformat wie Photon. Wirft bei Fehlern.
-    async function geocodeNominatim(q) {
+    // Eine Nominatim-Anfrage. `full` ist die vollständige Anzeigezeile (für den Teilwort-Abgleich).
+    async function nominatimSearch(q, limit) {
       const cc = COUNTRY_CC[COUNTRY];
-      const url = `${NOMINATIM_URL}/search?q=${encodeURIComponent(q)}&format=jsonv2&addressdetails=1&limit=5`
+      const url = `${NOMINATIM_URL}/search?q=${encodeURIComponent(q)}&format=jsonv2&addressdetails=1&limit=${limit}`
         + `&accept-language=${encodeURIComponent(LANG)}` + (cc ? `&countrycodes=${cc.toLowerCase()}` : '');
       const r = await safeFetch(url, GEOCODE_TIMEOUT_MS);
       if (!r.ok) throw new Error('Nominatim: ' + r.status);
@@ -5116,9 +5122,34 @@
         const a = x.address || {};
         const lat = parseFloat(x.lat), lon = parseFloat(x.lon);
         const name = x.name || String(x.display_name || '').split(',')[0].trim();
-        return { lat, lon, display_name: [name, a.city || a.town || a.village || a.municipality, a.state]
-          .filter((v, i, arr) => v && arr.indexOf(v) === i).join(', ') };
+        return { lat, lon, full: String(x.display_name || ''),
+          display_name: [name, a.city || a.town || a.village || a.municipality, a.state]
+            .filter((v, i, arr) => v && arr.indexOf(v) === i).join(', ') };
       }).filter(x => Number.isFinite(x.lat) && Number.isFinite(x.lon));
+    }
+
+    // Nominatim (Ausweichdienst), gleiches Ergebnisformat wie Photon. Wirft bei Fehlern.
+    // Anders als Photon verlangt Nominatim, dass JEDES Wort zum selben Objekt passt, und kennt keine
+    // Teilwörter („… mün" oder „… lmu münchen" liefern nichts). Deshalb bei null Treffern bis zu zwei
+    // weitere Anfragen ohne das jeweils letzte Wort; die weggelassenen Wörter müssen dann als
+    // Wortanfang in der Trefferzeile vorkommen (sonst käme ein gleichnamiger Ort woanders zurück).
+    async function geocodeNominatim(q) {
+      const norm = v => String(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const strip = list => list.slice(0, 5).map(({ lat, lon, display_name }) => ({ lat, lon, display_name }));
+      let hits = await nominatimSearch(q, 5);
+      if (hits.length) return strip(hits);
+      const tokens = q.trim().split(/[\s,]+/).filter(Boolean);
+      const dropped = [];
+      for (let i = 0; i < 2 && tokens.length > 1; i++) {
+        dropped.push(norm(tokens.pop()));
+        await new Promise(res => setTimeout(res, NOMINATIM_GAP_MS));
+        hits = (await nominatimSearch(tokens.join(' '), 10)).filter(x => {
+          const words = norm(x.full).split(/[^a-z0-9ß]+/);
+          return dropped.every(t => words.some(w => w.startsWith(t)));
+        });
+        if (hits.length) return strip(hits);
+      }
+      return [];
     }
 
     // Adresssuche. Mit fallback:true springt bei einem Photon-Ausfall Nominatim ein.
@@ -5671,7 +5702,7 @@
         showLoad('Standort wird gesucht…');
         try {
           const r = await geocode(q, { fallback: true });
-          if (!r || !r.length) { hideLoad(); alert('Standort nicht gefunden.'); return; }
+          if (!r || !r.length) { hideLoad(); alert(_t('geoNotFound')); return; }
           S.lat = parseFloat(r[0].lat);
           S.lon = parseFloat(r[0].lon);
           S.gpsAltitudeM = S.gpsAltitudeAccuracyM = null;

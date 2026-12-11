@@ -32,7 +32,7 @@ Weather, air traffic, METAR/TAF, Kp-index and geocoding are identical everywhere
 
 > All fourteen are the **same** deployment of `skycheck.html` from this repo, each served on its own Netlify site. Country detection: hostname (`skycheck-<xx>.netlify.app`) or the URL parameter `?country=de|fr|at|ch|es|dk|ie|nl|pt|lu|no|ee|se|be`. Default: `de`. Each country variant also presets the **UI language**, a **capital-landmark search hint**, and **country-scoped address search**.
 
-📦 **Current version:** v26.10.118.7
+📦 **Current version:** v26.10.118.8
 
 Version format: `vYY.MM.major.subversion`, matching PointCloud Manager. The
 existing sequential SkyCheck release is the `major` component; feature
@@ -265,6 +265,7 @@ netlify dev
 
 | Version | Change |
 |---|---|
+| v26.10.118.8 | 🔎 **Fallback address search tolerates incomplete and extra words.** With Photon down, Nominatim answered many everyday inputs with "not found", because it requires every word to match one object and knows no partial words ("geschwister scholl platz mün", "geschwister scholl platz lmu münchen"). On zero hits the app now retries up to twice without the last word (1.1 s apart, per the usage policy); the omitted words must appear as word beginnings in the hit, so a place of the same name elsewhere is not returned. The "not found" message is now translated (5 languages) and asks for a fully spelled place. Known limit: while Photon is down there are no type-ahead suggestions. |
 | v26.10.118.7 | 🔎 **Address search no longer hangs when Photon is down.** The public Photon geocoder (photon.komoot.io) was unstable; because the lookup had no time limit, the loading spinner could run forever after entering an address. Address search and reverse lookup now stop after 6 seconds. If Photon fails when "Check" is pressed, Nominatim (OpenStreetMap) takes over, restricted to the active country; type-ahead suggestions never use Nominatim (usage policy). If both services fail, a clear message appears instead of a raw error text. Known limits: the reverse lookup (location button, map click) has no fallback and shows coordinates instead of a place name; the message "Standort nicht gefunden." is German in all languages. |
 | v26.10.118.6 | ✈️ **Main view warns when air traffic data is missing.** Until now the low-flyer alarm of the main view switched itself off silently during a data outage. It now shows an amber banner "No air traffic data – low-flyer warning not active", without sound, which can be dismissed; it reappears at a new location and disappears when data returns. Going back to the start page now resets the alarm banner and the bell. |
 | v26.10.118.5 | ✈️ **Air traffic via adsb.lol/adsb.fi.** Airplanes.live closed its public API, so live air traffic was missing in all country variants and the app showed a misleading "rate limit" message. A new Netlify function `adsb` now queries adsb.lol and falls back to adsb.fi. The message now reads "Air traffic data currently unavailable". The aircraft alarm view polls every 5 seconds, shows "Connecting" until the first data arrives, and shows an orange banner "No air traffic data – aircraft alarm not active" after two failed polls instead of failing silently. Known limit: in the main view the low-flyer alarm still switches off silently during an outage; only the air traffic card shows it. |

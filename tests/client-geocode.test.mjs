@@ -30,8 +30,10 @@ function env(fetchImpl, timeoutMs = 6000) {
     ${grabLine(/const PHOTON_URL = [^\n]*/)}
     ${grabLine(/const NOMINATIM_URL = [^\n]*/)}
     const GEOCODE_TIMEOUT_MS = ${timeoutMs};
+    const NOMINATIM_GAP_MS = 5;
     ${grab('safeFetch')}
     ${grab('geocodePhoton')}
+    ${grab('nominatimSearch')}
     ${grab('geocodeNominatim')}
     ${grab('geocode')}
     ${grab('reverseGeocode')}
@@ -102,6 +104,45 @@ test('geocode: Nominatim-Einträge ohne gültige Koordinaten entfallen, Name nic
   assert.deepEqual(await geocode('Berlin', { fallback: true }), [{ lat: 52.5, lon: 13.4, display_name: 'Berlin' }]);
 });
 
+// Nominatim-Stub: antwortet je nach q-Parameter; Photon ist ausgefallen.
+function nomiEnv(table) {
+  const qs = [];
+  const { geocode } = env(async u => {
+    if (!u.includes('nominatim')) throw new TypeError('Failed to fetch');
+    const q = new URL(u).searchParams.get('q'); qs.push(q);
+    return json(table[q] || []);
+  });
+  return { geocode, qs };
+}
+const hit = (name, city, lat = '48.15', lon = '11.58') =>
+  ({ lat, lon, name, display_name: `${name}, Maxvorstadt, ${city}, Bayern, Deutschland`, address: { city, state: 'Bayern' } });
+
+test('Nominatim: unvollständiges letztes Wort → zweite Anfrage ohne es, Treffer muss dazu passen', async () => {
+  const { geocode, qs } = nomiEnv({ 'geschwister scholl platz': [hit('Geschwister-Scholl-Platz', 'Wuppertal'), hit('Geschwister-Scholl-Platz', 'München')] });
+  const r = await geocode('geschwister scholl platz mün', { fallback: true });
+  assert.deepEqual(qs, ['geschwister scholl platz mün', 'geschwister scholl platz']);
+  assert.deepEqual(r, [{ lat: 48.15, lon: 11.58, display_name: 'Geschwister-Scholl-Platz, München, Bayern' }]);
+});
+
+test('Nominatim: zu viele Wörter („… lmu münchen") → Wörter vom Ende weglassen, höchstens drei Anfragen', async () => {
+  const one = nomiEnv({ 'geschwister scholl platz lmu': [hit('Große Aula der LMU', 'München')] });
+  assert.equal((await one.geocode('geschwister scholl platz lmu münchen', { fallback: true }))[0].display_name, 'Große Aula der LMU, München, Bayern');
+  assert.equal(one.qs.length, 2);
+  const two = nomiEnv({ 'geschwister scholl platz': [hit('Geschwister-Scholl-Platz', 'Würzburg'), hit('Geschwister-Scholl-Platz Uni', 'München')] });
+  const r = await two.geocode('geschwister scholl platz uni münchen', { fallback: true });
+  assert.deepEqual(two.qs, ['geschwister scholl platz uni münchen', 'geschwister scholl platz uni', 'geschwister scholl platz']);
+  assert.deepEqual(r.map(x => x.display_name), ['Geschwister-Scholl-Platz Uni, München, Bayern']);
+});
+
+test('Nominatim: weggelassenes Wort passt zu keinem Treffer → nicht gefunden statt falscher Ort', async () => {
+  const { geocode, qs } = nomiEnv({ 'hauptstraße 5': [hit('Hauptstraße 5', 'Remlingen')], 'hauptstraße': [hit('Hauptstraße', 'Köln')] });
+  assert.deepEqual(await geocode('hauptstraße 5 xyzdorf', { fallback: true }), []);
+  assert.equal(qs.length, 3);
+  const single = nomiEnv({});
+  assert.deepEqual(await single.geocode('xyzxyz', { fallback: true }), []);
+  assert.equal(single.qs.length, 1);
+});
+
 test('reverseGeocode: Zeitlimit und Nicht-2xx werfen (Aufrufer fallen auf Koordinaten zurück)', async () => {
   await assert.rejects(env(hang, 30).reverseGeocode(48.1, 11.5));
   await assert.rejects(env(async () => json({}, false, 502)).reverseGeocode(48.1, 11.5));
@@ -113,6 +154,8 @@ test('Verdrahtung: doCheck nutzt den Ausweichdienst, Autocomplete nicht; CSP und
   const doCheck = grab('doCheck');
   assert.ok(doCheck.includes('geocode(q, { fallback: true })'));
   assert.ok(doCheck.includes("_t('geoSearchUnavailable')"));
+  assert.ok(doCheck.includes("_t('geoNotFound')"));
+  assert.equal((html.match(/geoNotFound: '/g) || []).length, 5);
   assert.equal((html.match(/await geocode\(q\);/g) || []).length, 1);   // nur das Autocomplete
   assert.equal((html.match(/geoSearchUnavailable: '/g) || []).length, 5);
   assert.ok(/connect-src[^"]*https:\/\/nominatim\.openstreetmap\.org/.test(toml));
