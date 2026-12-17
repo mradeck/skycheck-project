@@ -1268,6 +1268,14 @@
     .tiles-dark { filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.7); }
 
     /* Höhengitter (DE): Toggle-Loading + Karten-Legende */
+    .wc-marker { width: 30px; height: 30px; border-radius: 50%; background: #0f2742; border: 2px solid #fff;
+      box-shadow: 0 1px 5px rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; }
+    .wc-marker:hover { background: #1b4f8a; }
+    .wc-popup { font-size: .8rem; line-height: 1.35; }
+    .wc-popup img { margin: .35rem 0; }
+    .wc-popup .wc-age, .wc-popup .wc-note { opacity: .75; font-size: .72rem; }
+    .wc-popup .wc-old { color: #b45309; font-weight: 600; }
+    .wc-popup .wc-noimg { margin: .35rem 0; font-style: italic; opacity: .75; }
     .hgrid-toggle.loading { opacity: .55; pointer-events: none; }
     .hgrid-legend {
       /* bottom: 46px hält die Legende über dem Vollbild-Button (.map-fs-btn, bottom:8 + 30px). */
@@ -2602,7 +2610,7 @@
       .map-label-desktop,
       .map-controls > .zone-group,
       .map-controls > .radius-group,
-      .map-controls > .radius1500-toggle {
+        .map-controls > .radius1500-toggle {
         display: none;
       }
 
@@ -3090,6 +3098,7 @@
         <a href="https://adsb.fi/" target="_blank" class="l-src">adsb.fi</a>
         <a href="https://photon.komoot.io/" target="_blank" class="l-src">Photon (komoot)</a>
         <a href="https://nominatim.openstreetmap.org/" target="_blank" class="l-src">Nominatim (OSM)</a>
+        <a href="https://www.windy.com/webcams" target="_blank" rel="noopener" class="l-src">Windy Webcams</a>
         <a href="https://www.multikopterschule.de/Kontakt-Impressum/IMPRESSUM/" target="_blank"
           class="l-src">Impressum</a>
         <a href="https://www.michael-radeck.de" target="_blank" class="l-src">michael-radeck.de</a>
@@ -3237,6 +3246,7 @@
               <button class="radius-btn map-toggle" data-radius="200">200m</button>
             </div>
             <button class="map-toggle active" data-layer="radius1500">1,5km</button>
+            <button class="map-toggle webcam-toggle" type="button" data-i18n="mapWebcamsShort">Cams</button>
           </div>
           <div class="ctx-group" id="ctx-group" style="display:none">
             <button class="map-toggle ctx-toggle" data-ctx="protected" data-i18n="ctxProtected">Schutzgebiete</button>
@@ -3349,6 +3359,7 @@
         <a href="https://adsb.fi/" target="_blank" class="l-src">adsb.fi</a>
         <a href="https://photon.komoot.io/" target="_blank" class="l-src">Photon (komoot)</a>
         <a href="https://nominatim.openstreetmap.org/" target="_blank" class="l-src">Nominatim (OSM)</a>
+        <a href="https://www.windy.com/webcams" target="_blank" rel="noopener" class="l-src">Windy Webcams</a>
         <a href="https://www.multikopterschule.de/Kontakt-Impressum/IMPRESSUM/" target="_blank"
           class="l-src">Impressum</a>
         <a href="https://www.michael-radeck.de" target="_blank" class="l-src">michael-radeck.de</a>
@@ -3394,6 +3405,9 @@
           handelt. Auch die &bdquo;Installation&ldquo; legt nur ein App-Icon ab und installiert
           nicht wirklich etwas. Die Daten werden nur temporaer geladen und sind wieder weg,
           sobald man die App verlaesst.</p>
+        <p>Schaltet man in der Karte die Webcam-Ebene ein, wird der auf etwa 1&nbsp;km
+          gerundete Standort an Windy gesendet; die Vorschaubilder l&auml;dt der Browser
+          dann direkt von Windy.</p>
         <p class="info-modal-note">&#9888; SkyCheck ist eine Orientierungshilfe. Die gesetzlich
           vorgeschriebene Genehmigung und finale Luftraumfreigabe erfolgen ueber die
           DFS Aviation Services App und weitere zugelassene Portale.</p>
@@ -3493,7 +3507,7 @@
   <script>
     'use strict';
 
-    const APP_VER = '26.12.120.0';
+    const APP_VER = '26.12.121.0';
     const APP_VERSION_CODE = 'v' + APP_VER;
 
     // [COUNTRY] Adapter-Layer für länderspezifische Datenquellen (Geozonen etc.)
@@ -3611,6 +3625,10 @@
         secForecast48: '48-Stunden-Vorschau', sec5day: '5-Tage-Überblick',
         secMap: 'Karte & Luftraum', secWarnings: 'Hinweise & Warnungen',
         mapDipul: 'Geozonen', mapAircraft: 'Flugbewegungen',
+        mapWebcamsShort: 'Cams',
+        wcAgeMin: n => `Bild von vor ${n} ${n === 1 ? 'Minute' : 'Minuten'}`, wcAgeHour: n => `Bild von vor ${n} ${n === 1 ? 'Stunde' : 'Stunden'}`, wcAgeDay: n => `Bild von vor ${n} ${n === 1 ? 'Tag' : 'Tagen'}`,
+        wcOld: 'Achtung: Das Bild ist älter als 24 Stunden.', wcOpen: 'Bei Windy öffnen', wcNote: 'Kamerabild, keine Sichtmessung. Das Bild stammt von Windy.com und kann veraltet sein.', wcNoImage: 'Kein Vorschaubild verfügbar.',
+        wcLoading: 'Webcams werden geladen …', wcNone: 'Keine Webcam im Umkreis von 30 km', wcCount: n => n === 1 ? '1 Webcam im Umkreis von 30 km' : `${n} Webcams im Umkreis von 30 km`, wcDown: 'Webcams derzeit nicht verfügbar.',
         ctxProtected: 'Schutzgebiete', ctxMotorways: 'Autobahnen', ctxPowerlines: 'Stromleitungen', ctxRail: 'Bahn',
         hgridToggle: 'Höhengitter', hgridMax: 'Max. Flughöhe', hgridLegendTitle: 'Max. Flughöhe (Näherung)',
         hgridLow: 'niedrig', hgridHigh: 'hoch', hgridZoneShort: 'Zone', hgridIndiv: 'individuelle Freigabe',
@@ -3814,6 +3832,10 @@
         secForecast48: '48-Hour Forecast', sec5day: '5-Day Overview',
         secMap: 'Map & Airspace', secWarnings: 'Notes & Warnings',
         mapDipul: 'Drone zones', mapAircraft: 'Flight Movements',
+        mapWebcamsShort: 'Cams',
+        wcAgeMin: n => `Image from ${n} ${n === 1 ? 'minute' : 'minutes'} ago`, wcAgeHour: n => `Image from ${n} ${n === 1 ? 'hour' : 'hours'} ago`, wcAgeDay: n => `Image from ${n} ${n === 1 ? 'day' : 'days'} ago`,
+        wcOld: 'Note: this image is older than 24 hours.', wcOpen: 'Open at Windy', wcNote: 'Camera image, not a visibility measurement. The image comes from Windy.com and may be out of date.', wcNoImage: 'No preview image available.',
+        wcLoading: 'Loading webcams …', wcNone: 'No webcam within 30 km', wcCount: n => n === 1 ? '1 webcam within 30 km' : `${n} webcams within 30 km`, wcDown: 'Webcams currently unavailable.',
         ctxProtected: 'Protected areas', ctxMotorways: 'Motorways', ctxPowerlines: 'Power lines', ctxRail: 'Railways',
         hgridToggle: 'Height grid', hgridMax: 'Max. height', hgridLegendTitle: 'Max. flight height (approx.)',
         hgridLow: 'low', hgridHigh: 'high', hgridZoneShort: 'Zone', hgridIndiv: 'individual clearance',
@@ -4009,6 +4031,10 @@
         secForecast48: 'Prévisions sur 48 heures', sec5day: 'Vue sur 5 jours',
         secMap: 'Carte & Espace aérien', secWarnings: 'Notes & Avertissements',
         mapDipul: 'Géozones', mapAircraft: 'Trafic aérien',
+        mapWebcamsShort: 'Webcams',
+        wcAgeMin: n => `Image d'il y a ${n} ${n === 1 ? 'minute' : 'minutes'}`, wcAgeHour: n => `Image d'il y a ${n} ${n === 1 ? 'heure' : 'heures'}`, wcAgeDay: n => `Image d'il y a ${n} ${n === 1 ? 'jour' : 'jours'}`,
+        wcOld: 'Attention : cette image date de plus de 24 heures.', wcOpen: 'Ouvrir sur Windy', wcNote: 'Image de webcam, pas une mesure de visibilité. Elle provient de Windy.com et peut être obsolète.', wcNoImage: 'Aucun aperçu disponible.',
+        wcLoading: 'Chargement des webcams …', wcNone: 'Aucune webcam dans un rayon de 30 km', wcCount: n => `${n} webcams dans un rayon de 30 km`, wcDown: 'Webcams momentanément indisponibles.',
         ctxProtected: 'Zones protégées', ctxMotorways: 'Autoroutes', ctxPowerlines: 'Lignes électriques', ctxRail: 'Voies ferrées',
         hgridToggle: 'Grille de hauteur', hgridMax: 'Hauteur max.', hgridLegendTitle: 'Hauteur de vol max. (approx.)',
         hgridLow: 'basse', hgridHigh: 'haute', hgridZoneShort: 'Zone', hgridIndiv: 'autorisation individuelle',
@@ -4212,6 +4238,10 @@
         secForecast48: 'Pronóstico 48 horas', sec5day: 'Resumen 5 días',
         secMap: 'Mapa & Espacio aéreo', secWarnings: 'Notas & Advertencias',
         mapDipul: 'Geozonas', mapAircraft: 'Tráfico aéreo',
+        mapWebcamsShort: 'Cámaras',
+        wcAgeMin: n => `Imagen de hace ${n} ${n === 1 ? 'minuto' : 'minutos'}`, wcAgeHour: n => `Imagen de hace ${n} ${n === 1 ? 'hora' : 'horas'}`, wcAgeDay: n => `Imagen de hace ${n} ${n === 1 ? 'día' : 'días'}`,
+        wcOld: 'Atención: la imagen tiene más de 24 horas.', wcOpen: 'Abrir en Windy', wcNote: 'Imagen de cámara, no una medición de visibilidad. La imagen procede de Windy.com y puede estar desactualizada.', wcNoImage: 'No hay vista previa disponible.',
+        wcLoading: 'Cargando cámaras web …', wcNone: 'Ninguna cámara web en un radio de 30 km', wcCount: n => `${n} webcams en un radio de 30 km`, wcDown: 'Cámaras web no disponibles por ahora.',
         ctxProtected: 'Áreas protegidas', ctxMotorways: 'Autopistas', ctxPowerlines: 'Líneas eléctricas', ctxRail: 'Ferrocarriles',
         hgridToggle: 'Rejilla de altura', hgridMax: 'Altura máx.', hgridLegendTitle: 'Altura máx. de vuelo (aprox.)',
         hgridLow: 'baja', hgridHigh: 'alta', hgridZoneShort: 'Zona', hgridIndiv: 'autorización individual',
@@ -4415,6 +4445,10 @@
         secForecast48: 'Prognoza 48-godzinna', sec5day: 'Przegląd 5-dniowy',
         secMap: 'Mapa & Przestrzeń powietrzna', secWarnings: 'Uwagi & Ostrzeżenia',
         mapDipul: 'Geostrefy', mapAircraft: 'Ruch lotniczy',
+        mapWebcamsShort: 'Kamery',
+        wcAgeMin: n => `Obraz sprzed ${n} min`, wcAgeHour: n => `Obraz sprzed ${n} godz.`, wcAgeDay: n => `Obraz sprzed ${n} dni`,
+        wcOld: 'Uwaga: obraz jest starszy niż 24 godziny.', wcOpen: 'Otwórz w Windy', wcNote: 'Obraz z kamery, nie pomiar widzialności. Pochodzi z Windy.com i może być nieaktualny.', wcNoImage: 'Brak podglądu.',
+        wcLoading: 'Ładowanie kamer …', wcNone: 'Brak kamer w promieniu 30 km', wcCount: n => `Kamery w promieniu 30 km: ${n}`, wcDown: 'Kamery chwilowo niedostępne.',
         ctxProtected: 'Obszary chronione', ctxMotorways: 'Autostrady', ctxPowerlines: 'Linie energetyczne', ctxRail: 'Koleje',
         hgridToggle: 'Siatka wysokości', hgridMax: 'Maks. wysokość', hgridLegendTitle: 'Maks. wysokość lotu (przybliż.)',
         hgridLow: 'niska', hgridHigh: 'wysoka', hgridZoneShort: 'Strefa', hgridIndiv: 'zezwolenie indywidualne',
@@ -4801,7 +4835,7 @@
             mark();
             // Bereits gebaute Karte verwerfen, damit der nächste Check das Overlay
             // gemäß neuer Quelle (WMS vs. EASA-Vektor) frisch aufbaut.
-            if (S.map) { S.map.remove(); S.map = null; S.layers.dipul = null; }
+            if (S.map) { webcamsReset(); S.map.remove(); S.map = null; S.layers.dipul = null; }
           }));
         }
       }
@@ -4949,7 +4983,7 @@
       mapLocationSequence: 0,
       mapAnalysisSequence: 0,
       pinPopupWanted: true,
-      layers: { dipul: null, dipulHover: null, aircraft: null, radius: null, radius1500: null, pin: null, heightGrid: null },
+      layers: { dipul: null, dipulHover: null, aircraft: null, radius: null, radius1500: null, pin: null, heightGrid: null, webcams: null },
       hgridOn: false, _hgridSeq: 0, _hgridNfzSeq: 0, _hgridBBox: null, _hgridModel: null,   // DE-Höhengitter: an/aus, Stale-Guard, gecachte CTR-Ausdehnung, Hover-Modell
       layerVisible: { dipul: true, aircraft: true, radius: true, radius1500: true },
       ctxLayers: {}, ctxCache: {},   // Länder-Zusatzebenen: aktive Leaflet-Layer + GeoJSON-Cache
@@ -5046,6 +5080,7 @@
       alarmReset();
       if (S.map) {
         if (COUNTRY === 'fr') resetFrContextMapState();
+        webcamsReset();
         S.map.remove();
         S.map = null;
       }
@@ -7777,6 +7812,222 @@
       }));
     }
 
+    /* [J-WEBCAMS] =======================================================
+       Webcam-Ebene (Windy): erst auf Knopfdruck, nie beim Seitenstart. Die Function holt die Kameras
+       im Umkreis des Prüfpunkts; der Browser lädt Vorschaubilder direkt von imgproxy.windy.com.
+       Rein informativ — fließt NICHT in Ampel, Banner oder evalZoneStatus ein.
+    ================================================================ */
+    const WEBCAMS = { on: false, state: 'off', seq: 0, list: [], fetchedAt: 0, lat: null, lon: null };   // state: off | loading | ok | empty | down
+    const WEBCAMS_STALE_MS = 6 * 60 * 1000;     // Windy-Bildadressen laufen nach wenigen Minuten ab
+    const WEBCAMS_TIMEOUT_MS = 10000;
+    const WEBCAMS_ATTR = 'Webcams: <a href="https://www.windy.com/webcams" target="_blank" rel="noopener">Windy.com</a>';
+
+    function webcamsEndpoint(hostname) {
+      const same = hostname === 'skycheck-de.netlify.app' || hostname === 'localhost' || hostname === '127.0.0.1';
+      return same ? '/.netlify/functions/webcams' : 'https://skycheck-de.netlify.app/.netlify/functions/webcams';
+    }
+
+    function webcamUrlOk(u, kind) {
+      if (typeof u !== 'string') return false;
+      let url;
+      try { url = new URL(u); } catch (_) { return false; }
+      if (url.protocol !== 'https:' || url.username || url.password || url.port) return false;
+      if (kind === 'image') return url.hostname === 'imgproxy.windy.com';
+      if (kind === 'link') return url.hostname === 'windy.com' || url.hostname === 'www.windy.com';
+      return false;
+    }
+
+    function webcamAgeText(updatedAt, nowMs) {
+      const t = Date.parse(updatedAt);
+      if (!Number.isFinite(t)) return '';
+      const min = Math.max(1, Math.floor((nowMs - t) / 60000));
+      if (min < 60) return _t('wcAgeMin')(min);
+      const h = Math.floor(min / 60);
+      if (h < 24) return _t('wcAgeHour')(h);
+      return _t('wcAgeDay')(Math.floor(h / 24));
+    }
+
+    function webcamsStale(nowMs) {
+      return nowMs - WEBCAMS.fetchedAt > WEBCAMS_STALE_MS;
+    }
+
+    function webcamPopupHtml(cam, nowMs) {
+      const title = escapeHtml(cam.title);
+      let imgHtml;
+      if (webcamUrlOk(cam.image, 'image')) {
+        const w = Number(cam.w), h = Number(cam.h);
+        let dims = '';
+        if (Number.isFinite(w) && Number.isFinite(h) && w > 0 && h > 0) {
+          const k = Math.min(1, 240 / w);     // nie größer als geliefert, höchstens 240 px breit
+          dims = ` width="${Math.round(w * k)}" height="${Math.round(h * k)}"`;
+        }
+        imgHtml = `<img class="wc-img" src="${escapeHtml(cam.image)}" alt="${title}"${dims} referrerpolicy="no-referrer" loading="lazy" style="display:block;max-width:100%;height:auto;border-radius:4px">`;
+      } else {
+        imgHtml = `<div class="wc-noimg">${escapeHtml(_t('wcNoImage'))}</div>`;
+      }
+      const age = webcamAgeText(cam.updatedAt, nowMs);
+      const t = Date.parse(cam.updatedAt);
+      const old = Number.isFinite(t) && nowMs - t > 24 * 3600 * 1000;
+      const link = webcamUrlOk(cam.url, 'link')
+        ? `<a href="${escapeHtml(cam.url)}" target="_blank" rel="noopener">${escapeHtml(_t('wcOpen'))} ↗</a>` : '';
+      return `<div class="wc-popup"><b>${title}</b>${imgHtml}`
+        + (age ? `<div class="wc-age">${escapeHtml(age)}</div>` : '')
+        + (old ? `<div class="wc-old">${escapeHtml(_t('wcOld'))}</div>` : '')
+        + `<div class="wc-note">${escapeHtml(_t('wcNote'))}</div>${link}</div>`;
+    }
+
+    function webcamsRefreshStatus() {
+      if (S.map && S.lat != null) renderMapStatus(lastWeather, lastZones);
+    }
+
+    function webcamsHintHtml() {
+      let text = null;
+      if (WEBCAMS.state === 'ok') text = _t('wcCount')(WEBCAMS.list.length);
+      else {
+        const key = { loading: 'wcLoading', empty: 'wcNone', down: 'wcDown' }[WEBCAMS.state];
+        if (key) text = _t(key);
+      }
+      return text ? `<div class="ms-notam-hint">${escapeHtml(text)}</div>` : '';
+    }
+
+    // Lädt die Kameras um (lat, lon). Wirft nie. Liefert true, wenn das Ergebnis übernommen wurde
+    // (false: von einem neueren Abruf oder dem Ausschalten überholt).
+    async function loadWebcams(lat, lon, fresh) {
+      const seq = ++WEBCAMS.seq;
+      WEBCAMS.state = 'loading';
+      WEBCAMS.lat = lat; WEBCAMS.lon = lon;
+      webcamsRefreshStatus();
+      let cams = null;
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), WEBCAMS_TIMEOUT_MS);
+      let fetchedAt = Date.now();
+      try {
+        const url = `${webcamsEndpoint(location.hostname)}?lat=${Number(lat).toFixed(2)}&lon=${Number(lon).toFixed(2)}`
+          + (fresh ? `&_=${Date.now()}` : '');
+        const r = await fetch(url, { signal: ctrl.signal, cache: fresh ? 'no-store' : 'default' });
+        if (r.ok) {
+          const j = await r.json();
+          if (j && Array.isArray(j.cams)) {
+            cams = j.cams.filter(c => c && typeof c.id === 'string' && Number.isFinite(c.lat) && Number.isFinite(c.lon));
+            const ts = Date.parse(j.fetchedAt);
+            if (Number.isFinite(ts) && ts <= fetchedAt) fetchedAt = ts;
+          }
+        }
+      } catch (_) { /* Netzfehler/Timeout → down */ }
+      clearTimeout(tid);
+      if (seq !== WEBCAMS.seq) return false;
+      if (!WEBCAMS.on) { WEBCAMS.state = 'off'; WEBCAMS.list = []; return false; }
+      WEBCAMS.list = cams || [];
+      WEBCAMS.fetchedAt = fetchedAt;
+      WEBCAMS.state = cams === null ? 'down' : cams.length ? 'ok' : 'empty';
+      webcamsRefreshStatus();
+      return true;
+    }
+
+    // Bild nicht ladbar (z. B. verfallene Adresse): Text statt Bild, der Windy-Link bleibt.
+    function webcamImageFailed(img) {
+      const d = document.createElement('div');
+      d.className = 'wc-noimg';
+      d.textContent = _t('wcNoImage');
+      img.replaceWith(d);
+    }
+
+    function webcamBindImageError(popup) {
+      const root = popup && popup.getElement && popup.getElement();
+      const img = root && root.querySelector('img');
+      if (img) img.addEventListener('error', () => webcamImageFailed(img), { once: true });
+    }
+
+    // Abstand von der Kartenoberkante bis unter die Bedienleiste bzw. die sichtbare Infotafel (+10 px),
+    // mindestens 10, höchstens 60 % der Kartenhöhe (damit das Popup auf kleinen Karten im Bild bleibt).
+    function webcamPanTop(controlsEl, mapEl, statusEl) {
+      if (!controlsEl || !mapEl) return 10;
+      const mapRect = mapEl.getBoundingClientRect();
+      const bottomOf = el => el.getBoundingClientRect().bottom - mapRect.top;
+      let below = bottomOf(controlsEl);
+      if (statusEl) {
+        const r = statusEl.getBoundingClientRect();
+        const shown = statusEl.offsetParent != null || (r.bottom - r.top) > 0;
+        if (shown) below = Math.max(below, bottomOf(statusEl));
+      }
+      const mapH = mapRect.bottom - mapRect.top;
+      return Math.max(10, Math.min(Math.ceil(below) + 10, Math.floor(mapH * 0.6)));
+    }
+
+    function openWebcamPopup(cam) {
+      if (!S.map) return;
+      setMobileExtrasOpen(false);   // aufgeklappter Zusatzstreifen würde das Popup verdecken
+      const mapEl = S.map.getContainer();
+      const statusEl = mapEl.parentElement && mapEl.parentElement.querySelector('.map-status:not(#av-map-status)');
+      const top = webcamPanTop(document.getElementById('map-controls'), mapEl, statusEl);
+      const popup = L.popup({ maxWidth: 260, autoPanPaddingTopLeft: [10, top] })
+        .setLatLng([cam.lat, cam.lon]).setContent(webcamPopupHtml(cam, Date.now()));
+      popup.openOn(S.map);
+      webcamBindImageError(popup);
+    }
+
+    function drawWebcams() {
+      if (!S.map || !WEBCAMS.on) return;
+      if (!S.layers.webcams) S.layers.webcams = L.layerGroup();
+      const group = S.layers.webcams;
+      group.clearLayers();
+      const icon = L.divIcon({
+        className: '', iconSize: [30, 30], iconAnchor: [15, 15],
+        html: '<div class="wc-marker"><svg viewBox="0 0 24 24" width="17" height="17" fill="#fff" aria-hidden="true"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg></div>',
+      });
+      WEBCAMS.list.forEach(cam => {
+        L.marker([cam.lat, cam.lon], { icon, title: cam.title, alt: cam.title, keyboard: true })
+          .on('click', async () => {
+            if (!webcamsStale(Date.now())) { openWebcamPopup(cam); return; }
+            // Bildadressen veraltet: erst neu laden, dann dieselbe Kamera (per id) öffnen
+            const applied = await loadWebcams(S.lat, S.lon, true);
+            if (!applied) return;
+            drawWebcams();
+            const again = WEBCAMS.list.find(c => c.id === cam.id);
+            if (again) openWebcamPopup(again);
+          })
+          .addTo(group);
+      });
+      if (!S.map.hasLayer(group)) group.addTo(S.map);
+    }
+
+    async function webcamsLoadAndDraw(lat, lon, fresh) {
+      if (await loadWebcams(lat, lon, fresh)) drawWebcams();
+    }
+
+    // Ebene weg, Knöpfe aus, Zustand auf Anfang (Knopf aus, neuer Kartenaufbau, Zurück, Quellenwechsel).
+    function webcamsReset() {
+      WEBCAMS.on = false; WEBCAMS.state = 'off'; WEBCAMS.seq++;
+      WEBCAMS.list = []; WEBCAMS.fetchedAt = 0; WEBCAMS.lat = WEBCAMS.lon = null;
+      try {
+        if (S.layers.webcams) {
+          S.layers.webcams.clearLayers();
+          if (S.map && S.map.hasLayer(S.layers.webcams)) S.map.removeLayer(S.layers.webcams);
+        }
+        S.layers.webcams = null;
+        if (S.map) { S.map.closePopup(); S.map.attributionControl.removeAttribution(WEBCAMS_ATTR); }
+      } catch (_) { /* Karte schon abgebaut */ }
+      document.querySelectorAll('.webcam-toggle').forEach(b => b.classList.remove('active'));
+    }
+
+    async function toggleWebcams() {
+      if (!S.map || S.lat == null) return;
+      if (WEBCAMS.on) { webcamsReset(); webcamsRefreshStatus(); return; }
+      WEBCAMS.on = true;
+      document.querySelectorAll('.webcam-toggle').forEach(b => b.classList.add('active'));
+      S.map.attributionControl.addAttribution(WEBCAMS_ATTR);
+      await webcamsLoadAndDraw(S.lat, S.lon, false);
+    }
+
+    // Neuer Prüfpunkt bei eingeschalteter Ebene → neu laden
+    function webcamsOnCheck(lat, lon) {
+      if (!WEBCAMS.on || !S.map) return;
+      if (WEBCAMS.lat === lat && WEBCAMS.lon === lon) return;
+      webcamsLoadAndDraw(lat, lon, false);
+    }
+
+    document.querySelectorAll('.webcam-toggle').forEach(btn => btn.addEventListener('click', toggleWebcams));
+
     function notamControlHtml() {
       const live = LIVE_NOTAM[COUNTRY];
       if (!live) return '';
@@ -9228,7 +9479,7 @@
         ? `<div class="ms-notam-hint">${escapeHtml(_t('eeStaleHint'))}</div>` : '';
       const beNoticeHtml = COUNTRY === 'be'
         ? `<div class="ms-notam-hint">${escapeHtml(_t('beNoticeShort'))}</div>` : '';
-      el.innerHTML = `<div class="ms-zone-list">${zoneHtml}${beNoticeHtml}${notamHintHtml}${eeHintHtml}</div>
+      el.innerHTML = `<div class="ms-zone-list">${zoneHtml}${beNoticeHtml}${notamHintHtml}${eeHintHtml}${targetEl ? '' : webcamsHintHtml()}</div>
         <details class="ms-more"${expanded ? ' open' : ''}>
           <summary>${_t('mapMoreDetails')}</summary>
           <div class="ms-more-body">${detailHtml}</div>
@@ -9330,6 +9581,7 @@
       const popStr = `<b>${escapeHtml(S.name)}</b>`;
 
       if (!S.map) {
+        webcamsReset();   // neue Karte: Webcam-Ebene und Knöpfe auf Anfang
         // Verhindert den Zoom bei Doppelklick
         S.map = L.map('map', { center: [lat, lon], zoom: 14, zoomControl: true, doubleClickZoom: false });
 
@@ -9510,6 +9762,7 @@
       // Always rendering aircraft markers visually
       renderAircraftMarkers(aircraft);
       checkAircraftAlarm(aircraft);
+      webcamsOnCheck(lat, lon);   // Webcam-Ebene an + neuer Prüfpunkt → neu laden
     }
 
     // Layer toggles — set up once (not inside initMap to avoid duplicate listeners)
