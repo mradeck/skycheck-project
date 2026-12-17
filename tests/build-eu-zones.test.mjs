@@ -571,6 +571,18 @@ test('NL: findNlDownloadUrl', () => {
   assert.throws(() => findNlDownloadUrl('<a href="https://example.org/">x</a>'), /genau ein/);
 });
 
+test('NL: findNlDownloadUrl erkennt den Link auch in eingebettetem JSON', () => {
+  const NL_URL = 'https://www.nieuwsienw.nl/api/documents/downloadfile?sectionid=178144&fileid=1864793&forcedownload=true';
+  const attr = '<a href="https://www.nieuwsienw.nl/api/documents/downloadfile?sectionid=178144&amp;fileid=1864793&amp;forcedownload=true">Download</a>';
+  // Eingebettetes JSON: \"href\":\"…&…\",\"children\":\"…  (wörtliche Backslashes, & = &)
+  const json = (fileid) => '\\"href\\":\\"https://www.nieuwsienw.nl/api/documents/downloadfile?sectionid=178144\\u0026fileid=' + fileid + '\\u0026forcedownload=true\\",\\"children\\":\\"JSON-bestand';
+  assert.equal(findNlDownloadUrl(`<p>Seite</p>${attr}<script>var d = {${json(1864793)}};</script>`), NL_URL);
+  assert.equal(findNlDownloadUrl(`<script>var d = {${json(1864793)}};</script>`), NL_URL);
+  assert.throws(() => findNlDownloadUrl(`${attr}<script>{${json(1864794)}}</script>`), /genau ein/);
+  assert.equal(findNlDownloadUrl('Lies https://www.nieuwsienw.nl/api/documents/downloadfile?fileid=7 und mehr Text'),
+    'https://www.nieuwsienw.nl/api/documents/downloadfile?fileid=7');
+});
+
 test('NL: CLI nl-link und nl', () => {
   const dir = mkdtempSync(join(tmpdir(), 'nl-'));
   const page = join(dir, 'p.html');

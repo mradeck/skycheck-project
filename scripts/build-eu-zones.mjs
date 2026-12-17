@@ -369,8 +369,10 @@ function buildNlZones(data, opts) {
 
 // Download-Adresse der Zonendatei aus der Webseite des Ministeriums; muss genau eine sein.
 export function findNlDownloadUrl(html) {
-  const found = String(html).match(/https:\/\/www\.nieuwsienw\.nl\/api\/documents\/downloadfile\?[^"']*/g) || [];
-  const urls = [...new Set(found.map(u => u.replace(/&amp;/g, '&')))];
+  // Die Adresse endet vor Anführungszeichen, Backslash, Leerraum, <, >.
+  // Ausnahme: die Sequenz & (im eingebetteten JSON für &) gehört zur Adresse.
+  const found = String(html).match(/https:\/\/www\.nieuwsienw\.nl\/api\/documents\/downloadfile\?(?:\\u0026|[^"'\\\s<>])*/g) || [];
+  const urls = [...new Set(found.map(u => u.replace(/\\u0026/g, '&').replace(/&amp;/g, '&')))];
   if (urls.length !== 1) throw new Error(`nl-link: genau eine Download-Adresse erwartet, gefunden: ${urls.length}`);
   return urls[0];
 }
