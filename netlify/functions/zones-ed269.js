@@ -1,4 +1,4 @@
-// SkyCheck — generischer ED-269-Zonenprovider für Luxemburg, Norwegen, Estland, Schweden, Belgien.
+// SkyCheck — generischer ED-269-Zonenprovider für Luxemburg, Norwegen, Estland, Schweden, Belgien, Niederlande.
 // Liest data/uas-zones-<cc>.json (reines Array, erzeugt von scripts/build-eu-zones.mjs)
 // einmal pro warmer Instanz und liefert dieselbe Zonenform wie zones-at.js:
 //   { name, type, lower, upper, legal, legalUrl, color, desc, geometry }
@@ -6,12 +6,15 @@
 // Flächentest statt reinem Bounding-Box-Filter; NO_RESTRICTION ist eine gewöhnliche (blaue) Zone,
 // weil z. B. Estland den Wert auch für genehmigungspflichtige Gebiete verwendet.
 // Quellen: LU Direction de l'Aviation Civile (CC0) · NO Luftfartstilsynet/dronesoner.no
-// (NLOD 2.0) · EE EANS · SE LFV/Transportstyrelsen (CC BY 4.0) · BE BCAA/skeyes (Droneguide). Auto-Update: .github/workflows/update-eu-zones.yml
+// (NLOD 2.0) · EE EANS · SE LFV/Transportstyrelsen (CC BY 4.0) · BE BCAA/skeyes (Droneguide) · NL Ministerie van Infrastructuur en Waterstaat (CC0). Auto-Update: .github/workflows/update-eu-zones.yml
 
 const fs = require('fs');
 const path = require('path');
 
-const COUNTRIES = { lu: 'LU', no: 'NO', ee: 'EE', se: 'SE', be: 'BE' };
+const COUNTRIES = { lu: 'LU', no: 'NO', ee: 'EE', se: 'SE', be: 'BE', nl: 'NL' };
+// Länder, deren Overlay (all=1) Volumen ab dieser Untergrenze weglässt (Niederlande: Zone 4 beginnt bei ~120 m).
+const HIDE_HIGH_IN_OVERLAY = { nl: 1 };
+const HIDE_FROM_M = 120;
 const M_PER_DEG = 111320;
 const cache = {};
 const INACTIVE_COLOR = '#64748b';
@@ -131,8 +134,15 @@ function formatAlt(value, ref, uom) {
   return `${Math.round(Number(value))} ${uom === 'FT' ? 'ft' : 'm'} ${ref || ''}`.trim();
 }
 
-function geometryOf(f) {
-  return (f.geometry || []).map(g => {
+// Untergrenze eines Volumens in Metern (fehlend = 0).
+function lowerLimitM(volume) {
+  const v = Number(volume && volume.lowerLimit);
+  if (!isFinite(v)) return 0;
+  return Math.round(v * (volume.uomDimensions === 'FT' ? 0.3048 : 1));
+}
+
+function geometryOf(f, hideHigh = false) {
+  return (f.geometry || []).filter(g => !(hideHigh && lowerLimitM(g) >= HIDE_FROM_M)).map(g => {
     const hp = g.horizontalProjection;
     if (!hp) return null;
     if (hp.type === 'Polygon') return { type: 'Polygon', coordinates: hp.coordinates };
@@ -177,13 +187,13 @@ function inactivity(f) {
   return { endedAt, startsAt };
 }
 
-function normalizeLight(f, state = inactivity(f)) {
+function normalizeLight(f, state = inactivity(f), hideHigh = false) {
   const restriction = f.restriction || '';
   const z = {
     name: f.name || f.identifier || '—',
     type: restriction || 'UAS_ZONE',
     color: zoneColor(restriction),
-    geometry: geometryOf(f),
+    geometry: geometryOf(f, hideHigh),
   };
   if (state) {
     z.inactive = true;
@@ -252,7 +262,10 @@ exports.handler = async (event) => {
   catch (e) { return { statusCode: 500, body: 'Data file unavailable' }; }
 
   if (qs.all === '1' || qs.all === 'true') {
-    return json(200, { country: COUNTRIES[cc], all: true, zones: zones.map(z => normalizeLight(z.f)) }, 3600);
+    const hideHigh = !!HIDE_HIGH_IN_OVERLAY[cc];
+    let light = zones.map(z => normalizeLight(z.f, undefined, hideHigh));
+    if (hideHigh) light = light.filter(z => z.geometry.length);   // Zone ohne verbleibendes Volumen fehlt ganz
+    return json(200, { country: COUNTRIES[cc], all: true, zones: light }, 3600);
   }
 
   const lat = parseFloat(qs.lat), lon = parseFloat(qs.lon);
