@@ -243,9 +243,9 @@ test('renderMapStatus: u_nfz -> Flugverbot-Label (rot), inaktiv -> grau, No-Go-Z
   const run = zones => {
     let html = '';
     const el = { querySelector: () => null, set innerHTML(v) { html = v; }, get innerHTML() { return html; }, classList: { toggle() {}, remove() {} } };
-    const fn = new Function('$', '_t', 'escapeHtml', 'isCtrZone', 'safeHexColor', 'evalZoneStatus', 'S', 'COUNTRY', 'LIVE_NOTAM', `
+    const fn = new Function('$', '_t', 'escapeHtml', 'isCtrZone', 'safeHexColor', 'evalZoneStatus', 'S', 'COUNTRY', 'LIVE_NOTAM', 'webcamsHintHtml', `
       ${src}; return renderMapStatus;`)(() => el, k => (typeof k === 'string' ? 'T:' + k : k), s => String(s ?? ''),
-      () => false, (c, d) => c || d, zs => evalZ(zs), { lat: NaN }, 'de', {});
+      () => false, (c, d) => c || d, zs => evalZ(zs), { lat: NaN }, 'de', {}, () => '');
     fn(null, zones, el);
     return html;
   };
