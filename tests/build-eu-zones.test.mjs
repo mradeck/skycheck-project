@@ -482,3 +482,118 @@ test('Validierung läuft nach dem Geometriefilter: unbrauchbare Zone ohne Namen 
   const z = buildZones('lu', JSON.stringify(d), { min: 1 });
   assert.deepEqual(z.map(x => x.identifier), ['SPECI16', 'P1']);
 });
+
+// ───────── Niederlande ─────────
+import { findNlDownloadUrl } from '../scripts/build-eu-zones.mjs';
+import { NL_RAW } from './fixtures/zones.mjs';
+
+const NOW = Date.parse('2026-12-17T12:00:00Z');
+const nl = (opts = {}) => buildZones('nl', NL_RAW, { min: 1, now: NOW, ...opts });
+const by = (zs, id) => zs.find(z => z.identifier === id);
+const nlMut = fn => { const d = JSON.parse(NL_RAW); fn(d); return JSON.stringify(d); };
+const nlFail = (fn, re, opts = {}) => assert.throws(() => buildZones('nl', nlMut(fn), { min: 1, now: NOW, ...opts }), re);
+const nlOk = (fn) => assert.doesNotThrow(() => buildZones('nl', nlMut(fn), { min: 1, now: NOW }));
+
+const SE_EXPECTED_HASH = '57da3f563889c1b15b2ecf6b54ca7a011335b69be7b85727e32d012e9048ce31';
+test('SE: Ergebnis nach dem Umbau des Volumen-Helfers unverändert', () => {
+  const h = createHash('sha256').update(JSON.stringify(buildSeZones(SE_RAW, { min: 1 }))).digest('hex');
+  assert.equal(h, SE_EXPECTED_HASH);
+});
+
+test('NL: Einstufung nach der Bedingung', () => {
+  const z = nl();
+  assert.equal(z.length, 11);
+  for (const id of ['NL-7.108', 'NL-7.109', 'NL-7.110', 'NL-3.x', 'NL-7.28', 'NL-7.82']) assert.equal(by(z, id).restriction, 'PROHIBITED', id);
+  for (const id of ['NL-7.111', 'NL-7.93', 'NL-7.112', 'NL-2.a']) assert.equal(by(z, id).restriction, 'CONDITIONAL', id);
+  assert.equal(by(z, 'NL-7.31').restriction, 'REQ_AUTHORISATION');
+});
+test('NL: rote Zonen stehen am Ende', () => {
+  const r = nl().map(z => z.restriction === 'PROHIBITED');
+  assert.equal(r.indexOf(true), r.lastIndexOf(false) + 1);
+});
+test('NL: Höhenband und Kreis', () => {
+  const z = nl();
+  const g = by(z, 'NL-7.110').geometry[0];
+  assert.deepEqual([g.lowerLimit, g.upperLimit, g.uomDimensions], [45, 120, 'M']);
+  assert.equal(by(z, 'NL-7.112').geometry[0].uomDimensions, 'FT');
+  assert.deepEqual(by(z, 'NL-3.x').geometry[0].horizontalProjection, { type: 'Circle', center: [5.67722, 53.45167], radius: 3000 });
+});
+test('NL: widersprüchlicher Zone-3-Text wird ersetzt, passender bleibt', () => {
+  const z = nl();
+  assert.match(by(z, 'NL-7.111').message, /^Open and Specific category flights are permitted here/);
+  assert.match(by(z, 'NL-7.111').extendedProperties.localizedMessages.find(m => m.language === 'nl-NL').message, /^Vluchten in de OPEN en SPECIFIC categorie zijn hier toegestaan/);
+  assert.match(by(z, 'NL-7.93').message, /^Contact the police immediately/);
+});
+test('NL: Umstufungshinweis nur bei Regel-3-Zonen', () => {
+  const z = nl();
+  assert.match(by(z, 'NL-7.108').message, /SkyCheck shows this zone in red .* Official classification: conditional\.$/);
+  assert.doesNotMatch(by(z, 'NL-7.28').message, /SkyCheck/);
+  assert.doesNotMatch(by(z, 'NL-7.112').message, /SkyCheck/);
+});
+test('NL: Behörde und Rechtslink', () => {
+  const z = nl();
+  assert.equal(by(z, 'NL-7.108').zoneAuthority[0].siteURL, 'https://e-loket.ilent.nl/x');
+  assert.equal(by(z, 'NL-3.x').zoneAuthority[0].siteURL, 'https://www.luchtvaartindetoekomst.nl/onderwerpen/o/onbemande-luchtvaart');
+  assert.equal(typeof by(z, 'NL-3.x').zoneAuthority[0].name, 'string');
+});
+test('NL: Gedenktag bekommt drei Jahresfenster', () => {
+  assert.deepEqual(by(nl(), 'NL-7.82').applicability.map(a => [a.startDateTime, a.endDateTime, a.permanent]), [
+    ['2027-05-03T22:00:00Z', '2027-05-04T22:00:00Z', 'NO'], ['2028-05-03T22:00:00Z', '2028-05-04T22:00:00Z', 'NO'], ['2029-05-03T22:00:00Z', '2029-05-04T22:00:00Z', 'NO']]);
+  const during = nl({ now: Date.parse('2027-05-04T10:00:00Z') });
+  assert.equal(by(during, 'NL-7.82').applicability[0].startDateTime, '2027-05-03T22:00:00Z');
+  const after = nl({ now: Date.parse('2027-05-04T22:00:01Z') });
+  assert.equal(by(after, 'NL-7.82').applicability[0].startDateTime, '2028-05-03T22:00:00Z');
+});
+test('NL: Dauerzonen behalten ihr amtliches Fenster', () => {
+  assert.equal(by(nl(), 'NL-7.108').applicability[0].endDateTime.slice(0, 4), '2099');
+});
+test('NL: Abbrüche und Toleranzen', () => {
+  const f0 = d => d.features[0];
+  nlFail(d => { f0(d).properties.restrictionConditions = 'UAS_CATEGORY=[OPEN]'; }, /unbekannte Bedingung/);
+  nlOk(d => { f0(d).properties.restrictionConditions = '(UAS_CATEGORY=[SPECIFIC,CERTIFIED]   AND   AUTHORIZED)'; });
+  nlFail(d => { f0(d).properties.type = 'FOO'; }, /unbekannte Einstufung/);
+  nlFail(d => { f0(d).geometry.layer.lowerReference = 'AMSL'; }, /Höhenbezug/);
+  nlFail(d => { f0(d).geometry.layer.uom = 'km'; }, /Einheit/);
+  nlOk(d => { f0(d).geometry.layer.uom = 'FT'; });
+  nlFail(d => { d.metadata.validFrom = '2026-12-19T12:00:01Z'; }, /gilt noch nicht/);
+  nlOk(d => { d.metadata.validFrom = '2026-12-18T11:00:00Z'; });
+  nlFail(d => { d.metadata.validTo = '2026-12-01T00:00:00Z'; }, /abgelaufen/);
+  nlFail(d => { delete d.metadata; }, /metadata/);
+  nlFail(d => { f0(d).geometry.coordinates = [[[4.7, 52.3], [4.8, 52.3]]]; }, /Geometrie/);
+  assert.throws(() => buildZones('nl', NL_RAW, { now: NOW }), /zu wenige Zonen/);
+});
+
+test('NL: findNlDownloadUrl', () => {
+  const link = 'https://www.nieuwsienw.nl/api/documents/downloadfile?fileid=1&amp;name=x';
+  assert.equal(findNlDownloadUrl(`<a href="${link}">x</a>`), 'https://www.nieuwsienw.nl/api/documents/downloadfile?fileid=1&name=x');
+  assert.equal(findNlDownloadUrl(`<a href="${link}">x</a><a href="${link}">y</a>`), 'https://www.nieuwsienw.nl/api/documents/downloadfile?fileid=1&name=x');
+  assert.throws(() => findNlDownloadUrl(`<a href="${link}"></a><a href="${link.replace('fileid=1', 'fileid=2')}"></a>`), /genau ein/);
+  assert.throws(() => findNlDownloadUrl('<a href="https://example.org/">x</a>'), /genau ein/);
+});
+
+test('NL: findNlDownloadUrl erkennt den Link auch in eingebettetem JSON', () => {
+  const NL_URL = 'https://www.nieuwsienw.nl/api/documents/downloadfile?sectionid=178144&fileid=1864793&forcedownload=true';
+  const attr = '<a href="https://www.nieuwsienw.nl/api/documents/downloadfile?sectionid=178144&amp;fileid=1864793&amp;forcedownload=true">Download</a>';
+  // Eingebettetes JSON: \"href\":\"…&…\",\"children\":\"…  (wörtliche Backslashes, & = &)
+  const json = (fileid) => '\\"href\\":\\"https://www.nieuwsienw.nl/api/documents/downloadfile?sectionid=178144\\u0026fileid=' + fileid + '\\u0026forcedownload=true\\",\\"children\\":\\"JSON-bestand';
+  assert.equal(findNlDownloadUrl(`<p>Seite</p>${attr}<script>var d = {${json(1864793)}};</script>`), NL_URL);
+  assert.equal(findNlDownloadUrl(`<script>var d = {${json(1864793)}};</script>`), NL_URL);
+  assert.throws(() => findNlDownloadUrl(`${attr}<script>{${json(1864794)}}</script>`), /genau ein/);
+  assert.equal(findNlDownloadUrl('Lies https://www.nieuwsienw.nl/api/documents/downloadfile?fileid=7 und mehr Text'),
+    'https://www.nieuwsienw.nl/api/documents/downloadfile?fileid=7');
+});
+
+test('NL: CLI nl-link und nl', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'nl-'));
+  const page = join(dir, 'p.html');
+  writeFileSync(page, '<a href="https://www.nieuwsienw.nl/api/documents/downloadfile?fileid=1&amp;name=x">x</a>');
+  assert.equal(execFileSync('node', [SCRIPT, 'nl-link', page]).toString().trim(), 'https://www.nieuwsienw.nl/api/documents/downloadfile?fileid=1&name=x');
+  writeFileSync(page, 'nichts');
+  assert.throws(() => execFileSync('node', [SCRIPT, 'nl-link', page], { stdio: 'pipe' }));
+  // Die Datei gilt bis 2027-12-31; der CLI-Lauf nutzt die echte Uhr, daher nur Prüfung, wenn sie noch gilt.
+  const inp = join(dir, 'in.json'), out = join(dir, 'out.json');
+  writeFileSync(inp, nlMut(d => { d.metadata.validTo = '2099-01-01T00:00:00Z'; d.metadata.validFrom = '2020-01-01T00:00:00Z'; }));
+  execFileSync('node', [SCRIPT, 'nl', inp, out, '--min', '1']);
+  assert.equal(JSON.parse(readFileSync(out, 'utf8')).length, 11);
+  assert.ok(existsSync(join(dir, 'out.version')));
+});

@@ -66,12 +66,12 @@ test('Platzhalter + gewöhnliche Zone → warn, Ausfall-Grund vorn, Zonenname da
 // ── Verteiler ────────────────────────────────────────────────────────────────
 function dispatcher(country, adapters, extra = '') {
   const names = ['fetchZonesCH', 'fetchZonesES', 'fetchZonesESEasa', 'fetchZonesAT', 'fetchZonesDK',
-    'fetchZonesIE', 'fetchZonesNL', 'fetchZonesPT', 'fetchZonesFR', 'fetchZonesDE', 'fetchZonesEd269'];
+    'fetchZonesIE', 'fetchZonesPT', 'fetchZonesFR', 'fetchZonesDE', 'fetchZonesEd269'];
   const stubs = names.map(n => `const ${n} = ${adapters[n] || 'async () => { throw new Error("nicht erwartet: ' + n + '"); }'};`).join('\n');
   return new Function(`
     const _t = k => 'T:' + k;
     const COUNTRY = ${JSON.stringify(country)};
-    const ED269_COUNTRIES = { lu: 1, no: 1, ee: 1, se: 1, be: 1 }; const LIVE_NOTAM = { no: {}, se: {}, be: {} };
+    const ED269_COUNTRIES = { lu: 1, no: 1, ee: 1, se: 1, be: 1, nl: 1 }; const LIVE_NOTAM = { no: {}, se: {}, be: {} };
     const ZONE_LOOKUP_TIMEOUT_MS = 20000;
     const esEasa = () => false;
     const console = { warn() {}, info() {}, log() {} };
@@ -85,13 +85,13 @@ function dispatcher(country, adapters, extra = '') {
 
 for (const [country, adapter] of [['de', 'fetchZonesDE'], ['fr', 'fetchZonesFR'], ['at', 'fetchZonesAT'],
   ['ch', 'fetchZonesCH'], ['es', 'fetchZonesESEasa'], ['dk', 'fetchZonesDK'], ['ie', 'fetchZonesIE'],
-  ['nl', 'fetchZonesNL'], ['pt', 'fetchZonesPT'], ['lu', 'fetchZonesEd269'], ['ee', 'fetchZonesEd269'], ['no', 'fetchZonesEd269'],
+  ['nl', 'fetchZonesEd269'], ['pt', 'fetchZonesPT'], ['lu', 'fetchZonesEd269'], ['ee', 'fetchZonesEd269'], ['no', 'fetchZonesEd269'],
   ['se', 'fetchZonesEd269'], ['be', 'fetchZonesEd269']]) {
   test(`Verteiler ${country}: werfender Adapter → [Platzhalter], kein Wurf nach außen`, async () => {
     const adapters = { [adapter]: 'async () => { throw new Error("HTTP 500"); }' };
     const result = country === 'es'
       ? await new Function(`
-          const _t = k => 'T:' + k; const COUNTRY = 'es'; const ED269_COUNTRIES = { lu: 1, no: 1, ee: 1, se: 1, be: 1 }; const LIVE_NOTAM = { no: {}, se: {}, be: {} };
+          const _t = k => 'T:' + k; const COUNTRY = 'es'; const ED269_COUNTRIES = { lu: 1, no: 1, ee: 1, se: 1, be: 1, nl: 1 }; const LIVE_NOTAM = { no: {}, se: {}, be: {} };
           const esEasa = () => true; const console = { warn() {} }; const notamHits = () => []; const ZONE_LOOKUP_TIMEOUT_MS = 20000;
           const fetchZonesESEasa = async () => { throw new Error('HTTP 500'); };
           const fetchZonesES = async () => { throw new Error('nicht erwartet'); };
@@ -277,14 +277,13 @@ function arcgisStrict(fetchImpl, call) {
   return new Function('fetch', `
     const console = { warn() {} };
     const DK_LAYERS = [{ url: 'u-dk', color: '#111' }];
-    const IE_LAYER = 'u-ie', NL_LAYER = 'u-nl', PT_LAYER = 'u-pt', ES_EASA_LAYER = 'u-es';
-    const _mapDK = f => f, _mapIE = f => f, _mapNL = f => f, _mapPT = f => f, _mapESEasa = f => f;
+    const IE_LAYER = 'u-ie', PT_LAYER = 'u-pt', ES_EASA_LAYER = 'u-es';
+    const _mapDK = f => f, _mapIE = f => f, _mapPT = f => f, _mapESEasa = f => f;
     ${grab('_arcgisQuery')}
     ${grab('_envParams')}
     ${grab('fetchZonesDK')}
     ${grab('fetchAllZonesDK')}
     ${grab('fetchZonesIE')}
-    ${grab('fetchZonesNL')}
     ${grab('fetchZonesPT')}
     ${grab('fetchZonesESEasa')}
     return (${call});`)(fetchImpl);
@@ -292,7 +291,7 @@ function arcgisStrict(fetchImpl, call) {
 const http500 = async () => ({ ok: false, status: 500, json: async () => ({}) });
 const err200 = async () => ({ ok: true, status: 200, json: async () => ({ error: { code: 400 } }) });
 
-for (const name of ['DK', 'IE', 'NL', 'PT', 'ESEasa']) {
+for (const name of ['DK', 'IE', 'PT', 'ESEasa']) {
   test(`fetchZones${name}: HTTP 500 → wirft (strict verdrahtet)`, async () => {
     await assert.rejects(arcgisStrict(http500, `fetchZones${name}(50, 8, 100)`));
   });
@@ -471,7 +470,7 @@ function dispatcherTimed(country, adapterSrc, timeoutMs, notamSrc = '() => []') 
   return new Function(`
     const _t = k => 'T:' + k;
     const COUNTRY = ${JSON.stringify(country)};
-    const ED269_COUNTRIES = { lu: 1, no: 1, ee: 1, se: 1, be: 1 }; const LIVE_NOTAM = { no: {}, se: {}, be: {} };
+    const ED269_COUNTRIES = { lu: 1, no: 1, ee: 1, se: 1, be: 1, nl: 1 }; const LIVE_NOTAM = { no: {}, se: {}, be: {} };
     const esEasa = () => false;
     const console = { warn() {}, info() {}, log() {} };
     const notamHits = ${notamSrc};
@@ -1001,11 +1000,11 @@ for (const country of ['no', 'se', 'be']) {
 }
 
 // ── Fix-Welle: Quellenangabe auf der Karte ────────────────────────────────────
-test('ZONE_ATTRIBUTION: genau die fünf Snapshot-Länder; se nennt Lizenz-URL und „adapted"', () => {
+test('ZONE_ATTRIBUTION: genau die sechs Snapshot-Länder; se nennt Lizenz-URL und „adapted"', () => {
   const m = html.match(/const ZONE_ATTRIBUTION = \{[^\n]*\};/);
   assert.ok(m, 'ZONE_ATTRIBUTION nicht gefunden');
   const table = new Function(`${m[0]}; return ZONE_ATTRIBUTION;`)();
-  assert.deepEqual(Object.keys(table).sort(), ['be', 'ee', 'lu', 'no', 'se']);
+  assert.deepEqual(Object.keys(table).sort(), ['be', 'ee', 'lu', 'nl', 'no', 'se']);
   assert.ok(table.se.includes('https://creativecommons.org/licenses/by/4.0/'));
   assert.ok(table.se.includes('adapted'));
 });
@@ -1045,4 +1044,35 @@ test('Belgien-Hinweis wird beim Seitenstart gefüllt (renderBeNotice neben rende
 });
 test('drawZoneOverlay nutzt safeHexColor für Zonenfarben', () => {
   assert.ok(grab('drawZoneOverlay').includes('safeHexColor('));
+});
+
+// --- Niederlande: ED-269-Adapter statt EASA-Layer ---
+test('NL nutzt den ED-269-Adapter, der EASA-Adapter ist entfernt', () => {
+  assert.match(html, /const ED269_COUNTRIES = \{[^}]*\bnl: 1/);
+  for (const s of ['NL_LAYER', 'fetchZonesNL', 'fetchAllZonesNL', '_mapNL', 'Netherlands_ED318']) assert.ok(!html.includes(s), s);
+});
+
+test('NL: Quellenangaben nennen das Ministerium', () => {
+  assert.match(html, /nl: \[\{ label: 'Ministerie van IenW \(CC0\)'/);
+  assert.match(html, /nl: '© Ministerie van Infrastructuur en Waterstaat \(CC0\)'/);
+});
+
+test('ed269OverlayFeature: NL lässt Volumen ab 120 m weg, andere Länder nicht', () => {
+  const vol = (lower, upper, uom) => ({ uomDimensions: uom, lowerLimit: lower, upperLimit: upper, horizontalProjection: {} });
+  const mk = (country, geometry) => new Function('feature',
+    `const COUNTRY = '${country}'; ${grab('ed269OverlayFeature')}\nreturn ed269OverlayFeature(feature);`)({ name: 'Z', geometry });
+  // [0–120 m] und [394–3000 ft] → nur das erste bleibt
+  const a = mk('nl', [vol(0, 120, 'M'), vol(394, 3000, 'FT')]);
+  assert.equal(a.geometry.length, 1);
+  assert.equal(a.geometry[0].upperLimit, 120);
+  // nur [394–3000 ft] (≈120,1 m → 120) → Zone entfällt
+  assert.equal(mk('nl', [vol(394, 3000, 'FT')]), null);
+  // 393 ft ≈ 119,8 m → 120 gerundet → entfällt; 392 ft ≈ 119,5 → 119/120? 119.48 → 119 → bleibt
+  assert.equal(mk('nl', [vol(393, 3000, 'FT')]), null);
+  assert.equal(mk('nl', [vol(392, 3000, 'FT')]).geometry.length, 1);
+  // fehlende Untergrenze = 0 → bleibt
+  assert.equal(mk('nl', [vol(undefined, 50, 'M')]).geometry.length, 1);
+  // andere Länder: unverändert (gleiche Referenz)
+  const f = { name: 'Z', geometry: [vol(394, 3000, 'FT')] };
+  assert.equal(new Function('feature', `const COUNTRY = 'se'; ${grab('ed269OverlayFeature')}\nreturn ed269OverlayFeature(feature);`)(f), f);
 });

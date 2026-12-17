@@ -372,13 +372,15 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 
 ---
 
-## 8. Luftraumzonen Luxemburg, Norwegen, Estland, Schweden, Belgien — `zones-ed269` (SkyCheck-Netlify-Function)
+## 8. Luftraumzonen Luxemburg, Norwegen, Estland, Schweden, Belgien, Niederlande — `zones-ed269` (SkyCheck-Netlify-Function)
 
-**Zweck:** Amtliche UAS-Geozonen (EU-Format ED-269) für **Luxemburg** (`lu`), **Norwegen** (`no`), **Estland** (`ee`), **Schweden** (`se`) und **Belgien** (`be`). Die Function liest die Snapshots `data/uas-zones-<cc>.json`, die wöchentlich per GitHub Action aktualisiert werden (Quellen: DAC Luxemburg CC0, Luftfartstilsynet / dronesoner.no NLOD 2.0, EANS, LFV / Transportstyrelsen CC BY 4.0, BCAA / skeyes Droneguide ohne vom Herausgeber angegebene Lizenz). Snapshot-Größen Stand 2026-10-09: LU 43, NO 1390, EE 241, SE 390, BE 582 Zonen. Die Client-App nennt die Quelle des jeweiligen Landes in der Leaflet-Attribution der Haupt- und der Alarmkarte (`ZONE_ATTRIBUTION`); bei Schweden mit Link auf CC BY 4.0 und dem Vermerk „adapted“.
+**Zweck:** Amtliche UAS-Geozonen (EU-Format ED-269) für **Luxemburg** (`lu`), **Norwegen** (`no`), **Estland** (`ee`), **Schweden** (`se`), **Belgien** (`be`) und die **Niederlande** (`nl`). Die Function liest die Snapshots `data/uas-zones-<cc>.json`, die wöchentlich per GitHub Action aktualisiert werden (Quellen: DAC Luxemburg CC0, Luftfartstilsynet / dronesoner.no NLOD 2.0, EANS, LFV / Transportstyrelsen CC BY 4.0, BCAA / skeyes Droneguide ohne vom Herausgeber angegebene Lizenz, Ministerie van Infrastructuur en Waterstaat CC0). Snapshot-Größen: LU 43, NO 1390, EE 241, SE 390, BE 582 (Stand 2026-10-09), NL 761 (Stand 2026-11-26) Zonen. Die Client-App nennt die Quelle des jeweiligen Landes in der Leaflet-Attribution der Haupt- und der Alarmkarte (`ZONE_ATTRIBUTION`); bei Schweden mit Link auf CC BY 4.0 und dem Vermerk „adapted“.
 
 **Schweden:** sieben LFV-WFS-Layer (`mais:RSTA`, `DAIM_TOPO:RWY5K`, `mais:CTR`, `mais:ATZ`, `mais:TIZ`, `DAIM_TOPO:HKP1K`, `mais:DNGA`) plus die ED-318-Zonendatei der Transportstyrelsen (68 UAS-Zonen mit ihren Gültigkeitsfenstern). Einstufung: Restriktionsgebiete (ab Boden) = `PROHIBITED`, außer denen, die eine Genehmigung nur bei Bekanntgabe per NOTAM oder AIP SUP verlangen (14) = `REQ_AUTHORISATION`; 5-km-Flughafenbereiche = `REQ_AUTHORISATION`; Kontrollzonen, Verkehrs(informations)zonen, 1-km-Heliport-Bereiche und Gefahrengebiete = `CONDITIONAL`; die UAS-Zonen wie in der Datei angegeben.
 
 **Belgien:** Droneguide-WFS (skeyes, im Auftrag der BCAA). Der Snapshot enthält weder Welt-Zeitzonen-Polygone noch NOTAM- und temporäre Flugverbotszonen (die kommen live über `notam-be`) und lässt Zonen weg, deren Untergrenze über 120 m AGL liegt (wie die Standardansicht der amtlichen Karte). Fehlt der Text der Quelle, dient der lesbare Zonenart-Code (z. B. `CIV HELISTRIP`) als Beschreibung. Die Weiterverwendung stützt sich auf die dokumentierte Auskunft der BCAA (Az. G26-187 vom 2026-09-16, wiedergegeben in github.com/CallMarcus/dji-drone-metadata-embedder/issues/562); die BCAA empfiehlt vier Hinweise, die die App dauerhaft unter der Zonenliste zeigt.
+
+**Niederlande:** amtliche Zonendatei des Ministerie van Infrastructuur en Waterstaat (ED-318-GeoJSON, CC0, Stand 2026-11-26; Seite https://www.luchtvaartindetoekomst.nl/onderwerpen/o/onbemande-luchtvaart), erzeugt mit `scripts/build-eu-zones.mjs nl <in> <out>` (`nl-link <seite.html>` findet den Download-Link und verlangt genau eine Adresse). 761 Zonen, davon 674 rot (`PROHIBITED`). Ampel-Regel nur für NL: amtlich gesperrt = rot; Untergrenze ab 120 m = amtliche Einstufung; Zonen unter 120 m, die die offene Kategorie ausschließen (Bedingungsformen SPEC_AUTH/SPEC), = rot mit Hinweissatz zur Umstufung (664 Zonen); sonst amtliche Einstufung (CTR Zone 1, 2A, 2B rot; Zone 3 und 4 gelb). Widersprüchliche amtliche Zone-3-Texte werden durch feste Sätze ersetzt (5 von 6). Gedenktag-Gebiete („Dodenherdenking 4 mei“) sind nur vom 3. Mai 22:00 UTC bis 4. Mai 22:00 UTC aktiv. Unbekannte Bedingungsform, Typ, Höhenbezug oder Einheit, fehlende Metadaten und Geometrieverlust brechen den Bau ab (der alte Snapshot bleibt). `?all=1` lässt für NL Lufträume mit Untergrenze ab 120 m weg (14 Zonen; 747 gezeichnet); die Punktabfrage behält sie.
 
 **Basis-URL:** `/.netlify/functions/zones-ed269` (Same-Origin; Antwort mit `Access-Control-Allow-Origin: *` bei HTTP 200)
 
@@ -387,8 +389,8 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 ### Endpunkt
 
 ```
-GET /.netlify/functions/zones-ed269?country={lu|no|ee|se|be}&lat={lat}&lon={lon}&radius={m}&lang={xx}
-GET /.netlify/functions/zones-ed269?country={lu|no|ee|se|be}&all=1
+GET /.netlify/functions/zones-ed269?country={lu|no|ee|se|be|nl}&lat={lat}&lon={lon}&radius={m}&lang={xx}
+GET /.netlify/functions/zones-ed269?country={lu|no|ee|se|be|nl}&all=1
 ```
 
 **Parameter:**
@@ -661,7 +663,7 @@ GET /.netlify/functions/notam-be
 | Open-Meteo Höhe | `api.open-meteo.com/v1/elevation`      | ✅   | –    | kostenlos |
 | Terrain-Kacheln (AWS) | `s3.amazonaws.com/elevation-tiles-prod/terrarium` | ✅   | –    | kostenlos |
 | DiPUL WFS       | `uas-betrieb.de/geoservices/dipul/wfs` | ✅   | –    | kostenlos |
-| zones-ed269 (LU/NO/EE/SE/BE) | `/.netlify/functions/zones-ed269` | ✅   | –    | eigene Function |
+| zones-ed269 (LU/NO/EE/SE/BE/NL) | `/.netlify/functions/zones-ed269` | ✅   | –    | eigene Function |
 | notam-no (NO)  | `/.netlify/functions/notam-no`         | ✅   | –    | eigene Function, nur auf Klick |
 | notam-se (SE)  | `/.netlify/functions/notam-se`         | ✅   | –    | eigene Function, nur auf Klick |
 | notam-be (BE)  | `/.netlify/functions/notam-be`         | ✅   | –    | eigene Function, nur auf Klick |
@@ -669,7 +671,7 @@ GET /.netlify/functions/notam-be
 | Droneguide (BE) | `map.droneguide.be/ows` (WFS; nur über `notam-be` und den Wochen-Workflow) | ❌ | – | Lizenz vom Herausgeber nicht angegeben; immer mit `cql_filter` |
 | geo.admin.ch (CH) | `api3.geo.admin.ch/rest/services/all/MapServer/identify` (Punktabfrage), `wms.geo.admin.ch` (Karten-Overlay) | ✅ | – | kostenlos |
 | ENAIRE servAIS (ES) | `servais.enaire.es/insignia/…/SRV_UAS_ZG_V0/MapServer` (Identify + WMS) | ✅ | – | kostenlos |
-| EASA Common Repository (DK/IE/NL/PT/ES-EASA) | `services-eu1.arcgis.com` (ArcGIS FeatureServer) | ✅ | – | kostenlos |
+| EASA Common Repository (DK/IE/PT/ES-EASA) | `services-eu1.arcgis.com` (ArcGIS FeatureServer) | ✅ | – | kostenlos |
 | DFS UTM Wetter | `utm-service.dfs.de/api/weather/v1/weather` (POST, Höhenwetter; Best-Effort) | ✅ (direkter Browser-Aufruf) | – | kostenlos |
 | zones-fr (FR)  | `/.netlify/functions/zones-fr`         | ✅   | –    | eigene Function |
 | zones-at (AT)  | `/.netlify/functions/zones-at`         | ✅   | –    | eigene Function |

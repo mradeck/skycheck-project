@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { buildZones, buildSeZones } from '../scripts/build-eu-zones.mjs';
-import { LU_RAW, NO_RAW, EE_RAW, SE_RAW, BE_RAW } from './fixtures/zones.mjs';
+import { LU_RAW, NO_RAW, EE_RAW, SE_RAW, BE_RAW, NL_RAW } from './fixtures/zones.mjs';
 
 const require = createRequire(import.meta.url);
 let fn;
@@ -28,6 +28,7 @@ before(() => {
   writeFileSync(join(dir, 'uas-zones-ee.json'), JSON.stringify(buildZones('ee', EE_RAW, { min: 1 })));
   writeFileSync(join(dir, 'uas-zones-se.json'), JSON.stringify(buildSeZones(SE_RAW, { min: 1 })));
   writeFileSync(join(dir, 'uas-zones-be.json'), JSON.stringify(buildZones('be', BE_RAW, { min: 1 })));
+  writeFileSync(join(dir, 'uas-zones-nl.json'), JSON.stringify(buildZones('nl', NL_RAW, { min: 1, now: Date.parse('2026-12-17T12:00:00Z') })));
   process.env.SKYCHECK_DATA_DIR = dir;
   fn = require('../netlify/functions/zones-ed269.js');
   fn._test.resetCache();
@@ -479,4 +480,74 @@ test('D1: Uhr springt zwischen zwei Lesungen über den Start eines Fensters → 
     assert.equal(r.status, 200);
     assert.equal(r.body.zones.length, 1);
   } finally { fn._test.setNow(null); }
+});
+
+// ── Niederlande (amtliche ED-318-Datei, Ministerie van IenW, CC0) ──────────────
+const NL_NOW = '2026-12-17T12:00:00Z';
+const nlCall = async (qs, iso = NL_NOW) => {
+  at(iso);
+  try { return await call({ country: 'nl', radius: '100', ...qs }); }
+  finally { fn._test.setNow(null); }
+};
+
+test('NL: Punkt in Zone 1 liefert rote Zone und Zone 4', async () => {
+  const r = await nlCall({ lat: '52.32', lon: '4.77' });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.country, 'NL');
+  const z1 = r.body.zones.find(z => z.name === 'CTR Zone 1 Schiphol');
+  assert.equal(z1.type, 'PROHIBITED'); assert.equal(z1.color, '#ef4444');
+  assert.equal(z1.upper, '120 m AGL'); assert.equal(z1.lower, 'GND');
+  assert.ok(r.body.zones.some(z => z.name === 'CTR Zone 4 Schiphol' && z.type === 'CONDITIONAL'));
+});
+
+test('NL: Zone 2 liefert 2A und 2B mit ihren Höhenbändern', async () => {
+  const r = await nlCall({ lat: '52.31', lon: '4.87' });
+  const a = r.body.zones.find(z => z.name === 'CTR Zone 2A Schiphol');
+  const b = r.body.zones.find(z => z.name === 'CTR Zone 2B Schiphol');
+  assert.ok(a && b);
+  assert.equal(a.lower, 'GND'); assert.equal(a.upper, '45 m AGL');
+  assert.equal(b.lower, '45 m AGL'); assert.equal(b.upper, '120 m AGL');
+});
+
+test('NL: Zone 3 ist bedingt und trägt den korrigierten Text', async () => {
+  const r = await nlCall({ lat: '52.41', lon: '4.91' });
+  const z = r.body.zones.find(x => x.name === 'CTR Zone 3 Schiphol');
+  assert.ok(z);
+  assert.equal(z.type, 'CONDITIONAL');
+  assert.ok(z.desc.startsWith('Open and Specific'), z.desc);
+});
+
+test('NL: Sprache ohne eigenen Text fällt auf Englisch', async () => {
+  const q = { lat: '52.32', lon: '4.77' };
+  const desc = async lang => (await nlCall({ ...q, lang })).body.zones.find(z => z.name === 'CTR Zone 1 Schiphol').desc;
+  const en = await desc('en');
+  assert.ok(en);
+  assert.equal(await desc('de'), en);
+  assert.equal(await desc('pl'), en);
+  const nl = await desc('nl');
+  assert.ok(nl && nl !== en);
+});
+
+test('NL: Gedenktag-Gebiet ist außerhalb des 4. Mai inaktiv, am 4. Mai rot', async () => {
+  const q = { lat: '52.3731', lon: '4.8932' };
+  const off = (await nlCall(q)).body.zones.find(z => z.name.startsWith('Verboden gebied tijdens Dodenherdenking'));
+  assert.equal(off.inactive, true);
+  assert.equal(off.type, 'TEMPORARY_INACTIVE');
+  assert.ok(off.desc.startsWith('Not yet active — starts 2027-05-03 22:00 UTC'), off.desc);
+  const on = (await nlCall(q, '2027-05-03T10:00:00Z')).body.zones.find(z => z.name.startsWith('Verboden gebied tijdens Dodenherdenking'));
+  assert.equal(on.type, 'PROHIBITED');
+  assert.ok(!on.inactive);
+});
+
+test('NL: all=1 enthält Zone 4 nicht, die übrigen schon', async () => {
+  const r = await nlCall({ all: '1' });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.zones.length, 10);
+  assert.ok(!r.body.zones.some(z => z.name === 'CTR Zone 4 Schiphol'));
+});
+
+test('all=1 anderer Länder bleibt vollständig', async () => {
+  const snap = JSON.parse(readFileSync(join(process.env.SKYCHECK_DATA_DIR, 'uas-zones-se.json'), 'utf8'));
+  const r = await call({ country: 'se', all: '1' });
+  assert.equal(r.body.zones.length, snap.length);
 });

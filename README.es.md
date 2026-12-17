@@ -22,7 +22,7 @@ La meteorología, el tráfico aéreo, METAR/TAF, el índice Kp y la geocodificac
 | 🇪🇸 **España** | [skycheck-es.netlify.app](https://skycheck-es.netlify.app/) | EASA Common Repository (vectorial) **o** ENAIRE servAIS (WMS) — conmutable en la pantalla de inicio, EASA por defecto |
 | 🇩🇰 **Dinamarca** | [skycheck-dk.netlify.app](https://skycheck-dk.netlify.app/) | Trafikstyrelsen — ArcGIS FeatureServer (vectorial) |
 | 🇮🇪 **Irlanda** | [skycheck-ie.netlify.app](https://skycheck-ie.netlify.app/) | EASA Common Repository — ArcGIS (vectorial, preliminar) |
-| 🇳🇱 **Países Bajos** | [skycheck-nl.netlify.app](https://skycheck-nl.netlify.app/) | EASA Common Repository — ArcGIS (vectorial, ED-318) |
+| 🇳🇱 **Países Bajos** | [skycheck-nl.netlify.app](https://skycheck-nl.netlify.app/) | Ministerie van Infrastructuur en Waterstaat — fichero ED-318 oficial como snapshot (actualizado semanalmente; CC0) |
 | 🇵🇹 **Portugal** | [skycheck-pt.netlify.app](https://skycheck-pt.netlify.app/) | EASA Common Repository — ArcGIS (vectorial) |
 | 🇱🇺 **Luxemburgo** | [skycheck-lu.netlify.app](https://skycheck-lu.netlify.app/) | DAC Luxemburgo — snapshot ED-269 (actualizado semanalmente) |
 | 🇳🇴 **Noruega** | [skycheck-no.netlify.app](https://skycheck-no.netlify.app/) | Luftfartstilsynet / dronesoner.no — snapshot ED-269 (actualizado semanalmente); zonas NOTAM al pulsar |
@@ -32,7 +32,7 @@ La meteorología, el tráfico aéreo, METAR/TAF, el índice Kp y la geocodificac
 
 > Los catorce son el **mismo** despliegue de `skycheck.html` de este repositorio, cada uno servido en su propio sitio Netlify. Detección de país: nombre de host (`skycheck-<xx>.netlify.app`) o el parámetro URL `?country=de|fr|at|ch|es|dk|ie|nl|pt|lu|no|ee|se|be`. Por defecto: `de`. Cada variante de país también preajusta el **idioma de la interfaz**, una **sugerencia de búsqueda con un monumento de la capital** y la **búsqueda de direcciones acotada al país**.
 
-📦 **Versión actual:** v26.12.119.0
+📦 **Versión actual:** v26.12.120.0
 
 ---
 
@@ -85,7 +85,7 @@ La meteorología, el tráfico aéreo, METAR/TAF, el índice Kp y la geocodificac
 | **Geozonas 🇪🇸** [ENAIRE servAIS](https://www.enaire.es/) / [EASA Common Repository](https://www.easa.europa.eu/) | Zonas UAS españolas — ENAIRE `SRV_UAS_ZG_V0` (WMS + ArcGIS Identify) **o** EASA `geozone_EASA` (vectorial ArcGIS, basado en el área visible); conmutable, EASA por defecto | ✅ |
 | **Geozonas 🇩🇰** [Trafikstyrelsen](https://www.droneregler.dk/) | Zonas UAS danesas (ArcGIS FeatureServer, GeoJSON) | ✅ |
 | **Geozonas 🇮🇪** [EASA Common Repository](https://www.easa.europa.eu/) | Zonas UAS irlandesas `ie_geozones` (ArcGIS, ED-318, preliminar) | ✅ |
-| **Geozonas 🇳🇱** [EASA Common Repository](https://www.easa.europa.eu/) | Zonas UAS neerlandesas `Netherlands_ED318` (vectorial ArcGIS, ED-318, ~162 zonas) | ✅ |
+| **Geozonas 🇳🇱** [Ministerie van Infrastructuur en Waterstaat](https://www.luchtvaartindetoekomst.nl/onderwerpen/o/onbemande-luchtvaart) | Zonas UAS neerlandesas, fichero ED-318 oficial como snapshot (`data/uas-zones-nl.json`, 761 zonas, 674 de ellas rojas; licencia CC0; estado a 2026-11-26); regla del semáforo para NL en el script de generación (CTR zonas 1, 2A, 2B rojas, zonas 3 y 4 amarillas); los espacios aéreos con límite inferior desde 120 m se omiten en el overlay del mapa pero se conservan en la consulta por punto | vía `zones-ed269.js` |
 | **Geozonas 🇵🇹** [EASA Common Repository](https://www.easa.europa.eu/) / [ANAC](https://www.voanaeuropa.eu/) | Zonas UAS portuguesas `Portugal_Geo_Zones_Polygons` (vectorial ArcGIS, ~314 zonas; esquema derivado de KML) | ✅ |
 | **Geozonas 🇱🇺** [DAC Luxemburgo](https://drones.geoportail.lu/) | Zonas UAS luxemburguesas, snapshot ED-269 (`data/uas-zones-lu.json`, 43 zonas; licencia CC0) | vía `zones-ed269.js` |
 | **Geozonas 🇳🇴** [Luftfartstilsynet / dronesoner.no](https://dronesoner.no/) | Zonas UAS noruegas, snapshot ED-269 (`data/uas-zones-no.json`, 1390 zonas; licencia NLOD 2.0); zonas NOTAM temporales cargadas al pulsar (`notam-no.js`) | vía `zones-ed269.js` |
@@ -115,7 +115,7 @@ netlify/
     gfz.js                  ← proxy GFZ Potsdam para Kp/Hp30
     zones-fr.js             ← zonas UAS Francia (lee teselas espaciales de 2°, filtrado por bbox)
     zones-at.js             ← zonas UAS Austria (lee data/uas-zones-at.json; ?all=1 = overlay completo)
-    zones-ed269.js          ← zonas UAS LU/NO/EE/SE/BE (lee data/uas-zones-<cc>.json; prueba de superficie exacta; ?all=1 = overlay completo)
+    zones-ed269.js          ← zonas UAS LU/NO/EE/SE/BE/NL (lee data/uas-zones-<cc>.json; prueba de superficie exacta; ?all=1 = overlay completo)
     notam-no.js             ← Noruega: proxy en vivo de las zonas NOTAM temporales (dronesoner.no, solo al hacer clic)
     notam-se.js             ← Suecia: proxy en vivo de las áreas de restricción NOTAM y AIP SUP (LFV, solo al hacer clic)
     notam-be.js             ← Bélgica: proxy en vivo de las zonas NOTAM y las zonas de prohibición temporales (Droneguide, solo al hacer clic)
@@ -125,8 +125,8 @@ data/
   context/fr/               ← teselas de viewport agrupadas de las cuatro capas de contexto de Francia
   uas-zones-at.json         ← zonas UAS Austria ED-269 (unas 290 zonas, actualizado automáticamente)
   uas-zones-at.version      ← marcador de la última release de Austro Control importada (idempotencia)
-  uas-zones-{lu,no,ee,se,be}.json ← zonas UAS ED-269 Luxemburgo / Noruega / Estonia / Suecia / Bélgica (snapshots semanales)
-  uas-zones-{lu,no,ee,se,be}.version ← marcadores del último snapshot importado por país (idempotencia)
+  uas-zones-{lu,no,ee,se,be,nl}.json ← zonas UAS ED-269 Luxemburgo / Noruega / Estonia / Suecia / Bélgica / Países Bajos (snapshots semanales)
+  uas-zones-{lu,no,ee,se,be,nl}.version ← marcadores del último snapshot importado por país (idempotencia)
   dipul-airac/              ← capas AIRAC de tráfico aéreo de DiPUL extraídas (comprobación semanal)
   <cc>-protected.json       ← contexto: áreas protegidas (OSM, ODbL) — cc ∈ at,ch,es,dk,ie,fr
   <cc>-motorways.json       ← contexto: autopistas (OSM, ODbL)
@@ -134,7 +134,7 @@ data/
   <cc>-rail.json            ← contexto: líneas ferroviarias principales (OSM, ODbL)
   gcg2016v2023-cm.i16       ← malla compacta del cuasigeoide GCG2016 (Int16, cm) para la página de coordenadas
 scripts/
-  build-eu-zones.mjs        ← genera los snapshots ED-269 de LU/NO/EE/SE/BE a partir de las fuentes oficiales
+  build-eu-zones.mjs        ← genera los snapshots ED-269 de LU/NO/EE/SE/BE/NL a partir de las fuentes oficiales
   gen-context.mjs           ← generador reutilizable: Overpass → GeoJSON simplificado (líneas + polígonos)
   fetch-context.sh          ← controlador robusto: descarga con curl (reintento) + gen-context por capa, idempotente
   build-fr-spatial-data.mjs ← genera las teselas espaciales de 2° para Francia (índice de zonas + capas de contexto)
@@ -146,7 +146,7 @@ tests/                      ← tests de Node (`node --test "tests/*.test.mjs"`)
 .github/
   workflows/
     update-at-zones.yml     ← job mensual: obtiene la ED-269 más reciente de Austro Control → commit del fichero de datos
-    update-eu-zones.yml     ← job semanal (lunes): actualiza los snapshots ED-269 de LU/NO/EE/SE/BE → commit de los ficheros de datos
+    update-eu-zones.yml     ← job semanal (lunes): actualiza los snapshots ED-269 de LU/NO/EE/SE/BE/NL → commit de los ficheros de datos
     update-de-airac.yml     ← job semanal: comprueba la oferta AIRAC de Mobilithek → extrae las capas de tráfico aéreo de DiPUL
     check-dipul-schema.yml  ← job semanal (miércoles): comprobación del esquema y del servicio DiPUL, sin commit
 redirect.html               ← página de redirección opcional
@@ -167,7 +167,7 @@ SkyCheck usa un **patrón de adaptador** para las fuentes de geozonas específic
 | 🇪🇸 **ES** | ENAIRE servAIS `SRV_UAS_ZG_V0` | teselas WMS | API REST **Identify** de ArcGIS | servicio en vivo (CORS abierto) — **sin función, sin fichero, sin workflow** |
 | 🇩🇰 **DK** | ArcGIS FeatureServer de Trafikstyrelsen | polígonos vectoriales en el cliente (~870, codificados por color) | consulta ArcGIS (bbox) | servicio en vivo (CORS abierto) — **sin función, sin fichero, sin workflow** |
 | 🇮🇪 **IE** | EASA Common Repository `ie_geozones` | polígonos vectoriales en el cliente (76) | consulta ArcGIS (bbox) | servicio en vivo (CORS abierto, datos de EASA **preliminares**) |
-| 🇳🇱 **NL** | EASA Common Repository `Netherlands_ED318` | polígonos vectoriales en el cliente (~162) | consulta ArcGIS (bbox) | servicio en vivo (CORS abierto) — **sin función, sin fichero, sin workflow** |
+| 🇳🇱 **NL** | Ministerie van IenW (ED-318) | 747 zonas dibujadas en el cliente (se omiten espacios aéreos con límite inferior desde 120 m) | `zones-ed269.js` (prueba de superficie exacta) | `data/uas-zones-nl.json` — **actualizado automáticamente cada semana** vía GitHub Actions (`update-eu-zones.yml`); CTR zonas 1, 2A, 2B rojas, zonas 3 y 4 amarillas |
 | 🇵🇹 **PT** | EASA Common Repository / ANAC `Portugal_Geo_Zones_Polygons` | polígonos vectoriales en el cliente (~314) | consulta ArcGIS (bbox) | servicio en vivo (CORS abierto) — **sin función, sin fichero, sin workflow** |
 | 🇱🇺 **LU** | DAC Luxemburgo ED-269 | todas las zonas dibujadas en el cliente (43) | `zones-ed269.js` (prueba de superficie exacta) | `data/uas-zones-lu.json` — **actualizado automáticamente cada semana** vía GitHub Actions (`update-eu-zones.yml`) |
 | 🇳🇴 **NO** | Luftfartstilsynet / dronesoner.no ED-269 | todas las zonas dibujadas en el cliente (1390) | `zones-ed269.js` (prueba de superficie exacta) | `data/uas-zones-no.json` — **actualizado automáticamente cada semana** vía GitHub Actions (`update-eu-zones.yml`); zonas NOTAM en vivo al hacer clic (`notam-no.js`) |
@@ -175,11 +175,11 @@ SkyCheck usa un **patrón de adaptador** para las fuentes de geozonas específic
 | 🇸🇪 **SE** | LFV / Transportstyrelsen ED-269 (CC BY 4.0) | todas las zonas dibujadas en el cliente (390) | `zones-ed269.js` (prueba de superficie exacta) | `data/uas-zones-se.json` — **actualizado automáticamente cada semana** vía GitHub Actions (`update-eu-zones.yml`); áreas NOTAM y AIP SUP en directo al hacer clic (`notam-se.js`) |
 | 🇧🇪 **BE** | BCAA / skeyes Droneguide | todas las zonas dibujadas en el cliente (582) | `zones-ed269.js` (prueba de superficie exacta) | `data/uas-zones-be.json` — **actualizado automáticamente cada semana** vía GitHub Actions (`update-eu-zones.yml`); zonas NOTAM y zonas de prohibición temporales en directo al hacer clic (`notam-be.js`); aviso bajo la lista de zonas |
 
-Tres estilos de integración: **WMS + consulta por punto** (DE, CH, ES — servicios oficiales en vivo que renderizan todo el país y responden consultas por punto directamente), **vectorial ArcGIS en el cliente** (DK, IE, NL, PT — GeoJSON obtenido en vivo de un ArcGIS FeatureServer, dibujado como polígonos codificados por color) y **fichero ED-269 alojado + función Netlify** (FR, AT, LU, NO, EE, SE, BE — un conjunto de datos JSON en el repositorio, filtrado en el servidor; AT se refresca solo cada mes, LU/NO/EE/SE/BE cada semana).
+Tres estilos de integración: **WMS + consulta por punto** (DE, CH, ES — servicios oficiales en vivo que renderizan todo el país y responden consultas por punto directamente), **vectorial ArcGIS en el cliente** (DK, IE, PT — GeoJSON obtenido en vivo de un ArcGIS FeatureServer, dibujado como polígonos codificados por color) y **fichero ED-269 alojado + función Netlify** (FR, AT, LU, NO, EE, SE, BE, NL — un conjunto de datos JSON en el repositorio, filtrado en el servidor; AT se refresca solo cada mes, LU/NO/EE/SE/BE/NL cada semana).
 
 ### ¿Cuántas geozonas por país?
 
-Recuentos de zonas obtenidos directamente de la fuente en vivo de cada país (DE vía DiPUL WFS en las 31 categorías; ES vía ENAIRE ArcGIS; FR/AT desde los conjuntos de datos ED-269; CH desde el GeoJSON de geo.admin.ch; DK/IE vía ArcGIS FeatureServer; LU/NO/EE/SE/BE desde las instantáneas ED-269 semanales en `data/`), normalizados por superficie terrestre:
+Recuentos de zonas obtenidos directamente de la fuente en vivo de cada país (DE vía DiPUL WFS en las 31 categorías; ES vía ENAIRE ArcGIS; FR/AT desde los conjuntos de datos ED-269; CH desde el GeoJSON de geo.admin.ch; DK/IE vía ArcGIS FeatureServer; LU/NO/EE/SE/BE/NL desde las instantáneas ED-269 semanales en `data/`), normalizados por superficie terrestre:
 
 | País | Geozonas | Superficie (km²) | Zonas por 1 000 km² |
 |---|--:|--:|--:|
@@ -259,6 +259,7 @@ netlify dev
 
 | Versión | Cambio |
 |---|---|
+| v26.12.120.0 | 🇳🇱 **Países Bajos con el fichero de zonas oficial.** `skycheck-nl` ya no lee sus zonas del EASA Common Repository (capa `Netherlands_ED318`, desactualizada, ~162 zonas), sino de un snapshot del fichero de zonas oficial del Ministerie van Infrastructuur en Waterstaat (GeoJSON ED-318, CC0, estado a 2026-11-26). Motivo: la nueva zonificación de las CTR desde el 2026-11-26 en torno a Schiphol, Róterdam, Lelystad, Maastricht y Groningen Eelde (zonas 1, 2A, 2B, 3, 4). Snapshot `data/uas-zones-nl.json`: 761 zonas, 674 de ellas rojas. Regla del semáforo (solo NL, en el script de generación): prohibida oficialmente = rojo; límite inferior desde 120 m = clasificación oficial; zonas por debajo de 120 m que excluyen la categoría abierta = rojo, con una nota sobre la reclasificación (664 zonas); en otro caso la clasificación oficial. Resultado: CTR zonas 1, 2A, 2B rojas; zonas 3 y 4 amarillas. Los textos oficiales contradictorios de la zona 3 se sustituyen por frases fijas (5 de 6); las zonas del día de recuerdo («Dodenherdenking 4 mei») solo están activas del 3 de mayo 22:00 UTC al 4 de mayo 22:00 UTC, y si no «actualmente inactiva». El overlay del mapa omite los espacios aéreos con límite inferior desde 120 m (14 zonas; 747 dibujadas); la consulta por punto los conserva. La actualización semanal (lunes 04:00 UTC) abarca ahora seis países con snapshot (LU/NO/EE/SE/BE/NL); una forma de condición, tipo, referencia de altura o unidad desconocidos, metadatos ausentes o pérdida de geometría interrumpen la generación y el snapshot anterior se mantiene. 494 tests de Node. Límites conocidos: las zonas militares con horario por día de la semana permanecen amarillas de forma permanente (los horarios no se evalúan); sin semáforo según la altura; los operadores de la categoría específica ven rojo donde podrían volar; la actualización depende de la página del ministerio; la tarea semanal no ejecuta los tests; la consulta por punto se limita a 50 resultados (NL hoy como máximo 6 por punto); el banner nombra dos motivos a la vez; Irlanda y Portugal siguen leyendo del EASA Common Repository (vigencia sin comprobar). |
 | v26.12.119.0 | 🧭 **Ir al centro de una localidad en lugar de un callejón sin salida.** Si no se encuentra una dirección o la búsqueda de direcciones falla, aparece una lista de opciones bajo el campo de búsqueda en lugar de un cuadro de diálogo: localidades reconocidas en la entrada («München · centro»), centros recordados y las búsquedas recientes. Un clic abre el mapa allí; el punto exacto se elige después pulsando en el mapa. Las localidades proceden de un tercer servicio independiente (búsqueda de localidades de Open-Meteo: solo localidades, sin calles). Tras cada búsqueda correcta, la aplicación recuerda en el navegador el centro de la ciudad encontrada (hasta diez), de modo que esta lista de emergencia funciona también sin ningún servicio de búsqueda. Si falla el servicio de sugerencias, al escribir aparecen sugerencias de localidades. Límites conocidos: los nombres de localidades son ambiguos (gana el resultado más poblado del país activo); la lista solo existe en este navegador. |
 | v26.10.118.9 | 🔎 **Aviso en lugar de una lista de sugerencias vacía.** Mientras el servicio de sugerencias (Photon) no esté disponible, al escribir una dirección parecía que no ocurría nada. El cuadro de sugerencias muestra ahora «Sugerencias no disponibles en este momento. Escriba la dirección completa y pulse Intro o ‹Comprobar›» (5 idiomas); la búsqueda se realiza entonces mediante el servicio de reserva. |
 | v26.10.118.8 | 🔎 **La búsqueda de direcciones de reserva tolera palabras incompletas o sobrantes.** Con Photon caído, Nominatim respondía «no encontrado» a muchas entradas habituales, porque exige que cada palabra corresponda al mismo objeto y no conoce palabras parciales («geschwister scholl platz mün», «geschwister scholl platz lmu münchen»). Sin resultados, la aplicación reintenta ahora hasta dos veces sin la última palabra (con 1,1 s de separación, según las normas de uso); las palabras omitidas deben aparecer como inicio de palabra en el resultado, para no devolver un lugar homónimo en otro sitio. El mensaje «ubicación no encontrada» está ahora traducido (5 idiomas) y pide una entrada completa. Límite conocido: mientras Photon esté caído no hay sugerencias al escribir. |
@@ -356,4 +357,4 @@ SkyCheck no rastrea ni almacena datos del usuario. La app es una mera aplicació
 
 Alemania, Francia, Austria, Suiza, España, Dinamarca e Irlanda · Operación en VLOS · Sin responsabilidad por la exhaustividad o exactitud de los datos mostrados. El uso de la app no sustituye ninguna autorización oficial requerida. SkyCheck es una **ayuda de orientación** — la autorización legalmente exigida y la liberación final del espacio aéreo se emiten a través de los portales nacionales competentes (p. ej. **DFS Aviation Services** para DE, **Austro Control Dronespace** para AT, **skyguide** para CH).
 
-Las fuentes de datos están sujetas a sus respectivas licencias (DWD Open Data, GFZ CC BY 4.0, adsb.lol (ODbL), adsb.fi, NOAA Public Domain, DiPUL, Austro Control, BAZL / swisstopo geo.admin.ch, ENAIRE, Trafikstyrelsen, EASA).
+Las fuentes de datos están sujetas a sus respectivas licencias (DWD Open Data, GFZ CC BY 4.0, adsb.lol (ODbL), adsb.fi, NOAA Public Domain, DiPUL, Austro Control, BAZL / swisstopo geo.admin.ch, ENAIRE, Trafikstyrelsen, Ministerie van Infrastructuur en Waterstaat (CC0), EASA).

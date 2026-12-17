@@ -1,8 +1,10 @@
 #!/usr/bin/env node
-// SkyCheck — amtliche UAS-Geozonen (LU/NO/EE/SE/BE) → kanonisches ED-269-Array.
+// SkyCheck — amtliche UAS-Geozonen (LU/NO/EE/SE/BE/NL) → kanonisches ED-269-Array.
 // Reine Transformation, kein Netzwerkzugriff. Aufruf:
 //   node scripts/build-eu-zones.mjs <lu|no|ee|be> <eingabedatei> <ausgabe.json> [--min N]
 //   node scripts/build-eu-zones.mjs se <eingabeverzeichnis> <ausgabe.json> [--min N]
+//   node scripts/build-eu-zones.mjs nl <eingabedatei> <ausgabe.json> [--min N]
+//   node scripts/build-eu-zones.mjs nl-link <seite.html>   (gibt die Download-Adresse aus)
 // Schreibt <ausgabe.json> und daneben <ausgabe>.version (SHA-256 der Ausgabe).
 // Bei jedem Fehler: Exit-Code 1, die Ausgabedatei bleibt unverändert.
 import { readFileSync, writeFileSync, statSync } from 'node:fs';
@@ -11,7 +13,7 @@ import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 
 // Schutz gegen abgeschnittene Downloads (echte Größen 2026-10: LU 43, NO 1390, EE 241, SE ~390, BE 582).
-const MIN_ZONES = { lu: 20, no: 500, ee: 100, se: 250, be: 300 };
+const MIN_ZONES = { lu: 20, no: 500, ee: 100, se: 250, be: 300, nl: 500 };
 // Reine Darstellungs-/Doppelfelder der EANS-Karte, die SkyCheck nicht braucht.
 const EE_DROP = ['strokeColor', 'fillColor', 'hidden', 'metaData', 'lower', 'lowerMeters',
   'upper', 'upperMeters', 'airspacetype', 'airspaceclass'];
@@ -152,18 +154,23 @@ function seApplicability(windows) {
   return out.length ? out : null;
 }
 
-function seEd318(f) {
-  const p = f.properties, g = f.geometry, L = g.layer || {};
+// ED-318-Geometrie (Kreis oder Polygon) plus `layer` → Liste von Volumen. Gemeinsam für SE und NL;
+// die länderspezifischen Prüfungen (Höhenbezug, Einheit) liegen bewusst nicht hier.
+function ed318Volumes(g) {
+  const L = g.layer || {};
   const uom = String(L.uom || '').toLowerCase() === 'ft' ? 'FT' : 'M';
   const limits = { uomDimensions: uom };
   if (Number.isFinite(L.lower)) { limits.lowerLimit = L.lower; limits.lowerVerticalReference = L.lowerReference; }
   if (Number.isFinite(L.upper)) { limits.upperLimit = L.upper; limits.upperVerticalReference = L.upperReference; }
-  let geometry;
   if (g.type === 'Point' && g.extent && g.extent.subType === 'Circle' && Number.isFinite(g.extent.radius)) {
-    geometry = [{ ...limits, horizontalProjection: { type: 'Circle', center: g.coordinates, radius: g.extent.radius } }];
-  } else {
-    geometry = polygonVolumes(g, limits);
+    return [{ ...limits, horizontalProjection: { type: 'Circle', center: g.coordinates, radius: g.extent.radius } }];
   }
+  return polygonVolumes(g, limits);
+}
+
+function seEd318(f) {
+  const p = f.properties, g = f.geometry;
+  const geometry = ed318Volumes(g);
   const restriction = normRestriction('se', p.type, `ED-318 ${p.identifier}`);
   const name = enText(p.name).best || p.identifier;
   const msgs = enText(p.message);
@@ -265,6 +272,111 @@ function buildBeZones(data, opts) {
   return finish('be', out, opts);
 }
 
+// ───────────────────────── Niederlande (Ministerie van IenW, ED-318) ─────────────────────────
+const NL_SITE = 'https://www.luchtvaartindetoekomst.nl/onderwerpen/o/onbemande-luchtvaart';
+const NL_AUTHORITY_NAME = 'Ministerie van Infrastructuur en Waterstaat';
+// Bekannte Bedingungsformen (Vergleich nach Entfernen aller Leerzeichen); alles andere bricht ab.
+const NL_FORMS = {
+  '(UAS_CATEGORY=[SPECIFIC,CERTIFIED]ANDAUTHORIZED)': 'SPEC_AUTH',
+  'UAS_CATEGORY=[SPECIFIC,CERTIFIED]': 'SPEC',
+  'AUTHORIZED': 'AUTH',
+  '(UAS_CATEGORY=[SPECIFIC,CERTIFIED]OR((UAS_CATEGORY=OPEN)AND(UAS_CLASS=[C0,C1,C2])))': 'OPEN_CLASS',
+  'SPECIALOPERATION': 'SPECIAL',
+  '(UAS_CATEGORY=[OPEN,SPECIFIC,CERTIFIED]ANDAUTHORIZED)': 'OPEN_OK',
+};
+const NL_OPEN_OK = {
+  en: 'Open and Specific category flights are permitted here up to the upper limit of this zone without prior contact with air traffic control. Contact the police immediately in the event of loss of control over the unmanned aircraft.',
+  nl: 'Vluchten in de OPEN en SPECIFIC categorie zijn hier toegestaan tot de bovengrens van deze zone, zonder voorafgaand contact met de luchtverkeersleiding. Neem direct contact op met de politie bij verlies van controle over het onbemande luchtvaartuig.',
+};
+const NL_RED_NOTE = {
+  en: 'SkyCheck shows this zone in red because the open category is not permitted here. Official classification: conditional.',
+  nl: 'SkyCheck toont deze zone rood omdat de open categorie hier niet is toegestaan. Officiële classificatie: voorwaardelijk.',
+};
+const DAY_MS = 86400000;
+
+function nlCheckMetadata(data, now) {
+  const m = data && data.metadata;
+  if (!m || typeof m !== 'object') throw new Error('nl: metadata fehlt');
+  const from = Date.parse(m.validFrom), to = Date.parse(m.validTo);
+  if (!Number.isFinite(from) || !Number.isFinite(to)) throw new Error('nl: metadata.validFrom/validTo unlesbar');
+  if (from > now + DAY_MS) throw new Error(`nl: Datei gilt noch nicht (validFrom ${m.validFrom})`);
+  if (to < now) throw new Error(`nl: Datei abgelaufen (validTo ${m.validTo})`);
+}
+
+// Gedenktag (4. Mai, 22:00 UTC am Vortag bis 22:00 UTC): drei Jahresfenster ab dem ersten noch nicht beendeten.
+function nlMemorialWindows(now) {
+  let y = new Date(now).getUTCFullYear();
+  if (Date.parse(`${y}-05-04T22:00:00Z`) <= now) y += 1;
+  return [0, 1, 2].map(i => ({ startDateTime: `${y + i}-05-03T22:00:00Z`, endDateTime: `${y + i}-05-04T22:00:00Z`, permanent: 'NO' }));
+}
+
+function nlZone(f, now) {
+  const p = f && f.properties, g = f && f.geometry;
+  if (!p || !g) throw new Error('nl: Feature ohne properties oder geometry');
+  const id = p.identifier;
+  const form = NL_FORMS[String(p.restrictionConditions == null ? '' : p.restrictionConditions).replace(/\s+/g, '')];
+  if (!form) throw new Error(`nl: unbekannte Bedingung ${JSON.stringify(p.restrictionConditions)} bei Zone ${id}`);
+  const official = normRestriction('nl', p.type, `Zone ${id}`);
+  const L = g.layer || {};
+  if (L.lowerReference !== 'AGL' || L.upperReference !== 'AGL') throw new Error(`nl: unbekannter Höhenbezug bei Zone ${id}`);
+  const uom = String(L.uom || '').toLowerCase();
+  if (uom !== 'm' && uom !== 'ft') throw new Error(`nl: unbekannte Einheit ${JSON.stringify(L.uom)} bei Zone ${id}`);
+  if (!Number.isFinite(L.lower) || !Number.isFinite(L.upper)) throw new Error(`nl: Höhengrenze keine Zahl bei Zone ${id}`);
+  const lowerM = Math.round(L.lower * (uom === 'ft' ? 0.3048 : 1));
+  // Reihenfolge: amtlich gesperrt → Untergrenze ab 120 m → Spezifisch-Bedingung (open verboten → rot) → amtlich.
+  let restriction = official, downgraded = false;
+  if (official !== 'PROHIBITED' && lowerM < 120 && (form === 'SPEC_AUTH' || form === 'SPEC')) {
+    restriction = 'PROHIBITED';
+    downgraded = true;
+  }
+
+  const nlEntry = (Array.isArray(p.message) ? p.message : []).find(x => x && typeof x.text === 'string' && String(x.lang || '').toLowerCase().startsWith('nl'));
+  let texts = { en: enText(p.message).best, nl: nlEntry ? nlEntry.text : '' };
+  // Der Text mancher Zone-3-Flächen behauptet das Gegenteil der Bedingung (open erlaubt) → durch den festen Satz ersetzen.
+  if (form === 'OPEN_OK' && (/OPEN cat\.?[^.]*not allowed/i.test(texts.en) || /OPEN cat\.?[^.]*verboden/i.test(texts.nl))) {
+    texts = { ...NL_OPEN_OK };
+  }
+  if (downgraded) texts = { en: `${texts.en} ${NL_RED_NOTE.en}`, nl: `${texts.nl} ${NL_RED_NOTE.nl}` };
+
+  const auth = (Array.isArray(p.zoneAuthority) ? p.zoneAuthority : [])[0] || {};
+  const z = {
+    identifier: `NL-${idPart(id)}`, country: 'NLD',
+    name: (Array.isArray(p.name) && p.name[0] && p.name[0].text) || String(id),
+    type: 'COMMON', restriction, typeCode: Array.isArray(p.reason) ? p.reason[0] : undefined, message: texts.en,
+    zoneAuthority: [{ name: (Array.isArray(auth.name) && auth.name[0] && auth.name[0].text) || NL_AUTHORITY_NAME,
+      siteURL: typeof auth.siteURL === 'string' && auth.siteURL.startsWith('https://') ? auth.siteURL : NL_SITE }],
+    geometry: ed318Volumes(g),
+  };
+  if (Array.isArray(p.reason)) z.reason = p.reason;
+  const app = /Dodenherdenking 4 mei/i.test(z.name) ? nlMemorialWindows(now) : seApplicability(p.limitedApplicability);
+  if (app) z.applicability = app;
+  const loc = [];
+  if (texts.nl) loc.push({ language: 'nl-NL', message: texts.nl });
+  if (texts.en) loc.push({ language: 'en-GB', message: texts.en });
+  z.extendedProperties = { localizedMessages: loc };
+  return z;
+}
+
+function buildNlZones(data, opts) {
+  const now = Number.isFinite(opts.now) ? opts.now : Date.now();
+  nlCheckMetadata(data, now);
+  const features = Array.isArray(data.features) ? data.features : [];
+  const zones = finish('nl', features.map(f => nlZone(f, now)), opts);
+  if (zones.length < features.length) throw new Error(`nl: ${features.length - zones.length} Zone(n) verlieren beim Säubern ihre Geometrie`);
+  // Stabil: rote Zonen ans Ende, damit sie bei Überlagerung oben liegen.
+  return [...zones.filter(z => z.restriction !== 'PROHIBITED'), ...zones.filter(z => z.restriction === 'PROHIBITED')];
+}
+
+// Download-Adresse der Zonendatei aus der Webseite des Ministeriums; muss genau eine sein.
+export function findNlDownloadUrl(html) {
+  // Die Adresse endet vor Anführungszeichen, Backslash, Leerraum, <, >.
+  // Ausnahme: die Sequenz & (im eingebetteten JSON für &) gehört zur Adresse.
+  const found = String(html).match(/https:\/\/www\.nieuwsienw\.nl\/api\/documents\/downloadfile\?(?:\\u0026|[^"'\\\s<>])*/g) || [];
+  const urls = [...new Set(found.map(u => u.replace(/\\u0026/g, '&').replace(/&amp;/g, '&')))];
+  if (urls.length !== 1) throw new Error(`nl-link: genau eine Download-Adresse erwartet, gefunden: ${urls.length}`);
+  return urls[0];
+}
+
 // Nur was der eigene Code versehentlich erzeugen kann: ganze Wörter undefined/null/NaN.
 const BAD_TOKEN = /\b(undefined|null|NaN)\b/;
 
@@ -294,6 +406,7 @@ export function buildZones(country, rawText, opts = {}) {
   if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
   if (country === 'se') throw new Error('se braucht ein Verzeichnis: buildZonesFromDir');
   if (country === 'be') return buildBeZones(JSON.parse(text), opts);
+  if (country === 'nl') return buildNlZones(JSON.parse(text), opts);
   let zones = toZones(country, JSON.parse(text));
   if (country === 'no') zones = zones.filter(z => !isTemporary(z));
   return finish(country, zones, opts);
@@ -301,8 +414,12 @@ export function buildZones(country, rawText, opts = {}) {
 
 function main(argv) {
   const [country, inFile, outFile, ...rest] = argv;
+  if (country === 'nl-link' && inFile) {
+    console.log(findNlDownloadUrl(readFileSync(inFile, 'utf8')));
+    return;
+  }
   if (!country || !inFile || !outFile) {
-    console.error('Aufruf: build-eu-zones.mjs <lu|no|ee|be|se> <eingabe> <ausgabe.json> [--min N]');
+    console.error('Aufruf: build-eu-zones.mjs <lu|no|ee|be|se|nl> <eingabe> <ausgabe.json> [--min N] | nl-link <seite.html>');
     process.exit(2);
   }
   const i = rest.indexOf('--min');
