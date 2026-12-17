@@ -92,3 +92,8 @@ Offene Ideen und geplante Verbesserungen. Kein festes Datum; Priorität nach Bed
   - [ ] **Finnland** bleibt offen (bei Hoverpoint gelistet, aber inaktiv).
 
 - [ ] **Irland/Portugal: Aktualität der EASA-Ebenen prüfen.** Die Niederlande lasen bis v26.12.120.0 eine veraltete EASA-Ebene (`Netherlands_ED318`, ~162 Zonen); die amtliche Zonendatei enthält 761 Zonen. Irland (`ie_geozones`, offiziell „preliminary“) und Portugal (`Portugal_Geo_Zones_Polygons`) lesen weiter aus dem EASA Common Repository; ob die Ebenen mit den nationalen Quellen (IAA bzw. ANAC) übereinstimmen, ist ungeprüft. Folgepunkt: Stand vergleichen und bei Abweichung auf die amtliche Datei umstellen (Muster: `zones-ed269` + Snapshot + Workflow).
+
+## Webcams (v26.12.121.0)
+
+- [ ] **Webcams: letztes Tageslichtbild als zweites Bild.** Nachts sind die Webcam-Bilder dunkel. Windy liefert zu jeder Kamera auch ein letztes Tageslichtbild; die App zeigt es bisher nicht. Folgepunkt: im Popup zusätzlich das Tageslichtbild anbieten (nur nachts oder auf Wunsch).
+- [ ] **Webcams: „nächste Webcam“ als Ergebniskarte (Weg B).** Statt der zuschaltbaren Kartenebene eine Karte in der Ergebnisliste, die die nächstgelegene Kamera mit Vorschaubild und Entfernung zeigt. Offen: Platz in der Ergebnisliste, Verhalten ohne Kamera in der Nähe, Abfrage ohne Knopfdruck (Windy-Nutzungsbedingungen und Abfragegrenze der Gratis-Stufe vorher prüfen).

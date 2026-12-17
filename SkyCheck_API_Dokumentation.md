@@ -645,6 +645,57 @@ GET /.netlify/functions/notam-be
 
 ---
 
+## 12. Webcams — Windy Webcams API (über `webcams`, SkyCheck-Netlify-Function)
+
+**Zweck:** Webcams im Umkreis des Prüfpunkts, um aktuelles Wetter und Sicht vor Ort zu sehen (seit v26.12.121.0). Wird nur auf Knopfdruck („Cams“) abgefragt, nie beim Start.
+
+**Quelle:** `https://api.windy.com/webcams/api/v3/webcams?nearby={lat},{lon},30&limit=50&include=images,location,urls` (Windy Webcams API v3, Gratis-Stufe)
+
+**API-Schlüssel erforderlich** (Kopfzeile `x-windy-api-key`). Der Schlüssel steht in der Netlify-Umgebungsvariable `WINDY_WEBCAMS_KEY` und nur bei der Netlify-Seite `skycheck-de`; er gelangt nie in den Browser. Alle anderen Länder-Varianten rufen die Function bei `skycheck-de` auf (`webcamsEndpoint` im Client). **Kein CORS bei der Quelle** — der Browser spricht nur mit der SkyCheck-Function.
+
+**Nutzungsbedingungen (Gratis-Stufe):** Einbindung ist erlaubt; untersagt sind Massenabruf und Weitergabe der Daten. Laut Antwort-Kopfzeilen gelten 300 Anfragen je 60 Sekunden. Die Vorschaubild-Adressen laufen nach wenigen Minuten ab; der Client holt deshalb eine Liste, die älter als 6 Minuten ist, vor dem Öffnen eines Popups frisch.
+
+### SkyCheck-Function
+
+```
+GET /.netlify/functions/webcams?lat={lat}&lon={lon}
+```
+
+| Parameter | Typ    | Beschreibung |
+|-----------|--------|--------------|
+| `lat`     | number | Breitengrad, wird auf zwei Nachkommastellen gerundet |
+| `lon`     | number | Längengrad, wird auf zwei Nachkommastellen gerundet |
+
+**Antwort (200):**
+```json
+{
+  "fetchedAt": 1797000000000,
+  "cams": [
+    { "id": "1234567890", "title": "Beispielort", "lat": 48.14, "lon": 11.58,
+      "updatedAt": "2026-12-18T09:40:00.000Z",
+      "image": "https://imgproxy.windy.com/...jpg", "w": 400, "h": 224,
+      "url": "https://www.windy.com/webcams/1234567890" }
+  ]
+}
+```
+
+Die Function liefert nur diese reduzierten, typgeprüften Felder (höchstens 50 Kameras, nur aktive). Bilder werden nur von `imgproxy.windy.com` zugelassen, Links nur auf `windy.com` und `www.windy.com`; andere Werte werden verworfen.
+
+**Fehlerfälle:**
+
+| HTTP | `error`                | Bedeutung |
+|------|------------------------|-----------|
+| 403  | –                      | `Origin` nicht in der Herkunftsliste (vierzehn `skycheck-<cc>.netlify.app`, Alt-Adresse, localhost); Windy wird nicht gefragt |
+| 429  | `rate_limited`         | Windy meldet Überschreitung der Abfragegrenze |
+| 502  | `upstream_unavailable` | Windy nicht erreichbar, Zeitüberschreitung (8 s) oder unbrauchbare Antwort |
+| 503  | `not_configured`       | `WINDY_WEBCAMS_KEY` fehlt auf dieser Netlify-Seite |
+
+**Zwischenspeicher:** `Cache-Control: public, max-age=60`, `Vary: Origin`.
+
+**Grenzen:** Aufrufe ohne `Origin` (z. B. Kommandozeile) lassen sich nicht abwehren; Netlify-Vorschau-Adressen stehen nicht in der Herkunftsliste und bekommen keine Webcams.
+
+---
+
 ## Gesamtübersicht
 
 | Dienst          | URL-Basis                              | CORS | Auth | Limit     |
@@ -656,6 +707,7 @@ GET /.netlify/functions/notam-be
 | GFZ Potsdam Kp  | `kp.gfz.de/app/json/`                  | ❌   | –    | kostenlos |
 | NOAA SWPC       | `services.swpc.noaa.gov`               | ✅   | –    | kostenlos |
 | adsb.lol / adsb.fi | `api.adsb.lol/v2/point`, `opendata.adsb.fi/api/v3` — über die Function `/.netlify/functions/adsb` | ✅ (über die Function) | – | kostenlos; Function mit 8,5 s Budget, 3 s Cache |
+| Windy Webcams   | `api.windy.com/webcams/api/v3/webcams` — über die Function `/.netlify/functions/webcams` (Schlüssel `WINDY_WEBCAMS_KEY` nur bei `skycheck-de`) | ✅ (über die Function) | API-Schlüssel | Gratis-Stufe: 300 Anfragen/60 s; Function mit 8 s Timeout, 60 s Cache, Herkunftsliste |
 | DiPUL WMS       | `uas-betrieb.de/geoservices/dipul/wms` | ✅   | –    | kostenlos |
 | OSM-Kacheln     | `{s}.tile.openstreetmap.org`           | ✅   | –    | Fair Use (Tile Usage Policy) |
 | Esri Satellit   | `server.arcgisonline.com`              | ✅   | –    | kostenlos (Attribution) |

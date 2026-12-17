@@ -32,7 +32,7 @@ Weather, air traffic, METAR/TAF, Kp-index and geocoding are identical everywhere
 
 > All fourteen are the **same** deployment of `skycheck.html` from this repo, each served on its own Netlify site. Country detection: hostname (`skycheck-<xx>.netlify.app`) or the URL parameter `?country=de|fr|at|ch|es|dk|ie|nl|pt|lu|no|ee|se|be`. Default: `de`. Each country variant also presets the **UI language**, a **capital-landmark search hint**, and **country-scoped address search**.
 
-📦 **Current version:** v26.12.120.0
+📦 **Current version:** v26.12.121.0
 
 Version format: `vYY.MM.major.subversion`, matching PointCloud Manager. The
 existing sequential SkyCheck release is the `major` component; feature
@@ -52,6 +52,7 @@ the app header.
 | **Wind profile** | Extrapolation of wind speed by altitude (10 / 60 / 120 / 150 m AGL) via power law |
 | **Kp-index** | Current Kp from NOAA + GFZ Potsdam Hp30 bar chart (last 4 × 30 min + forecast) |
 | **Air traffic** | ADS-B real-time flight movements in the surroundings with altitude colours and radar icons (adsb.lol, fallback adsb.fi) |
+| **Webcams** | Optional layer with webcams within 30 km of the checked point: preview image, age of the image and link to Windy (Windy Webcams API; switched on with the “Cams” button, no influence on the traffic light) |
 | **Aircraft alarm view** | Full-screen map with audible aircraft alarm: announces approaching aircraft within an adjustable radius |
 | **Airspace map** | Country-specific drone geo-zones (DE: DiPUL · FR/AT: ED-269 · CH: geo.admin.ch · ES: ENAIRE · DK/IE: ArcGIS) — no-fly zones, control zones, nature reserves; search radius switchable between 5 m and 100 m |
 | **48 h forecast** | Hourly weather forecast over 2 days (scrollable, drone-flight light per hour) |
@@ -80,6 +81,7 @@ the app header.
 | [GFZ Potsdam](https://kp.gfz.de/) | Kp-index, Hp30 (30-min resolution) | ❌ → Netlify Function `gfz.js` |
 | [NOAA SWPC](https://www.swpc.noaa.gov/) | Kp-index fallback | ✅ |
 | [adsb.lol](https://adsb.lol/) / [adsb.fi](https://adsb.fi/) | ADS-B flight movements | ❌ → Netlify Function `adsb.js` |
+| [Windy Webcams API](https://api.windy.com/webcams) | Webcams within 30 km (preview image, link); only on button press | ❌ → Netlify Function `webcams.js` (key only on `skycheck-de`) |
 | [Photon (Komoot)](https://photon.komoot.io/) | Geocoding / location search | ✅ |
 | [Nominatim (OSM)](https://nominatim.openstreetmap.org/) | Geocoding fallback when Photon is down (only on "Check", never for type-ahead) | ✅ |
 | [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api) | Place search (towns with centre point): jump to a town centre when an address is not found | ✅ |
@@ -126,6 +128,7 @@ netlify/
     notam-no.js             ← Norway: live proxy for temporary NOTAM restriction areas (dronesoner.no, on click only)
     notam-se.js             ← Sweden: live proxy for NOTAM and AIP SUP restriction areas (LFV, on click only)
     notam-be.js             ← Belgium: live proxy for NOTAM zones and temporary no-fly zones (Droneguide, on click only)
+    webcams.js              ← Webcams: proxy for the Windy Webcams API (Windy webcams within 30 km; key only on skycheck-de; only on button press)
 data/
   uas-zones-fr.json         ← ED-269 France UAS zones (monthly snapshot, replaceable)
   fr-zones-tiles/           ← generated spatial index for the Netlify function
@@ -266,6 +269,7 @@ netlify dev
 
 | Version | Change |
 |---|---|
+| v26.12.121.0 | 🎥 **Webcam layer on the map.** In all fourteen country variants a layer of webcams can be switched on, so you can see the current weather and visibility on site with your own eyes. The “Cams” button sits in the expandable strip of the map bar (reached via the radius button “100m ⌄”) and is off at start and after every map rebuild. Switching it on loads the cameras within 30 km of the checked point (at most 50, active ones only) and shows them as icons; a click opens a popup with name, preview image (400 × 224 pixels), “image from … minutes ago”, the note “camera image, not a visibility measurement” and a link “Open at Windy”. The info panel states the count (“39 webcams within 30 km”), otherwise “No webcam within 30 km” or “Webcams currently unavailable”. The layer does not affect the traffic light. Source: Windy Webcams API (free tier; embedding is allowed under the terms, bulk download and passing on the data are not; 300 requests per 60 seconds according to the response headers). Windy is never asked without a button press. Technique: new Netlify Function `netlify/functions/webcams.js` (`/.netlify/functions/webcams?lat=…&lon=…`); the key lives in the environment variable `WINDY_WEBCAMS_KEY` (missing: 503 `not_configured`) and only on the Netlify site `skycheck-de`, all other variants call the function there (`webcamsEndpoint`). The function rounds coordinates to two decimals, asks Windy with a 8 s limit, returns only reduced, type-checked fields, accepts images only from `imgproxy.windy.com` and links only to `windy.com`, caches for 60 s and answers foreign `Origin` headers with 403 before Windy is asked (429 `rate_limited`, 502 `upstream_unavailable`). Client: `WEBCAMS`, `loadWebcams` (sequence counter, 10 s limit, never throws), `drawWebcams`, `webcamPopupHtml`, `webcamsStale` (a list older than 6 minutes is refreshed before the popup, because Windy image addresses expire), `webcamImageFailed`, `webcamPanTop`; new i18n keys `mapWebcamsShort`, `wc*` (5 languages); attribution “Webcams: Windy.com”, source chip “Windy Webcams”, one sentence in the privacy note; CSP `img-src` + `imgproxy.windy.com`, `connect-src` + `skycheck-de.netlify.app`. 532 Node tests. Known limits: the button is only in the expandable strip (harder to find); images are dark at night; the preview is small; the free tier's limits may change; if `skycheck-de` is down or lacks the key, the layer is missing in all variants; calls without `Origin` (command line) cannot be blocked; panning the map does not reload (only around the checked point); Netlify preview addresses get no webcams; an open popup keeps the old language after a language change. |
 | v26.12.120.0 | 🇳🇱 **Netherlands with the official zone file.** `skycheck-nl` no longer reads its zones from the EASA Common Repository (layer `Netherlands_ED318`, outdated, ~162 zones) but from a snapshot of the official zone file of the Ministerie van Infrastructuur en Waterstaat (ED-318 GeoJSON, CC0, status 2026-11-26). Reason: the new CTR zoning since 2026-11-26 around Schiphol, Rotterdam, Lelystad, Maastricht and Groningen Eelde (zones 1, 2A, 2B, 3, 4). Snapshot `data/uas-zones-nl.json`: 761 zones, 674 of them red. Traffic-light rule (NL only, in the build script): officially prohibited = red; lower limit from 120 m = official classification; zones below 120 m that exclude the open category = red, with a note on downgrading (664 zones); otherwise the official classification. Result: CTR zones 1, 2A, 2B red; zones 3 and 4 yellow. Contradictory official zone 3 texts are replaced by fixed sentences (5 of 6); remembrance-day areas ("Dodenherdenking 4 mei") are active only from 3 May 22:00 UTC to 4 May 22:00 UTC, otherwise "currently inactive". The map overlay leaves out airspaces with a lower limit from 120 m (14 zones; 747 drawn); the point query keeps them. Weekly refresh (Mondays 04:00 UTC) now covers six snapshot countries (LU/NO/EE/SE/BE/NL); an unknown condition form, type, height reference or unit, missing metadata or lost geometry aborts the build and the old snapshot stays. 494 Node tests. Known limits: military areas with a weekday schedule stay yellow permanently (schedules are not evaluated); no height-dependent traffic light; operators in the specific category see red where they may be allowed to fly; the refresh depends on the ministry page; the weekly run does not run the tests; the point query caps at 50 hits (NL today at most 6 per point); the banner names two reasons side by side; Ireland and Portugal still read from the EASA Common Repository (currency unchecked). |
 | v26.12.119.0 | 🧭 **Jump to a town centre instead of a dead end.** If an address is not found or the address search is down, a selection list now appears under the search field instead of a dialog: places recognised in the input ("München · town centre"), remembered town centres and the recent searches. One click opens the map there; the exact point is then chosen by clicking the map. Places come from a third, independent service (Open-Meteo place search: towns only, no streets). After every successful search the app remembers the centre of that town in the browser (up to ten), so this emergency list also works when no search service is reachable. While the suggestion service is down, typing shows place suggestions. Known limits: place names are ambiguous (the most populous match in the active country wins); the list lives only in this browser. |
 | v26.10.118.9 | 🔎 **Hint instead of an empty suggestion list.** While the suggestion service (Photon) is unreachable, typing an address looked as if nothing happened. The suggestion box now shows "Suggestions are currently unavailable. Type the full address and press Enter or 'Check'" (5 languages); the search itself then runs through the fallback service. |
@@ -358,10 +362,12 @@ netlify dev
 
 SkyCheck does not track or store any user data. The app is purely a web application — even the "installation" as a PWA only places an app icon and does not install anything persistently. Data is loaded only temporarily and disappears when you leave the app.
 
+The webcam layer is the only exception, and only after the “Cams” button is pressed: the checked location, rounded to two decimals, goes to Windy (through the SkyCheck function), and the browser loads the preview images directly from Windy.
+
 ---
 
 ## Licence & liability
 
 Germany, France, Austria, Switzerland, Spain, Denmark & Ireland · Operation in VLOS · No liability for completeness or accuracy of the displayed data. Using the app does not replace any required official authorisation. SkyCheck is an **orientation aid** — the legally required authorisation and final airspace clearance are issued via the competent national portals (e.g. **DFS Aviation Services** for DE, **Austro Control Dronespace** for AT, **skyguide** for CH).
 
-Data sources are subject to their respective licences (DWD Open Data, GFZ CC BY 4.0, adsb.lol (ODbL), adsb.fi, NOAA Public Domain, DiPUL, Austro Control, BAZL / swisstopo geo.admin.ch, ENAIRE, Trafikstyrelsen, Ministerie van Infrastructuur en Waterstaat (CC0), EASA).
+Data sources are subject to their respective licences (DWD Open Data, GFZ CC BY 4.0, adsb.lol (ODbL), adsb.fi, NOAA Public Domain, DiPUL, Austro Control, BAZL / swisstopo geo.admin.ch, ENAIRE, Trafikstyrelsen, Ministerie van Infrastructuur en Waterstaat (CC0), EASA, Windy Webcams (Windy terms of use; images © the respective camera operators)).
