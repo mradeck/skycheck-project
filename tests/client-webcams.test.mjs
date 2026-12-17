@@ -20,7 +20,7 @@ function grab(name) {
 const grabLine = re => { const m = html.match(re); assert.ok(m, String(re)); return m[0]; };
 
 // _t-Stub: Textschlüssel → "T(key)", Funktionsschlüssel → Funktion, die Schlüssel und Zahl nennt
-const FN_KEYS = ['wcAgeMin', 'wcAgeHour', 'wcAgeDay'];
+const FN_KEYS = ['wcAgeMin', 'wcAgeHour', 'wcAgeDay', 'wcCount'];
 const tStub = k => FN_KEYS.includes(k) ? (n => `T(${k}:${n})`) : `T(${k})`;
 const escapeHtml = s => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -40,8 +40,9 @@ function env({ fetchImpl, hostname = 'localhost' } = {}) {
     ${grab('webcamImageFailed')}
     ${grab('webcamBindImageError')}
     ${grab('webcamPanTop')}
+    ${grab('webcamsHintHtml')}
     ${grab('loadWebcams')}
-    return { WEBCAMS, webcamsEndpoint, webcamUrlOk, webcamAgeText, webcamsStale, webcamPopupHtml, webcamImageFailed, webcamBindImageError, webcamPanTop, loadWebcams };`;
+    return { WEBCAMS, webcamsEndpoint, webcamUrlOk, webcamAgeText, webcamsStale, webcamPopupHtml, webcamImageFailed, webcamBindImageError, webcamPanTop, webcamsHintHtml, loadWebcams };`;
   const fetch = (url, opts) => { fetchLog.push({ url, opts }); return fetchImpl(url, opts); };
   const document = { createElement: tag => ({ tag, className: '', textContent: '' }) };
   const api = new Function('_t', 'escapeHtml', 'fetch', 'location', 'document', code)(
@@ -162,6 +163,43 @@ test('webcamPanTop: Unterkante der Leiste relativ zur Karte plus Abstand, mindes
   assert.equal(webcamPanTop(rect(0, 0), rect(100, 700)), 10);
 });
 
+test('webcamPanTop: höhere sichtbare Infotafel bestimmt den Abstand', () => {
+  const { webcamPanTop } = env();
+  const box = (top, bottom, extra = {}) => ({ ...extra, getBoundingClientRect: () => ({ top, bottom }) });
+  // Leiste bis 160, Infotafel (sichtbar, offsetParent gesetzt) bis 300 → 200 + 10
+  assert.equal(webcamPanTop(box(110, 160), box(100, 700), box(200, 300, { offsetParent: {} })), 210);
+  // Infotafel kürzer als die Leiste → Leiste bestimmt
+  assert.equal(webcamPanTop(box(110, 160), box(100, 700), box(120, 140, { offsetParent: {} })), 70);
+});
+
+test('webcamPanTop: unsichtbare Infotafel wird ignoriert', () => {
+  const { webcamPanTop } = env();
+  const box = (top, bottom, extra = {}) => ({ ...extra, getBoundingClientRect: () => ({ top, bottom }) });
+  // hidden: offsetParent null und Höhe 0
+  assert.equal(webcamPanTop(box(110, 160), box(100, 700), box(0, 0, { offsetParent: null })), 70);
+  assert.equal(webcamPanTop(box(110, 160), box(100, 700), null), 70);
+});
+
+test('webcamPanTop: Deckel bei 60 % der Kartenhöhe', () => {
+  const { webcamPanTop } = env();
+  const box = (top, bottom, extra = {}) => ({ ...extra, getBoundingClientRect: () => ({ top, bottom }) });
+  // Karte 100..200 (100 px hoch), Infotafel bis 290 → rechnerisch 200 px, Deckel 60 px
+  assert.equal(webcamPanTop(box(110, 150), box(100, 200), box(180, 290, { offsetParent: {} })), 60);
+});
+
+test('webcamsHintHtml: Zähler im Zustand ok, sonst Statushinweis', () => {
+  const e = env();
+  e.WEBCAMS.state = 'ok';
+  e.WEBCAMS.list = [CAM, CAM, CAM];
+  const ok = e.webcamsHintHtml();
+  assert.match(ok, /ms-notam-hint/);
+  assert.match(ok, /T\(wcCount:3\)/);
+  e.WEBCAMS.state = 'empty';
+  assert.match(e.webcamsHintHtml(), /T\(wcNone\)/);
+  e.WEBCAMS.state = 'off';
+  assert.equal(e.webcamsHintHtml(), '');
+});
+
 test('loadWebcams: Erfolg mit Kameras → ok', async () => {
   const e = env({ fetchImpl: async () => jsonRes({ fetchedAt: new Date().toISOString(), cams: [CAM] }) });
   e.WEBCAMS.on = true;
@@ -229,7 +267,7 @@ test('loadWebcams: fresh → Zeitstempel-Parameter und no-store', async () => {
 
 // ── i18n ─────────────────────────────────────────────────────────────────────
 test('i18n: alle Webcam-Schlüssel in allen fünf Sprachblöcken', () => {
-  const keys = ['mapWebcamsShort', 'wcAgeMin', 'wcAgeHour', 'wcAgeDay', 'wcOld',
+  const keys = ['mapWebcamsShort', 'wcCount', 'wcAgeMin', 'wcAgeHour', 'wcAgeDay', 'wcOld',
     'wcOpen', 'wcNote', 'wcNoImage', 'wcLoading', 'wcNone', 'wcDown'];
   assert.match(html, /wcNote: 'Kamerabild, keine Sichtmessung/);
   assert.match(html, /wcNone: 'Keine Webcam im Umkreis von 30 km'/);
