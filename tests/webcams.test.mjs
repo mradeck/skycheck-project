@@ -234,6 +234,7 @@ test('Upstream-Ausfälle → 502 upstream_unavailable, no-store', async () => {
 });
 
 test('Zeitlimit: hängender Abruf und hängendes Lesen → 502', async () => {
+  assert.equal(fn.LIMITS.timeoutMs, 8000);
   const old = fn.LIMITS.timeoutMs;
   fn.LIMITS.timeoutMs = 40;
   try {

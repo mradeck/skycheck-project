@@ -255,6 +255,21 @@ test('renderMapStatus: u_nfz -> Flugverbot-Label (rot), inaktiv -> grau, No-Go-Z
   assert.match(run([{ name: 'Markt', type: 'U_NFZ', inactive: true }]), /Markt · T:zoneInactive/);
 });
 
+test('renderMapStatus: Webcam-Hinweis nur ohne targetEl (nicht in der Flugzeug-Alarm-Ansicht)', () => {
+  const src = grab('renderMapStatus');
+  const run = withTarget => {
+    let html = '';
+    const el = { querySelector: () => null, set innerHTML(v) { html = v; }, get innerHTML() { return html; }, classList: { toggle() {}, remove() {} } };
+    const fn = new Function('$', '_t', 'escapeHtml', 'isCtrZone', 'safeHexColor', 'evalZoneStatus', 'S', 'COUNTRY', 'LIVE_NOTAM', 'webcamsHintHtml', `
+      ${src}; return renderMapStatus;`)(() => el, k => (typeof k === 'string' ? 'T:' + k : k), s => String(s ?? ''),
+      () => false, (c, d) => c || d, zs => evalZ(zs), { lat: NaN }, 'de', {}, () => 'WCHINT');
+    withTarget ? fn(null, [{ name: 'X', type: 'U_NFZ' }], el) : fn(null, [{ name: 'X', type: 'U_NFZ' }]);
+    return html;
+  };
+  assert.ok(run(false).includes('WCHINT'));
+  assert.ok(!run(true).includes('WCHINT'));
+});
+
 test('Inaktiv-Ebene: untere Grenze aus lower_limit_value/_reference (50 M AGL)', () => {
   const [z] = parse(inactTable('Mar 19, 2026, 11:00:00 PM', 'Mar 27, 2026, 10:59:00 PM').replace('<td>0.0</td>', '<td>50.0</td>'));
   assert.equal(z.lower, '50.0 M AGL');

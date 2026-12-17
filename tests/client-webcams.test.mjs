@@ -25,7 +25,7 @@ const tStub = k => FN_KEYS.includes(k) ? (n => `T(${k}:${n})`) : `T(${k})`;
 const escapeHtml = s => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-function env({ fetchImpl, hostname = 'localhost', now = () => 1_000_000_000_000 } = {}) {
+function env({ fetchImpl, hostname = 'localhost' } = {}) {
   const fetchLog = [];
   const code = `
     ${grabLine(/const WEBCAMS = \{[^\n]*/)}
@@ -37,11 +37,15 @@ function env({ fetchImpl, hostname = 'localhost', now = () => 1_000_000_000_000 
     ${grab('webcamAgeText')}
     ${grab('webcamsStale')}
     ${grab('webcamPopupHtml')}
+    ${grab('webcamImageFailed')}
+    ${grab('webcamBindImageError')}
+    ${grab('webcamPanTop')}
     ${grab('loadWebcams')}
-    return { WEBCAMS, webcamsEndpoint, webcamUrlOk, webcamAgeText, webcamsStale, webcamPopupHtml, loadWebcams };`;
+    return { WEBCAMS, webcamsEndpoint, webcamUrlOk, webcamAgeText, webcamsStale, webcamPopupHtml, webcamImageFailed, webcamBindImageError, webcamPanTop, loadWebcams };`;
   const fetch = (url, opts) => { fetchLog.push({ url, opts }); return fetchImpl(url, opts); };
-  const api = new Function('_t', 'escapeHtml', 'fetch', 'location', 'Date2', code)(
-    tStub, escapeHtml, fetch, { hostname }, null);
+  const document = { createElement: tag => ({ tag, className: '', textContent: '' }) };
+  const api = new Function('_t', 'escapeHtml', 'fetch', 'location', 'document', code)(
+    tStub, escapeHtml, fetch, { hostname }, document);
   return { ...api, fetchLog };
 }
 const jsonRes = (body, status = 200) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
@@ -114,6 +118,50 @@ test('webcamPopupHtml: Altersvermerk, Bildattribute, Link, Hinweis', () => {
 });
 
 // ── loadWebcams ──────────────────────────────────────────────────────────────
+test('loadWebcams: Koordinaten in der Adresse auf zwei Nachkommastellen gerundet', async () => {
+  const e = env({ fetchImpl: async () => jsonRes({ fetchedAt: new Date().toISOString(), cams: [] }) });
+  e.WEBCAMS.on = true;
+  await e.loadWebcams(48.12349, 11.50451, false);
+  assert.ok(e.fetchLog[0].url.endsWith('?lat=48.12&lon=11.50'), e.fetchLog[0].url);
+});
+
+test('Bildfehler: webcamImageFailed ersetzt das Bild durch den Text wcNoImage', () => {
+  const { webcamImageFailed } = env();
+  let replaced = null;
+  const img = { replaceWith: n => { replaced = n; } };
+  webcamImageFailed(img);
+  assert.equal(replaced.className, 'wc-noimg');
+  assert.equal(replaced.textContent, 'T(wcNoImage)');
+});
+
+test('Bildfehler: webcamBindImageError hängt error-Listener an das Bild im Popup', () => {
+  const { webcamBindImageError } = env();
+  const listeners = {};
+  let replaced = null;
+  const img = { addEventListener: (t, f) => { listeners[t] = f; }, replaceWith: n => { replaced = n; } };
+  const popup = { getElement: () => ({ querySelector: sel => (sel === 'img' ? img : null) }) };
+  webcamBindImageError(popup);
+  assert.equal(typeof listeners.error, 'function');
+  listeners.error();
+  assert.equal(replaced.textContent, 'T(wcNoImage)');
+  // ohne Bild / ohne Element: kein Fehler
+  webcamBindImageError({ getElement: () => ({ querySelector: () => null }) });
+  webcamBindImageError({ getElement: () => null });
+  assert.ok(!webcamPopupHtmlHasInlineHandler());
+});
+function webcamPopupHtmlHasInlineHandler() {
+  const { webcamPopupHtml } = env();
+  return /onerror/i.test(webcamPopupHtml(CAM, Date.now()));
+}
+
+test('webcamPanTop: Unterkante der Leiste relativ zur Karte plus Abstand, mindestens 10', () => {
+  const { webcamPanTop } = env();
+  const rect = (top, bottom) => ({ getBoundingClientRect: () => ({ top, bottom }) });
+  assert.equal(webcamPanTop(rect(110, 160), rect(100, 700)), 70);
+  assert.equal(webcamPanTop(null, rect(100, 700)), 10);
+  assert.equal(webcamPanTop(rect(0, 0), rect(100, 700)), 10);
+});
+
 test('loadWebcams: Erfolg mit Kameras → ok', async () => {
   const e = env({ fetchImpl: async () => jsonRes({ fetchedAt: new Date().toISOString(), cams: [CAM] }) });
   e.WEBCAMS.on = true;
@@ -121,6 +169,7 @@ test('loadWebcams: Erfolg mit Kameras → ok', async () => {
   assert.equal(e.WEBCAMS.state, 'ok');
   assert.equal(e.WEBCAMS.list.length, 1);
   assert.ok(e.fetchLog[0].url.startsWith('/.netlify/functions/webcams?lat='));
+  assert.equal(e.fetchLog[0].url, '/.netlify/functions/webcams?lat=48.10&lon=11.50');
   assert.ok(!e.fetchLog[0].url.includes('_='));
 });
 
@@ -180,8 +229,13 @@ test('loadWebcams: fresh → Zeitstempel-Parameter und no-store', async () => {
 
 // ── i18n ─────────────────────────────────────────────────────────────────────
 test('i18n: alle Webcam-Schlüssel in allen fünf Sprachblöcken', () => {
-  const keys = ['mapWebcams', 'mapWebcamsShort', 'wcAgeMin', 'wcAgeHour', 'wcAgeDay', 'wcOld',
+  const keys = ['mapWebcamsShort', 'wcAgeMin', 'wcAgeHour', 'wcAgeDay', 'wcOld',
     'wcOpen', 'wcNote', 'wcNoImage', 'wcLoading', 'wcNone', 'wcDown'];
+  assert.match(html, /wcNote: 'Kamerabild, keine Sichtmessung/);
+  assert.match(html, /wcNone: 'Keine Webcam im Umkreis von 30 km'/);
+  assert.equal((html.match(/wcNone: '[^']*30 km/g) || []).length, 5);
+  assert.ok(!html.includes('webcam-desktop'));
+  assert.ok(!/\bmapWebcams:/.test(html));
   for (const k of keys) {
     const n = (html.match(new RegExp(`\\b${k}:`, 'g')) || []).length;
     assert.equal(n, 5, `${k}: ${n} statt 5 Vorkommen`);
