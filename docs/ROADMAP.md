@@ -52,13 +52,13 @@ Offene Ideen und geplante Verbesserungen. Kein festes Datum; Priorität nach Bed
       (`aim@ans.cz`). **Nächster Schritt:** nach Abschluss des Umbaus die `.geojson`-Referenzdateien
       (bzw. `ed_318_*.zip`) von `aim.rlp.cz/?p=uas-gz` ziehen und wie FR/AT als Datei bündeln — ODER
       direkt bei `aim@ans.cz` anfragen. Damit wäre skycheck-cz sauber und lizenzkonform baubar.
-      (Notiert 2026-08 auf Nutzerwunsch; NL + PT via EASA bereits umgesetzt.)
+      (Notiert 2026-08 auf Nutzerwunsch; NL + PT via EASA umgesetzt; NL seit v26.12.120.0 aus der amtlichen Zonendatei.)
 
 - [x] **Lücken gegenüber Hoverpoint (LU, NO, EE, SE, BE) — Quellenrecherche 2026-10-09.**
       Anlass: web.hoverpoint.info bindet 13 Länder an (DE, CH/LI, LU, NL, BE, FR, ES, DK, SE, NO,
       EE, IE; FI gelistet, aber inaktiv), jeweils direkt bei der nationalen Stelle (Quellenliste
       auf `web.hoverpoint.info/status`; die Abfragen laufen dort serverseitig, die konkreten URLs
-      sind nicht einsehbar). SkyCheck hat 9 (DE, FR, AT, CH, ES, DK, IE, NL, PT) (Stand vor v26.10.117.0; seitdem hat SkyCheck zwölf, mit v26.10.118.0 vierzehn). Das EASA Common
+      sind nicht einsehbar). SkyCheck hat 9 (DE, FR, AT, CH, ES, DK, IE, NL, PT) (Stand vor v26.10.117.0; seitdem hat SkyCheck zwölf, mit v26.10.118.0 vierzehn; NL liest seit v26.12.120.0 die amtliche Datei statt des EASA-Repositorys). Das EASA Common
       Repository (`services-eu1.arcgis.com/71Lfb7umh2boMcWI`) enthält nur PT, NL, DK, IE, ES —
       für die fünf Lücken hilft es nicht. Stand je Land (Endpunkte per HTTP-Abruf geprüft):
   - [x] **Luxemburg (skycheck-lu).** Direction de l'Aviation Civile, Datensatz „UAS Geographical
@@ -90,3 +90,5 @@ Offene Ideen und geplante Verbesserungen. Kein festes Datum; Priorität nach Bed
         Snapshot 582 Zonen (ohne Zonen über 120 m AGL); NOTAM-Zonen und temporäre Flugverbotszonen
         live per Knopf über `notam-be`. **umgesetzt in v26.10.118.0**
   - [ ] **Finnland** bleibt offen (bei Hoverpoint gelistet, aber inaktiv).
+
+- [ ] **Irland/Portugal: Aktualität der EASA-Ebenen prüfen.** Die Niederlande lasen bis v26.12.120.0 eine veraltete EASA-Ebene (`Netherlands_ED318`, ~162 Zonen); die amtliche Zonendatei enthält 761 Zonen. Irland (`ie_geozones`, offiziell „preliminary“) und Portugal (`Portugal_Geo_Zones_Polygons`) lesen weiter aus dem EASA Common Repository; ob die Ebenen mit den nationalen Quellen (IAA bzw. ANAC) übereinstimmen, ist ungeprüft. Folgepunkt: Stand vergleichen und bei Abweichung auf die amtliche Datei umstellen (Muster: `zones-ed269` + Snapshot + Workflow).
