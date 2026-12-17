@@ -31,16 +31,17 @@ const has = (zones, ...parts) => zones.some(z => parts.every(p => z.name.include
 const cases = [
   ['Flughafen Schiphol', 52.3086, 4.7634, [['Zone 1', 'Schiphol'], ['Zone 4', 'Schiphol']], 'nogo'],
   ['Amstelveen', 52.30, 4.86, [['Zone 2A', 'Schiphol'], ['Zone 2B', 'Schiphol']], 'nogo'],
-  ['Amsterdam Noord', 52.401, 4.895, [['Zone 3', 'Schiphol']], 'warn'],
-  ['Flughafen Rotterdam', 51.9569, 4.4379, [['Zone 1', 'Rotterdam']], 'nogo'],
+  ['Amsterdam Noord', 52.401, 4.895, [['Zone 3', 'Schiphol']], 'warn', true],
+  ['Flughafen Rotterdam', 51.9569, 4.4379, [['Zone 1', 'Rotterdam']], 'nogo', true],
   ['Rotterdam Zentrum', 51.9225, 4.4792, [['Zone 2A', 'Rotterdam'], ['Zone 2B', 'Rotterdam']], 'nogo'],
   ['Delft', 52.011, 4.357, [['Zone 3', 'Rotterdam']], 'warn'],
   ['Amsterdam IJburg', 52.355, 4.97, [], 'go'],
 ];
-for (const [label, lat, lon, names, level] of cases) {
+for (const [label, lat, lon, names, level, zone4 = false] of cases) {
   test(`${label}: Zonen und Ampel`, async () => {
     const zones = await query(lat, lon);
     for (const parts of names) assert.ok(has(zones, 'CTR', ...parts), `${parts.join(' ')} fehlt: ${zones.map(z => z.name).join(' | ')}`);
+    if (zone4) assert.ok(zones.some(z => /zone 4/i.test(z.name)), `Zone 4 fehlt: ${zones.map(z => z.name).join(' | ')}`);
     if (!names.length) assert.equal(zones.length, 0);
     assert.equal(lvl(zones), level);
   });
@@ -66,6 +67,12 @@ test('Zone 3 ist überall bedingt erlaubt', () => {
     assert.equal(z.restriction, 'CONDITIONAL', z.name);
     assert.ok(!String(z.message || '').includes('not allowed'), z.name);
   }
+});
+
+test('Snapshot: jede CTR Zone 1, 2A und 2B ist gesperrt', () => {
+  const zs = snapshot().filter(z => /CTR Zone (1|2A|2B)\b/i.test(z.name));
+  assert.ok(zs.length >= 15, `nur ${zs.length} Zonen gefunden`);
+  for (const z of zs) assert.equal(z.restriction, 'PROHIBITED', z.name);
 });
 
 test('Grenzfall: Eckpunkt von Zone 2A Schiphol → nogo', async () => {
