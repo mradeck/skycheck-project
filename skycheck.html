@@ -4635,7 +4635,7 @@
       es: [{ label: 'ENAIRE', url: 'https://drones.enaire.es/' }, { label: 'EASA', url: 'https://www.easa.europa.eu/' }],
       dk: [{ label: 'Trafikstyrelsen', url: 'https://www.droneregler.dk/' }],
       ie: [{ label: 'EASA Common Repository', url: 'https://www.easa.europa.eu/' }],
-      nl: [{ label: 'EASA Common Repository', url: 'https://www.easa.europa.eu/' }],
+      nl: [{ label: 'Ministerie van IenW (CC0)', url: 'https://www.luchtvaartindetoekomst.nl/onderwerpen/o/onbemande-luchtvaart' }],
       pt: [{ label: 'EASA Common Repository', url: 'https://www.easa.europa.eu/' }, { label: 'ANAC', url: 'https://www.voanaeuropa.eu/' }],
       lu: [{ label: 'DAC Luxembourg (CC0)', url: 'https://data.public.lu/fr/datasets/uas-geographical-zones-grand-duchy-of-luxembourg-zones-geographiques-uas-grand-duche-de-luxembourg/' }],
       no: [{ label: 'Luftfartstilsynet / dronesoner.no (NLOD)', url: 'https://dronesoner.no/' }],
@@ -4652,7 +4652,7 @@
       { c: 'se', flag: '🇸🇪' }, { c: 'be', flag: '🇧🇪' },
     ];
     // Quellenangabe in der Leaflet-Attribution der Karten (feste, vertrauenswürdige Texte — keine Remote-Daten).
-    const ZONE_ATTRIBUTION = { lu: '© DAC Luxembourg (CC0)', no: 'Kilde: Luftfartstilsynet / dronesoner.no (NLOD)', ee: '© EANS', se: '© LFV / Transportstyrelsen, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted', be: '© BCAA / skeyes (Droneguide)' };
+    const ZONE_ATTRIBUTION = { lu: '© DAC Luxembourg (CC0)', no: 'Kilde: Luftfartstilsynet / dronesoner.no (NLOD)', ee: '© EANS', se: '© LFV / Transportstyrelsen, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted', be: '© BCAA / skeyes (Droneguide)', nl: '© Ministerie van Infrastructuur en Waterstaat (CC0)' };
     function renderZoneSources() {
       const links = (COUNTRY_ZONE_SOURCES[COUNTRY] || COUNTRY_ZONE_SOURCES.de)
         .map(s => `<a href="${s.url}" target="_blank" rel="noopener" class="l-src">${escapeHtml(s.label)}</a>`).join('');
@@ -4902,8 +4902,6 @@
     ];
     // Irland: EASA Common Repository ArcGIS-FeatureServer (ED-318, CORS-offen). „preliminary".
     const IE_LAYER = 'https://services-eu1.arcgis.com/71Lfb7umh2boMcWI/arcgis/rest/services/ie_geozones/FeatureServer/0';
-    // Niederlande: EASA Common Repository, ED-318 (Polygone, ~162 Zonen, CORS-offen). Wie IE.
-    const NL_LAYER = 'https://services-eu1.arcgis.com/71Lfb7umh2boMcWI/arcgis/rest/services/Netherlands_ED318/FeatureServer/93';
     // Portugal: EASA Common Repository (Polygone, ~314 Zonen, CORS-offen). KML-abgeleitetes Schema
     // (FolderPath/Risk/Restriction, ANAC-Kontakt) — eigener Mapper _mapPT.
     const PT_LAYER = 'https://services-eu1.arcgis.com/71Lfb7umh2boMcWI/arcgis/rest/services/Portugal_Geo_Zones_Polygons/FeatureServer/14';
@@ -6980,7 +6978,6 @@
         if (COUNTRY === 'at') return fetchZonesAT(lat, lon, radiusM);
         if (COUNTRY === 'dk') return fetchZonesDK(lat, lon, radiusM);
         if (COUNTRY === 'ie') return fetchZonesIE(lat, lon, radiusM);
-        if (COUNTRY === 'nl') return fetchZonesNL(lat, lon, radiusM);
         if (COUNTRY === 'pt') return fetchZonesPT(lat, lon, radiusM);
         if (COUNTRY === 'fr') return fetchZonesFR(lat, lon, radiusM);
         if (ED269_COUNTRIES[COUNTRY]) return fetchZonesEd269(lat, lon, radiusM);
@@ -7112,32 +7109,6 @@
     async function fetchAllZonesIE() {
       const fs = await _arcgisQuery(IE_LAYER, { outFields: 'name,identifier,type' });
       return fs.map(f => _mapIE(f, true));
-    }
-
-    // --- Niederlande (EASA, ED-318) ---
-    // Wie IE, aber die Ampelfarbe kommt aus `restriction` (type ist konstant „COMMON").
-    function _mapNL(f, withGeom) {
-      const p = f.properties || {};
-      return {
-        name: p.name || p.identifier || '—',
-        type: p.restriction || p.type || 'UAS_ZONE',
-        lower: '—', upper: '—',
-        legal: _ieAuthority(p.zoneAuthority) || (p.reason || '—'),
-        legalUrl: '',
-        desc: _stripHtml([p.message, p.restrictionConditions].filter(Boolean).join(' · ')),
-        color: _esZoneColor(p.restriction || p.type),
-        geometry: withGeom ? _geoToOverlay(f.geometry) : [],
-      };
-    }
-    async function fetchZonesNL(lat, lon, radiusM = 100) {
-      try {
-        const fs = await _arcgisQuery(NL_LAYER, Object.assign({ returnGeometry: 'false' }, _envParams(lat, lon, radiusM)), true);
-        return fs.map(f => _mapNL(f, false));
-      } catch (e) { console.warn('Zones NL fetch error', e); throw e; }
-    }
-    async function fetchAllZonesNL() {
-      const fs = await _arcgisQuery(NL_LAYER, { outFields: 'name,identifier,type,restriction' });
-      return fs.map(f => _mapNL(f, true));
     }
 
     // --- Portugal (EASA, KML-abgeleitet) ---
@@ -7551,11 +7522,11 @@
       return fetchZonesATLocal(lat, lon, radiusM);   // Fehler des Datei-Fallbacks wird weitergereicht
     }
 
-    // Luxemburg / Norwegen / Estland / Schweden / Belgien: gemeinsamer ED-269-Adapter (Netlify-Function zones-ed269,
+    // Luxemburg / Norwegen / Estland / Schweden / Belgien / Niederlande: gemeinsamer ED-269-Adapter (Netlify-Function zones-ed269,
     // Snapshots data/uas-zones-<cc>.json). Gleiche Zonenform wie AT; Name kommt aus `name`
     // (message ist hier ein Langtext), NO_RESTRICTION-Zonen sind gewöhnliche blaue Zonen
     // (gelbe Ampel). Lokale Vorschau ohne Function liest die Datei direkt.
-    const ED269_COUNTRIES = { lu: 1, no: 1, ee: 1, se: 1, be: 1 };
+    const ED269_COUNTRIES = { lu: 1, no: 1, ee: 1, se: 1, be: 1, nl: 1 };
     let ed269LocalEntriesPromise = null;
 
     function _pointInRing(lat, lon, ring) {
@@ -7659,6 +7630,18 @@
       return ed269LocalEntriesPromise;
     }
 
+    // Overlay-Fallback Niederlande: Volumen mit Untergrenze ab 120 m weglassen (wie lowerLimitM der Function:
+    // Rundung in Metern, FT → × 0,3048, fehlende Untergrenze = 0); ohne Restvolumen entfällt die Zone.
+    // Andere Länder: Feature unverändert.
+    function ed269OverlayFeature(feature) {
+      if (COUNTRY !== 'nl') return feature;
+      const volumes = (feature.geometry || []).filter(v => {
+        const lower = Number(v.lowerLimit) || 0;
+        return Math.round(lower * (v.uomDimensions === 'FT' ? 0.3048 : 1)) < 120;
+      });
+      return volumes.length ? Object.assign({}, feature, { geometry: volumes }) : null;
+    }
+
     async function fetchAllZonesEd269() {
       try {
         const response = await fetch(`/.netlify/functions/zones-ed269?country=${COUNTRY}&all=1`);
@@ -7669,7 +7652,10 @@
       } catch (_) { /* lokale Vorschau fällt auf die statische Datei zurück */ }
       if (!IS_LOCAL_PREVIEW) return [];
       const entries = await loadLocalEd269Entries();
-      return entries.map(({ feature }) => normalizeLocalEd269Zone(feature, true));
+      return entries
+        .map(({ feature }) => ed269OverlayFeature(feature))
+        .filter(Boolean)
+        .map(feature => normalizeLocalEd269Zone(feature, true));
     }
 
     async function fetchZonesEd269(lat, lon, radiusM = 100) {
@@ -7709,7 +7695,6 @@
       if (COUNTRY === 'at') p = fetchAllZonesAT();
       else if (COUNTRY === 'dk') p = fetchAllZonesDK();
       else if (COUNTRY === 'ie') p = fetchAllZonesIE();
-      else if (COUNTRY === 'nl') p = fetchAllZonesNL();
       else if (COUNTRY === 'pt') p = fetchAllZonesPT();
       else if (ED269_COUNTRIES[COUNTRY]) p = fetchAllZonesEd269();
       else p = Promise.resolve([]);
@@ -9388,7 +9373,7 @@
         } else {
           // FR & AT & ES-EASA: LayerGroup wird über drawZoneOverlay() befüllt, sobald fetchZones liefert
           S.layers.dipul = L.layerGroup();
-          if (esEasa() || COUNTRY === 'nl' || COUNTRY === 'pt') S.map.attributionControl.addAttribution('© EASA Common Repository');
+          if (esEasa() || COUNTRY === 'pt') S.map.attributionControl.addAttribution('© EASA Common Repository');
         }
         // Quellenangabe der Snapshot-Länder: einmal je Karte (neue Karte = neues Attribution-Control);
         // ein Wechsel des Basiskarten-Stils tauscht nur die Kachelebene und lässt sie stehen.
