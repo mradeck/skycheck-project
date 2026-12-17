@@ -16,3 +16,7 @@ temp3.js
 
 # Local Netlify folder
 .netlify
+
+# Lokale Zugangsschlüssel (nie ins Repository)
+.env
+.env.*
