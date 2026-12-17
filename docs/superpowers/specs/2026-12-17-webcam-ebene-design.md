@@ -177,3 +177,17 @@ der Übersetzungen, Aufteilung in Hilfsfunktionen.
 - Fällt `skycheck-de` aus, fehlt die Ebene in allen Varianten.
 - Windy kann die Gratis-Stufe ändern oder den Schlüssel sperren; die übrige App bleibt davon
   unberührt.
+
+## Ergebnis der Vorab-Prüfung (2026-12-17, mit dem Schlüssel des Nutzers)
+
+- `GET https://api.windy.com/webcams/api/v3/webcams?nearby=<lat>,<lon>,30&limit=50&include=images,location,urls`
+  antwortet mit HTTP 200; die Umkreis-Abfrage funktioniert, die Kameras kommen nach Entfernung
+  sortiert (nächste zuerst). Testpunkt Zugspitze: 163 Kameras im Umkreis, 50 geliefert.
+- Felder je Kamera: `webcamId` (Zahl), `title`, `status` (`active`/`inactive`), `lastUpdatedOn`
+  (ISO-Zeit), `location.latitude`/`longitude`, `images.current.preview` (400 × 224 Pixel, Größe in
+  `images.sizes.preview`), `urls.detail` (`https://windy.com/webcams/<id>`).
+- Bildhost: `imgproxy.windy.com`; das Vorschaubild lädt ohne Schlüssel (HTTP 200, JPEG).
+- Abfragegrenze laut Antwort-Kopfzeilen: 300 Anfragen je 60 Sekunden.
+- Von 50 gelieferten Kameras waren 18 `inactive`; sie werden ausgefiltert.
+- Nicht geprüft: ob die Bild-Adressen tatsächlich nach 10 Minuten verfallen (sie tragen kein
+  sichtbares Token). Die Regel „Liste älter als 6 Minuten neu holen“ bleibt als Vorsicht bestehen.
