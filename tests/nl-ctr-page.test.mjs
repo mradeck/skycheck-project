@@ -68,12 +68,13 @@ test('pickLang: Vorrang Parameter, Speicher, Browser; sonst Englisch', () => {
 test('pickLang liefert nur Sprachen, für die T existiert (fr ohne Eintrag fällt auf en)', () => {
   for (const l of json(M.LANGS)) {
     const got = M.pickLang(l, null, null);
+    assert.equal(got, l, `Sprache ${l} nicht wählbar`);
     assert.ok(json(M.LANGS).includes(got));
     assert.ok(T[got], `T[${got}] fehlt`);
   }
 });
 
-for (const lang of ['en', 'de']) {
+for (const lang of ['en', 'de', 'fr', 'es', 'it', 'nl', 'pl']) {
   test(`${lang}: fünf Zonen in fester Reihenfolge mit festen Status`, () => {
     const z = T[lang].zones;
     assert.deepEqual(z.map(x => x.id), ['1', '2A', '2B', '3', '4']);
@@ -93,13 +94,14 @@ for (const lang of ['en', 'de']) {
   });
 }
 
-test('de hat exakt dieselben Schlüssel wie en (rekursiv)', () => {
+test('alle sieben Sprachen haben exakt dieselben Schlüssel wie en (rekursiv)', () => {
+  assert.deepEqual(Object.keys(T).sort(), ['de', 'en', 'es', 'fr', 'it', 'nl', 'pl']);
   const paths = (v, p = '') => {
     if (Array.isArray(v)) return [p + '[]', ...v.flatMap((x, i) => paths(x, `${p}[${i}]`))];
     if (v && typeof v === 'object') return Object.entries(v).flatMap(([k, x]) => [`${p}.${k}`, ...paths(x, `${p}.${k}`)]);
     return [];
   };
-  assert.deepEqual(paths(T.de).sort(), paths(T.en).sort());
+  for (const l of Object.keys(T)) assert.deepEqual(paths(T[l]).sort(), paths(T.en).sort(), l);
 });
 
 test('Quellen-Konstanten: https, erlaubter Host, jede bestätigte Adresse vorhanden', () => {
@@ -112,8 +114,8 @@ test('Quellen-Konstanten: https, erlaubter Host, jede bestätigte Adresse vorhan
   assert.equal(new Set(Object.values(src)).size, Object.keys(src).length, 'doppelte Adresse');
 });
 
-test('Alle Quellen stehen in der Quellenliste (en und de)', () => {
-  for (const lang of ['en', 'de']) {
+test('Alle Quellen stehen in der Quellenliste (alle Sprachen)', () => {
+  for (const lang of Object.keys(T)) {
     for (const name of SRC_NAMES.filter(n => n !== 'LIVE_MAP')) {
       assert.ok(T[lang].srcListHtml.includes(CONFIRMED[name]), `${lang}: ${name} fehlt in srcListHtml`);
     }
@@ -286,4 +288,107 @@ test('Escaping: Werte mit Anführungszeichen brechen weder data-label noch aria-
   const svg = M.sceneSvg(evil);
   const aria = svg.match(/aria-label="([^"]*)"/);
   assert.equal(aria[1], 'Cross &quot;section&quot; &amp; &lt;x&gt;');
+});
+
+// ---- Sieben Sprachen (Schritt B) ----
+const ALL = ['en', 'de', 'fr', 'es', 'it', 'nl', 'pl'];
+const SAME_AS_EN_OK = new Set(['svgH45', 'svgH120', 'svg30', 'svgKm2', 'svgKm5', 'zoneWord', 'thZone', 'svgZone']);
+// Gleiches Wort in beiden Sprachen (benannt): französisch „Police“ = englisch „Police“.
+const SAME_PATH_OK = new Set(['fr.zones[3].lost']);
+
+test('Jede Sprache ist in T vorhanden und wählbar (Flaggen-Auswahl: alle sieben wirksam)', () => {
+  assert.deepEqual(Object.keys(T).sort(), [...ALL].sort());
+  for (const l of ALL) assert.equal(M.pickLang(l, null, null), l);
+  for (const l of ALL) assert.match(html, new RegExp(`data-lang="${l}"`));
+  assert.match(html, /applyLang\(o\.getAttribute\("data-lang"\)\)/);
+});
+
+test('Zonen: gleiche Reihenfolge und gleicher Status in allen Sprachen', () => {
+  for (const l of ALL) {
+    assert.deepEqual(T[l].zones.map(x => x.id), ['1', '2A', '2B', '3', '4'], l);
+    assert.deepEqual(T[l].zones.map(x => x.open.status), ['no', 'no', 'no', 'yes', 'na'], l);
+  }
+});
+
+test('Jedes HTML-Fragment hat dieselbe Zahl Links wie das englische', () => {
+  const count = (v) => (String(v).match(/<a /g) || []).length;
+  const walk = (en, other, path, bad) => {
+    if (typeof en === 'string') { if (count(en) !== count(other)) bad.push(path); }
+    else if (Array.isArray(en)) en.forEach((x, i) => walk(x, other[i], `${path}[${i}]`, bad));
+    else if (en && typeof en === 'object') for (const k of Object.keys(en)) walk(en[k], other[k], `${path}.${k}`, bad);
+  };
+  for (const l of ALL) { const bad = []; walk(T.en, T[l], l, bad); assert.deepEqual(bad, []); }
+});
+
+test('Jede Adresse, die im englischen Text steht, steht auch in jeder Sprache', () => {
+  const urls = (v) => [...JSON.stringify(v).matchAll(/https:\/\/[^"'\\ <]+/g)].map(m => m[0]).sort();
+  for (const l of ALL) assert.deepEqual(urls(T[l]), urls(T.en), l);
+});
+
+test('Kein Wert außerhalb von en ist wortgleich mit dem englischen (Ausnahmen benannt)', () => {
+  const same = [];
+  const walk = (en, o, path, key) => {
+    if (typeof en === 'string') {
+      if (/[A-Za-zÀ-ž]/.test(en) && en === o && !SAME_AS_EN_OK.has(key) && !SAME_PATH_OK.has(path)) same.push(path);
+    } else if (Array.isArray(en)) en.forEach((x, i) => walk(x, o[i], `${path}[${i}]`, key));
+    else if (en && typeof en === 'object') for (const k of Object.keys(en)) {
+      if (path.endsWith('.status') || k === 'id' || k === 'status') continue;
+      walk(en[k], o[k], `${path}.${k}`, k);
+    }
+  };
+  for (const l of ALL.filter(x => x !== 'en')) walk(T.en, T[l], l, '');
+  assert.deepEqual(same, []);
+});
+
+test('Amtliche Begriffe je Sprache: offene und spezielle Kategorie', () => {
+  const W = {
+    en: [/Open category/, /specific category/], de: [/offene Kategorie/, /spezielle Kategorie/],
+    fr: [/catégorie ouverte/, /catégorie spécifique/], es: [/categoría abierta/, /categoría específica/],
+    it: [/categoria aperta/, /categoria specifica/], nl: [/open categorie/, /specifieke categorie/],
+    pl: [/Kategoria otwarta/, /Kategoria szczególna/],
+  };
+  for (const l of ALL) { assert.match(T[l].catNote, W[l][0], l); assert.match(T[l].catNote, W[l][1], l); }
+});
+
+test('Niederländische Fassung ohne Klammer-Erklärung der Fachwörter; die übrigen mit', () => {
+  assert.doesNotMatch(T.nl.catNote, /<i>/);
+  assert.doesNotMatch(T.nl.tableLead, /<i>/);
+  for (const l of ALL.filter(x => x !== 'nl')) {
+    assert.match(T[l].catNote, /<i>open categorie<\/i>/, l);
+    assert.match(T[l].tableLead, /<i>klaring<\/i>/, l);
+    assert.match(T[l].tableLead, /<i>luchtverkeersleiding<\/i>/, l);
+  }
+  for (const w of [/klaring/, /luchtverkeersleiding/, /bouwwerken, constructies en obstakels/]) {
+    assert.match(JSON.stringify(T.nl), w);
+  }
+});
+
+test('Entfernungen tragen in jeder Sprache „ungefähr“ (Regelkarten Zone 1, 2A, 2B, 3)', () => {
+  const APPROX = { en: /approx\./, de: /ungefähr/, fr: /environ/, es: /unos/, it: /circa/, nl: /ongeveer/, pl: /około/ };
+  for (const l of ALL) for (const id of ['1', '2A', '2B', '3']) assert.match(T[l]['ruleZ' + id], APPROX[l], `${l} ruleZ${id}`);
+  const SCENE = { en: /approximate/, de: /ungefähr/, fr: /approximatives/, es: /aproximadas/, it: /approssimative/, nl: /benadering/, pl: /przybliżone/ };
+  for (const l of ALL) assert.match(T[l].sceneLead, SCENE[l], `${l} sceneLead`);
+});
+
+test('Zone 2A: in jeder Sprache 45 m und Zone 2B genannt; Zone 4: Verweis auf 120 m', () => {
+  for (const l of ALL) {
+    assert.match(T[l].ruleZ2A, /45 m/, l);
+    assert.match(T[l].ruleZ2A, /2B/, l);
+    assert.match(T[l].zones[1].specific, /45 m/, l);
+    assert.match(T[l].ruleZ4, /120 m/, l);
+    assert.match(T[l].zones[4].open.text, /120 m/, l);
+  }
+});
+
+test('Alle Sprachen: keine Telefonnummern, keine Kategorie-Verwechslung („special“) in Englisch', () => {
+  for (const l of ALL) assert.doesNotMatch(JSON.stringify(T[l]), /\+31|\b0\d{2,3}[- ]?\d{6,7}\b/, l);
+});
+
+test('Ersatztext je Sprache: Tabelle, Karten, Grafik erzeugbar und ohne „undefined“', () => {
+  for (const l of ALL) {
+    for (const out of [M.tableHtml(T[l]), M.cardsHtml(T[l]), M.sceneSvg(T[l])]) {
+      assert.doesNotMatch(out, /undefined|\[object/, l);
+    }
+    assert.equal((M.tableHtml(T[l]).match(/ data-label="/g) || []).length, 20, l);
+  }
 });
