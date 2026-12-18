@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Where tourists and hobby pilots may fly a drone inside the control zones (CTR) of Dutch airports since 26 November 2026: zones 1, 2A, 2B, 3 and 4 explained, with links to the official sources.">
+<title>Drone rules near Dutch airports (CTR zones)</title>
+<script>
+  /* Theme früh setzen (kein Flash) */
+  try{var _p=new URLSearchParams(location.search);var _t=_p.get('theme')||localStorage.getItem('nlctr-theme');
+    if(_t==='dark'||_t==='light')document.documentElement.setAttribute('data-theme',_t);}catch(e){}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+  :root{
+    --bg:#eef1f5; --surface:#ffffff; --surface2:#f6f8fb;
+    --ink:#16212e; --ink2:#51606f; --ink3:#6b7886;
+    --line:#dbe2ea; --line2:#c6d0db;
+    --accent:#0e7c93; --accent2:#0891b2;
+    --red:#d7191c; --yel:#e0a800;
+    --zr:#f3c4c4; --zy:#fbe9a6; --sky:#e3eef8; --ground:#5c6b7a; --bld:#7c8a99;
+    --okbg:#e3f3e8; --okfg:#14683a; --nobg:#fbe0e0; --nofg:#9b1214; --nabg:#e9edf1; --nafg:#3c4753;
+    --shadow:0 6px 22px rgba(20,33,46,.10);
+    --radius:16px;
+  }
+  :root:not([data-theme="light"]){
+    @media (prefers-color-scheme:dark){
+      --bg:#0c141d; --surface:#141e29; --surface2:#0f1822;
+      --ink:#e7eef6; --ink2:#9fb0c0; --ink3:#8696a6;
+      --line:#243444; --line2:#2f4356;
+      --accent:#2bb6d0; --accent2:#22d3ee;
+      --zr:#5a2327; --zy:#574a17; --sky:#132433; --ground:#3a4653; --bld:#6b7c8c;
+      --okbg:#173a27; --okfg:#8fe0ae; --nobg:#4a2226; --nofg:#ffb4b4; --nabg:#1f2c39; --nafg:#b8c7d6;
+      --shadow:0 8px 26px rgba(0,0,0,.45);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0c141d; --surface:#141e29; --surface2:#0f1822;
+    --ink:#e7eef6; --ink2:#9fb0c0; --ink3:#8696a6;
+    --line:#243444; --line2:#2f4356;
+    --accent:#2bb6d0; --accent2:#22d3ee;
+    --zr:#5a2327; --zy:#574a17; --sky:#132433; --ground:#3a4653; --bld:#6b7c8c;
+    --okbg:#173a27; --okfg:#8fe0ae; --nobg:#4a2226; --nofg:#ffb4b4; --nabg:#1f2c39; --nafg:#b8c7d6;
+    --shadow:0 8px 26px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    line-height:1.5;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere;}
+  .wrap{max-width:1080px;margin:0 auto;padding:clamp(18px,3.2vw,44px);}
+  a{color:var(--accent)}
+
+  /* --- Topbar --- */
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  .topbar .right{display:flex;gap:8px;margin-left:auto}
+  .tbtn{display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-size:.82rem;
+    font-weight:600;cursor:pointer;color:var(--ink2);background:var(--surface);border:1px solid var(--line);
+    border-radius:999px;padding:6px 12px;line-height:1;text-decoration:none;transition:border-color .12s,color .12s;}
+  .tbtn:hover{border-color:var(--accent);color:var(--accent)}
+  .tbtn:focus-visible,.lang-opt:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  #theme-ic{font-size:1rem;line-height:1}
+  .lang-wrap{position:relative}
+  .flag-btn{padding:6px 10px;gap:5px}
+  .flag-cur{display:inline-flex}
+  .flagsvg{width:22px;height:15px;border-radius:2px;display:block;box-shadow:0 0 0 1px rgba(0,0,0,.16)}
+  .flag-btn .caret{font-size:.6rem;opacity:.6;line-height:1}
+  .lang-menu{position:absolute;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:5px;display:flex;flex-direction:column;gap:2px;z-index:50;min-width:152px}
+  .lang-menu.hidden{display:none}
+  .lang-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;cursor:pointer;font-family:inherit;font-size:.86rem;font-weight:600;color:var(--ink);padding:7px 10px;border-radius:8px}
+  .lang-opt:hover{background:var(--surface2)}
+  .lang-opt[aria-current="true"]{color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent)}
+
+  /* --- Kopf --- */
+  header.head{margin:6px 0 20px}
+  .eyebrow{font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:600;}
+  h1{font-size:clamp(1.55rem,3.6vw,2.5rem);line-height:1.1;margin:.28em 0 .12em;font-weight:700;letter-spacing:-.01em;text-wrap:balance;}
+  .stand{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--ink2);margin:6px 0 10px}
+  .sub{color:var(--ink2);font-size:clamp(.95rem,1.5vw,1.06rem);max-width:66ch;margin:0 0 8px}
+  .sub.cat{font-size:.92rem}
+
+  /* --- Kurzantwort --- */
+  .answer{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--red);
+    border-radius:var(--radius);box-shadow:var(--shadow);padding:clamp(14px,2.2vw,22px)}
+  .answer h2{margin:0 0 6px;font-size:.78rem;letter-spacing:.13em;text-transform:uppercase;color:var(--ink2);font-weight:600}
+  .answer p{margin:0 0 10px;font-size:clamp(1rem,1.7vw,1.14rem);color:var(--ink)}
+  .answer .small{font-size:.85rem;color:var(--ink2);margin:0 0 14px}
+  .btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;font-size:.95rem;
+    padding:11px 18px;border-radius:999px;border:2px solid var(--accent)}
+  .btn:hover{filter:brightness(1.08)}
+  :root[data-theme="dark"] .btn{color:#06222b}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{color:#06222b}}
+
+  /* --- Abschnitte --- */
+  section.block{margin-top:clamp(34px,5vw,56px)}
+  .block h2{font-size:clamp(1.25rem,2.6vw,1.7rem);font-weight:700;letter-spacing:-.01em;margin:0 0 .3em;text-wrap:balance;}
+  .lead{color:var(--ink2);font-size:.95rem;max-width:70ch;margin:0 0 16px}
+
+  /* --- Grafik --- */
+  .scene-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:clamp(8px,1.6vw,16px);max-width:720px;margin:0 auto}
+  svg.scene{display:block;width:100%;height:auto}
+  svg.scene text{fill:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif}
+  svg.scene .zl{font-size:14px;font-weight:700}
+  svg.scene .zs{font-size:11px;font-weight:500}
+  svg.scene .ax{font-size:12px;fill:var(--ink2)}
+  svg.scene .sky{fill:var(--sky)}
+  svg.scene .zr{fill:var(--zr)} svg.scene .zy{fill:var(--zy)}
+  svg.scene .zline{stroke:var(--ink2);stroke-width:1;fill:none;stroke-dasharray:3 3}
+  svg.scene .ctr{fill:none;stroke:var(--ink);stroke-width:1.6}
+  svg.scene .ground{fill:var(--ground)}
+  svg.scene .rwy{fill:var(--ink)}
+  svg.scene .bld{fill:var(--bld);stroke:var(--ink);stroke-width:1}
+  svg.scene .env{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-dasharray:5 3}
+  svg.scene .tick{stroke:var(--ink2);stroke-width:1;fill:none}
+  .legend{list-style:none;margin:16px auto 0;padding:0;display:grid;gap:9px;max-width:720px;font-size:.88rem;color:var(--ink2)}
+  .legend li{display:flex;gap:10px;align-items:flex-start}
+  .legend b{color:var(--ink)}
+  .sw{flex:none;width:18px;height:18px;border-radius:4px;border:1px solid var(--line2);margin-top:2px;display:inline-block}
+  .sw.red{background:var(--zr);border-color:var(--red)} .sw.yel{background:var(--zy);border-color:var(--yel)}
+  .sw.dash{border:2px dashed var(--ink);background:none} .sw.none{border-color:transparent}
+
+  /* --- Tabelle --- */
+  .tbl-wrap{margin-top:6px}
+  table.zt{border-collapse:collapse;width:100%;font-size:.88rem;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  table.zt th,table.zt td{text-align:left;vertical-align:top;padding:11px 13px;border-bottom:1px solid var(--line)}
+  table.zt thead th{color:var(--ink2);font-weight:600;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;background:var(--surface2);border-bottom:1.5px solid var(--line2)}
+  table.zt tbody tr:last-child td{border-bottom:none}
+  @media (min-width:641px){table.zt td:first-child{white-space:nowrap}table.zt td:last-child{min-width:120px;overflow-wrap:normal}table.zt td:nth-child(2){width:34%}}
+  .zchip{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px;border:1px solid var(--line2)}
+  .zchip.red{background:var(--red);border-color:var(--red)} .zchip.yel{background:var(--yel);border-color:var(--yel)}
+  .badge{display:inline-block;font-weight:700;font-size:.8rem;border-radius:999px;padding:3px 10px;margin-bottom:5px}
+  .badge.st-no{background:var(--nobg);color:var(--nofg)} .badge.st-yes{background:var(--okbg);color:var(--okfg)} .badge.st-na{background:var(--nabg);color:var(--nafg)}
+  .otext{display:block;color:var(--ink2)}
+  @media (max-width:640px){
+    table.zt,table.zt tbody,table.zt tr,table.zt td{display:block;width:100%}
+    table.zt{background:none;border:none}
+    table.zt thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    table.zt tr{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;box-shadow:var(--shadow);overflow:hidden}
+    table.zt td{border-bottom:1px solid var(--line);padding:9px 13px}
+    table.zt td::before{content:attr(data-label);display:block;font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);font-weight:600;margin-bottom:2px}
+    table.zt td:first-child{background:var(--surface2);font-size:1rem}
+    table.zt td:first-child::before{display:none}
+  }
+
+  /* --- Karten je Zone --- */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+  .card{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--red);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+  .card.yel{border-left-color:var(--yel)}
+  .card h3{margin:0 0 6px;font-size:1.02rem}
+  .card p{margin:0;font-size:.88rem;color:var(--ink2)}
+  .card p b{color:var(--ink)}
+
+  .list{margin:0;padding:0;list-style:none;display:grid;gap:10px;font-size:.92rem;color:var(--ink2);max-width:76ch}
+  .list li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+  .list li b{color:var(--ink)}
+  .note{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:.92rem;color:var(--ink2);max-width:76ch;margin:0}
+
+  footer.foot{margin-top:clamp(34px,5vw,56px);border-top:1px solid var(--line);padding-top:16px;font-size:.82rem;color:var(--ink2)}
+  footer.foot p{margin:0 0 10px;max-width:76ch}
+  footer.foot .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  footer.foot .links a{display:inline-flex;font-size:.82rem;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+  footer.foot .links a:hover{border-color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="tbtn" href="https://skycheck-nl.netlify.app/" data-i18n="back">← Back to SkyCheck</a>
+    <div class="right">
+      <div class="lang-wrap">
+        <button class="tbtn flag-btn" id="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Change language"><span class="flag-cur" id="lang-flag"></span><span class="caret" aria-hidden="true">▾</span></button>
+        <div class="lang-menu hidden" id="lang-menu" role="menu">
+          <button class="lang-opt" type="button" data-lang="en" role="menuitem"></button>
+          <button class="lang-opt" type="button" data-lang="de" role="menuitem"></button>
+          <button class="lang-opt" type="button" data-lang="fr" role="menuitem"></button>
+          <button class="lang-opt" type="button" data-lang="es" role="menuitem"></button>
+          <button class="lang-opt" type="button" data-lang="it" role="menuitem"></button>
+          <button class="lang-opt" type="button" data-lang="nl" role="menuitem"></button>
+          <button class="lang-opt" type="button" data-lang="pl" role="menuitem"></button>
+        </div>
+      </div>
+      <button class="tbtn" id="theme-btn" type="button" aria-label="Switch theme"><span id="theme-ic">🌙</span></button>
+    </div>
+  </div>
+
+  <header class="head">
+    <div class="eyebrow" data-i18n="eyebrow">Netherlands · control zones (CTR) · drones</div>
+    <h1 data-i18n="h1">Drone rules near Dutch airports (CTR zones)</h1>
+    <p class="stand" data-i18n="stand">Rules in force since 26 November 2026 · page checked 2026-12-18</p>
+    <p class="sub" data-i18n-html="sub">Since 26 November 2026 the control zones (CTR) of five Dutch civil airports are split into zones 1, 2A, 2B, 3 and 4. This page explains in plain words what that means for drone pilots and links to the official texts (<a href="https://wetten.overheid.nl/BWBR0044597/2026-11-26/0" target="_blank" rel="noopener">Regeling zonering onbemande luchtvaartuigen</a>). It is not legal advice.</p>
+    <p class="sub cat" data-i18n-html="catNote"><b>Open category</b> (<i>open categorie</i>) is the normal case for hobby and holiday flying: no operational authorisation is needed. The <b>specific category</b> is for flights that go beyond that; it is only summarised here.</p>
+  </header>
+
+  <div class="answer" id="answer">
+    <h2 data-i18n="answerH">Short answer for the open category</h2>
+    <p data-i18n-html="answerHtml"><b>Flying as a tourist or hobby pilot?</b> Inside the control zones of the five civil airports you may only fly in <b>zone 3</b>. Zones 1, 2A and 2B are closed to you. Military control zones and the Dutch part of the Niederrhein and Kleine-Brogel control zones are closed too. Outside these control zones other no-fly zones can still apply — check the live map.</p>
+    <p class="small" data-i18n="airportsNote">The five civil airports with zones: Amsterdam Schiphol, Rotterdam The Hague, Lelystad, Maastricht Aachen and Groningen Eelde.</p>
+    <a class="btn" href="https://skycheck-nl.netlify.app/" target="_blank" rel="noopener" data-i18n="mapBtn">Open the live map</a>
+  </div>
+
+  <section class="block">
+    <h2 data-i18n="sceneH">The zones in a cross-section</h2>
+    <p class="lead" data-i18n="sceneLead">Not to scale. All distances are approximate. They come from the explanatory notes to the regulation; the exact borders are in the maps of the official regulation and in the official zone file.</p>
+    <div class="scene-card" id="scene-card"><svg class="scene" viewBox="0 0 440 350" role="img" aria-label="Cross-section through a control zone: zones 1, 2A, 2B, 3 and 4 by distance from the airport and height above ground"><rect x="0" y="0" width="440" height="300" class="sky"/><rect x="24" y="184" width="76" height="116" class="zr"/><rect x="100" y="254" width="116" height="46" class="zr"/><rect x="100" y="184" width="116" height="70" class="zr"/><rect x="216" y="184" width="136" height="116" class="zy"/><rect x="24" y="40" width="328" height="144" class="zy"/><path class="zline" d="M100 184 V300 M216 184 V300 M100 254 H216 M24 184 H352"/><rect x="24" y="40" width="328" height="260" class="ctr"/><text x="188" y="110" class="zl" text-anchor="middle">Zone 4</text><text x="188" y="125" class="zs" text-anchor="middle">open: n/a</text><text x="62" y="238" class="zl" text-anchor="middle">Zone 1</text><text x="62" y="253" class="zs" text-anchor="middle">open: no</text><text x="180" y="214" class="zl" text-anchor="middle">Zone 2B</text><text x="180" y="229" class="zs" text-anchor="middle">open: no</text><text x="180" y="275" class="zl" text-anchor="middle">Zone 2A</text><text x="180" y="290" class="zs" text-anchor="middle">open: no</text><text x="284" y="238" class="zl" text-anchor="middle">Zone 3</text><text x="284" y="253" class="zs" text-anchor="middle">open: yes</text><rect x="0" y="300" width="440" height="8" class="ground"/><rect x="10" y="295" width="40" height="5" class="rwy"/><rect x="114" y="208" width="14" height="92" class="bld"/><rect x="104" y="184" width="34" height="70" class="env"/><text x="10" y="326" class="ax">Airport</text><text x="121" y="326" class="ax" text-anchor="middle">building</text><text x="142" y="197" class="ax">30 m</text><text x="100" y="344" class="ax" text-anchor="middle">≈ 2 km</text><text x="216" y="344" class="ax" text-anchor="middle">≈ 5 km</text><text x="352" y="344" class="ax" text-anchor="middle">CTR edge</text><text x="434" y="326" class="ax" text-anchor="end">outside</text><path class="tick" d="M352 254 H358 M352 184 H358 M352 40 H358"/><text x="362" y="258" class="ax">45 m</text><text x="362" y="188" class="ax">120 m</text><text x="362" y="44" class="ax">CTR top</text></svg></div>
+    <ul class="legend" id="legend" data-i18n-html="legendHtml"><li><i class="sw red"></i><span><b>Red:</b> zones 1, 2A and 2B are closed to the open category.</span></li><li><i class="sw yel"></i><span><b>Yellow:</b> zone 3 is open to the open category, with the usual rules. Zone 4 starts above 120 m, so the open category cannot use it.</span></li><li><i class="sw dash"></i><span><b>Dashed frame:</b> in zones 2B and 4, within 30 m of buildings, structures and obstacles, the special category needs no clearance and no radio contact. The flight plan is still needed.</span></li><li><i class="sw none"></i><span><b>open: no / yes / n/a</b> means: open category not allowed / allowed / not usable. Distances are approximate; heights are above ground.</span></li></ul>
+  </section>
+
+  <section class="block">
+    <h2 data-i18n="tableH">Zone table</h2>
+    <p class="lead" data-i18n-html="tableLead">Here “clearance” (<i>klaring</i>) means permission to depart from air traffic control (<i>luchtverkeersleiding</i>). The article numbers refer to article 3a of the regulation.</p>
+    <div class="tbl-wrap"><table class="zt" id="zone-table"><thead><tr><th>Zone</th><th>Open category (hobby, holiday)</th><th>Special category (short)</th><th>If you lose control, call</th></tr></thead><tbody><tr><td data-label="Zone"><span class="zchip red"></span><b>Zone 1</b></td><td data-label="Open category (hobby, holiday)"><span class="badge st-no">✕ Not allowed</span><span class="otext">Closed. Flights in the open category are banned (art. 3a(2)).</span></td><td data-label="Special category (short)">Flight plan (mission plan) registered and authorised, clearance for departure, two-way radio contact, follow instructions (art. 3a(3)).</td><td data-label="If you lose control, call">Air traffic control</td></tr><tr><td data-label="Zone"><span class="zchip red"></span><b>Zone 2A</b></td><td data-label="Open category (hobby, holiday)"><span class="badge st-no">✕ Not allowed</span><span class="otext">Closed. Flights in the open category are banned (art. 3a(2)).</span></td><td data-label="Special category (short)">No flight plan, clearance or radio contact needed. The zone reaches only up to 45 m.</td><td data-label="If you lose control, call">Air traffic control</td></tr><tr><td data-label="Zone"><span class="zchip red"></span><b>Zone 2B</b></td><td data-label="Open category (hobby, holiday)"><span class="badge st-no">✕ Not allowed</span><span class="otext">Closed. Flights in the open category are banned (art. 3a(2)).</span></td><td data-label="Special category (short)">Same conditions as zone 1. Within 30 m of buildings, structures and obstacles: no clearance and no radio contact, but the flight plan is still needed (art. 3a(4)).</td><td data-label="If you lose control, call">Air traffic control</td></tr><tr><td data-label="Zone"><span class="zchip yel"></span><b>Zone 3</b></td><td data-label="Open category (hobby, holiday)"><span class="badge st-yes">✓ Allowed</span><span class="otext">Allowed, with the usual rules of the open category (for example a maximum of 120 m above ground). According to the explanatory notes, no registration of the flight and no clearance are needed.</span></td><td data-label="Special category (short)">No flight plan and no clearance needed.</td><td data-label="If you lose control, call">Police</td></tr><tr><td data-label="Zone"><span class="zchip yel"></span><b>Zone 4</b></td><td data-label="Open category (hobby, holiday)"><span class="badge st-na">– Not usable</span><span class="otext">Not usable in practice: the open category allows at most 120 m above ground (Regulation (EU) 2019/947), and zone 4 starts above 120 m.</span></td><td data-label="Special category (short)">Same as zone 2B.</td><td data-label="If you lose control, call">Air traffic control</td></tr></tbody></table></div>
+  </section>
+
+  <section class="block">
+    <h2 data-i18n="rulesH">The rules zone by zone</h2>
+    <div class="cards" id="cards"><div class="card red"><h3>Zone 1</h3><p><b>Where:</b> approx. up to 2 km around the airport, up to 120 m above ground (according to the explanatory notes). <b>Open category:</b> banned. <b>Special category:</b> flight plan, clearance and two-way radio needed; follow instructions and stop when told. <b>Lost control:</b> call air traffic control.</p></div><div class="card red"><h3>Zone 2A</h3><p><b>Where:</b> approx. 2 to 5 km from the airport, up to 45 m above ground (according to the explanatory notes). <b>Open category:</b> banned. <b>Special category:</b> no flight plan, clearance or radio contact needed. <b>Lost control:</b> call air traffic control.</p></div><div class="card red"><h3>Zone 2B</h3><p><b>Where:</b> approx. 2 to 5 km from the airport, from 45 to 120 m above ground (according to the explanatory notes). <b>Open category:</b> banned. <b>Special category:</b> like zone 1; within 30 m of buildings, structures and obstacles no clearance and no radio, but the flight plan stays. <b>Lost control:</b> call air traffic control.</p></div><div class="card yel"><h3>Zone 3</h3><p><b>Where:</b> from approx. 5 km to the edge of the control zone, up to 120 m above ground (according to the explanatory notes). <b>Open category:</b> allowed, with the usual rules; keep enough distance from other air traffic. <b>Special category:</b> no flight plan and no clearance. <b>Lost control:</b> call the police.</p></div><div class="card yel"><h3>Zone 4</h3><p><b>Where:</b> the whole control zone, from 120 m above ground up to the ceiling of the zone (according to the explanatory notes). <b>Open category:</b> not usable, because it allows at most 120 m. <b>Special category:</b> like zone 2B. <b>Lost control:</b> call air traffic control.</p></div></div>
+  </section>
+
+  <section class="block">
+    <h2 data-i18n="specialH">Special cases</h2>
+    <ul class="list" data-i18n-html="specialHtml"><li><b>30-metre rule.</b> In zones 2B and 4, within 30 m (horizontally or vertically) of buildings, structures and obstacles, the special category needs no clearance and no radio contact. The flight plan is still needed (art. 3a(4); LVNL).</li><li><b>Lost control of the drone.</b> In zones 1, 2A, 2B and 4 call air traffic control at once. In zone 3 call the police (art. 3a(5)). Phone numbers are not listed here because they change; use the official pages.</li><li><b>Military control zones</b> (Eindhoven, Gilze-Rijen, Leeuwarden, Volkel, Woensdrecht, Deelen, De Peel, De Kooy). The open category is banned. There are no zones and no 30 m exception. Access only with registration, clearance and radio contact (unless agreed otherwise), following instructions (art. 3b).</li><li><b>Niederrhein and Kleine-Brogel.</b> The open category is banned in the Dutch part of these control zones (art. 3c).</li><li><b>Flight plan deadline</b> (special category). Submit the flight plan via GoDrone at least two working days before the flight, by 10:00 local time. The final clearance is given by the tower (LVNL).</li></ul>
+  </section>
+
+  <section class="block">
+    <h2 data-i18n="appH">What SkyCheck shows</h2>
+    <p class="note" data-i18n-html="appHtml">SkyCheck Netherlands shows zones 1, 2A and 2B in red and zones 3 and 4 in yellow. Yellow means “the zone exists, observe the conditions”, not “free to fly”. Zone 4 is not drawn in the map overlay (it starts above 120 m), but it appears when you check a point.</p>
+  </section>
+
+  <section class="block">
+    <h2 data-i18n="notH">What this page does not cover</h2>
+    <p class="note" data-i18n-html="notHtml">General rules such as registration, competency certificate, insurance and other no-fly zones are not explained here. See the Dutch government page <a href="https://www.government.nl/documents/question-and-answer/aviation/where-can-i-fly-a-drone" target="_blank" rel="noopener">“Where can I fly a drone?”</a>. That page still says “areas around airports” in general and may not yet show the zones of 26 November 2026; for airports the zone rules above apply.</p>
+  </section>
+
+  <section class="block">
+    <h2 data-i18n="srcH">Original sources</h2>
+    <p class="lead" data-i18n="srcLead">The official text is binding. Language of the source in brackets.</p>
+    <ul class="list" data-i18n-html="srcListHtml"><li><b>Ministerie van Infrastructuur en Waterstaat:</b> <a href="https://wetten.overheid.nl/BWBR0044597/2026-11-26/0" target="_blank" rel="noopener">Regeling zonering onbemande luchtvaartuigen</a> (Dutch). The binding text, articles 3a to 3c.</li><li><b>Staatscourant:</b> <a href="https://zoek.officielebekendmakingen.nl/stcrt-2026-33389.html" target="_blank" rel="noopener">Staatscourant 2026, 33389</a> (Dutch). The amending regulation with explanatory notes and the annexes with maps.</li><li><b>Ministerie van Infrastructuur en Waterstaat:</b> <a href="https://www.veiligdronevliegen.nl/voordat-je-gaat-vliegen/vliegen-rondom-een-luchthaven" target="_blank" rel="noopener">Vliegen in de buurt van luchthavens of CTR’s</a> (Dutch). Ministry guidance for the open and the special category.</li><li><b>LVNL (air navigation service):</b> <a href="https://en.lvnl.nl/services/drones/procedures-for-drone-flights-in-civil-ctrs" target="_blank" rel="noopener">Procedures for drone flights in civil CTRs</a> (English). Flight plan, clearance and radio contact per zone.</li><li><b>LVNL:</b> <a href="https://www.lvnl.nl/diensten/drone-aanvragen-in-ctrs-per-26-november-2026" target="_blank" rel="noopener">Dronevluchten in CTR’s per 26 november 2026</a> (Dutch). The Dutch version of the LVNL procedure page.</li><li><b>LVNL:</b> <a href="https://map.godrone.nl/" target="_blank" rel="noopener">GoDrone map</a> (web map). Zones and flight plans.</li><li><b>Government of the Netherlands:</b> <a href="https://www.government.nl/documents/question-and-answer/aviation/where-can-i-fly-a-drone" target="_blank" rel="noopener">Where can I fly a drone?</a> (English). General rules for drones in the Netherlands.</li><li><b>Ministerie van Infrastructuur en Waterstaat:</b> <a href="https://www.luchtvaartindetoekomst.nl/onderwerpen/o/onbemande-luchtvaart" target="_blank" rel="noopener">Onbemande luchtvaart: drones</a> (Dutch). The page of the official zone file that SkyCheck uses.</li><li><b>European Union:</b> <a href="https://eur-lex.europa.eu/eli/reg_impl/2019/947/oj" target="_blank" rel="noopener">Implementing Regulation (EU) 2019/947</a> (all EU languages). The EU rules for the open and the specific category.</li></ul>
+  </section>
+
+  <footer class="foot">
+    <p data-i18n="footDisc">This page is a plain-language summary by SkyCheck. It is not legal advice and not an official page. The official text is binding; check the sources before you fly.</p>
+    <div class="links">
+      <span data-i18n-html="footLinksHtml" style="display:contents"><a href="https://skycheck-nl.netlify.app/" target="_blank" rel="noopener">SkyCheck Netherlands</a> · <a href="ctr-hoehenregeln.html" target="_blank" rel="noopener">CTR height rules for Germany (German/English)</a></span>
+      <a href="https://www.multikopterschule.de/Kontakt-Impressum/IMPRESSUM/" target="_blank" rel="noopener" data-i18n="imprint">Imprint</a>
+      <a href="https://www.michael-radeck.de" target="_blank" rel="noopener">michael-radeck.de</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function(){
+/* [NLCTR-DATA] */
+const SRC_LAW = 'https://wetten.overheid.nl/BWBR0044597/2026-11-26/0';
+const SRC_STCRT = 'https://zoek.officielebekendmakingen.nl/stcrt-2026-33389.html';
+const SRC_MIN_CTR = 'https://www.veiligdronevliegen.nl/voordat-je-gaat-vliegen/vliegen-rondom-een-luchthaven';
+const SRC_LVNL_EN = 'https://en.lvnl.nl/services/drones/procedures-for-drone-flights-in-civil-ctrs';
+const SRC_LVNL_NL = 'https://www.lvnl.nl/diensten/drone-aanvragen-in-ctrs-per-26-november-2026';
+const SRC_GODRONE = 'https://map.godrone.nl/';
+const SRC_GOV_EN = 'https://www.government.nl/documents/question-and-answer/aviation/where-can-i-fly-a-drone';
+const SRC_ZONEFILE = 'https://www.luchtvaartindetoekomst.nl/onderwerpen/o/onbemande-luchtvaart';
+const SRC_EU947 = 'https://eur-lex.europa.eu/eli/reg_impl/2019/947/oj';
+const LIVE_MAP = 'https://skycheck-nl.netlify.app/';
+
+const LANGS = ['en', 'de', 'fr', 'es', 'it', 'nl', 'pl'];
+
+const A = (url, text) => '<a href="' + url + '" target="_blank" rel="noopener">' + text + '</a>';
+const ZONE_CLASS = { '1': 'red', '2A': 'red', '2B': 'red', '3': 'yel', '4': 'yel' };
+
+const T = {
+  en: {
+    title: 'Drone rules near Dutch airports (CTR zones)',
+    metaDesc: 'Where tourists and hobby pilots may fly a drone inside the control zones (CTR) of Dutch airports since 26 November 2026: zones 1, 2A, 2B, 3 and 4 explained, with links to the official sources.',
+    langLabel: 'Change language',
+    themeLabel: 'Switch theme',
+    back: '← Back to SkyCheck',
+    eyebrow: 'Netherlands · control zones (CTR) · drones',
+    h1: 'Drone rules near Dutch airports (CTR zones)',
+    stand: 'Rules in force since 26 November 2026 · page checked 2026-12-18',
+    sub: 'Since 26 November 2026 the control zones (CTR) of five Dutch civil airports are split into zones 1, 2A, 2B, 3 and 4. This page explains in plain words what that means for drone pilots and links to the official texts (' + A(SRC_LAW, 'Regeling zonering onbemande luchtvaartuigen') + '). It is not legal advice.',
+    catNote: '<b>Open category</b> (<i>open categorie</i>) is the normal case for hobby and holiday flying: no operational authorisation is needed. The <b>specific category</b> is for flights that go beyond that; it is only summarised here.',
+    answerH: 'Short answer for the open category',
+    answerHtml: '<b>Flying as a tourist or hobby pilot?</b> Inside the control zones of the five civil airports you may only fly in <b>zone 3</b>. Zones 1, 2A and 2B are closed to you. Military control zones and the Dutch part of the Niederrhein and Kleine-Brogel control zones are closed too. Outside these control zones other no-fly zones can still apply — check the live map.',
+    airportsNote: 'The five civil airports with zones: Amsterdam Schiphol, Rotterdam The Hague, Lelystad, Maastricht Aachen and Groningen Eelde.',
+    mapBtn: 'Open the live map',
+    sceneH: 'The zones in a cross-section',
+    sceneLead: 'Not to scale. All distances are approximate. They come from the explanatory notes to the regulation; the exact borders are in the maps of the official regulation and in the official zone file.',
+    sceneAria: 'Cross-section through a control zone: zones 1, 2A, 2B, 3 and 4 by distance from the airport and height above ground',
+    legendH: 'How to read the picture',
+    legendHtml: '<li><i class="sw red"></i><span><b>Red:</b> zones 1, 2A and 2B are closed to the open category.</span></li>'
+      + '<li><i class="sw yel"></i><span><b>Yellow:</b> zone 3 is open to the open category, with the usual rules. Zone 4 starts above 120 m, so the open category cannot use it.</span></li>'
+      + '<li><i class="sw dash"></i><span><b>Dashed frame:</b> in zones 2B and 4, within 30 m of buildings, structures and obstacles, the special category needs no clearance and no radio contact. The flight plan is still needed.</span></li>'
+      + '<li><i class="sw none"></i><span><b>open: no / yes / n/a</b> means: open category not allowed / allowed / not usable. Distances are approximate; heights are above ground.</span></li>',
+    svgAirport: 'Airport', svgZone: 'Zone',
+    svgNo: 'open: no', svgYes: 'open: yes', svgNa: 'open: n/a',
+    svgH45: '45 m', svgH120: '120 m', svgCeil: 'CTR top', svgKm2: '≈ 2 km', svgKm5: '≈ 5 km',
+    svgEdge: 'CTR edge', svgOut: 'outside', svg30: '30 m', svgBld: 'building',
+    tableH: 'Zone table',
+    tableLead: 'Here “clearance” (<i>klaring</i>) means permission to depart from air traffic control (<i>luchtverkeersleiding</i>). The article numbers refer to article 3a of the regulation.',
+    zoneWord: 'Zone',
+    thZone: 'Zone', thOpen: 'Open category (hobby, holiday)', thSpecific: 'Special category (short)', thLost: 'If you lose control, call',
+    stNo: 'Not allowed', stYes: 'Allowed', stNa: 'Not usable',
+    zones: [
+      { id: '1', open: { status: 'no', text: 'Closed. Flights in the open category are banned (art. 3a(2)).' },
+        specific: 'Flight plan (mission plan) registered and authorised, clearance for departure, two-way radio contact, follow instructions (art. 3a(3)).',
+        lost: 'Air traffic control' },
+      { id: '2A', open: { status: 'no', text: 'Closed. Flights in the open category are banned (art. 3a(2)).' },
+        specific: 'No flight plan, clearance or radio contact needed. The zone reaches only up to 45 m.',
+        lost: 'Air traffic control' },
+      { id: '2B', open: { status: 'no', text: 'Closed. Flights in the open category are banned (art. 3a(2)).' },
+        specific: 'Same conditions as zone 1. Within 30 m of buildings, structures and obstacles: no clearance and no radio contact, but the flight plan is still needed (art. 3a(4)).',
+        lost: 'Air traffic control' },
+      { id: '3', open: { status: 'yes', text: 'Allowed, with the usual rules of the open category (for example a maximum of 120 m above ground). According to the explanatory notes, no registration of the flight and no clearance are needed.' },
+        specific: 'No flight plan and no clearance needed.',
+        lost: 'Police' },
+      { id: '4', open: { status: 'na', text: 'Not usable in practice: the open category allows at most 120 m above ground (Regulation (EU) 2019/947), and zone 4 starts above 120 m.' },
+        specific: 'Same as zone 2B.',
+        lost: 'Air traffic control' },
+    ],
+    rulesH: 'The rules zone by zone',
+    ruleZ1: '<b>Where:</b> approx. up to 2 km around the airport, up to 120 m above ground (according to the explanatory notes). <b>Open category:</b> banned. <b>Special category:</b> flight plan, clearance and two-way radio needed; follow instructions and stop when told. <b>Lost control:</b> call air traffic control.',
+    ruleZ2A: '<b>Where:</b> approx. 2 to 5 km from the airport, up to 45 m above ground (according to the explanatory notes). <b>Open category:</b> banned. <b>Special category:</b> no flight plan, clearance or radio contact needed. <b>Lost control:</b> call air traffic control.',
+    ruleZ2B: '<b>Where:</b> approx. 2 to 5 km from the airport, from 45 to 120 m above ground (according to the explanatory notes). <b>Open category:</b> banned. <b>Special category:</b> like zone 1; within 30 m of buildings, structures and obstacles no clearance and no radio, but the flight plan stays. <b>Lost control:</b> call air traffic control.',
+    ruleZ3: '<b>Where:</b> from approx. 5 km to the edge of the control zone, up to 120 m above ground (according to the explanatory notes). <b>Open category:</b> allowed, with the usual rules; keep enough distance from other air traffic. <b>Special category:</b> no flight plan and no clearance. <b>Lost control:</b> call the police.',
+    ruleZ4: '<b>Where:</b> the whole control zone, from 120 m above ground up to the ceiling of the zone (according to the explanatory notes). <b>Open category:</b> not usable, because it allows at most 120 m. <b>Special category:</b> like zone 2B. <b>Lost control:</b> call air traffic control.',
+    specialH: 'Special cases',
+    specialHtml: '<li><b>30-metre rule.</b> In zones 2B and 4, within 30 m (horizontally or vertically) of buildings, structures and obstacles, the special category needs no clearance and no radio contact. The flight plan is still needed (art. 3a(4); LVNL).</li>'
+      + '<li><b>Lost control of the drone.</b> In zones 1, 2A, 2B and 4 call air traffic control at once. In zone 3 call the police (art. 3a(5)). Phone numbers are not listed here because they change; use the official pages.</li>'
+      + '<li><b>Military control zones</b> (Eindhoven, Gilze-Rijen, Leeuwarden, Volkel, Woensdrecht, Deelen, De Peel, De Kooy). The open category is banned. There are no zones and no 30 m exception. Access only with registration, clearance and radio contact (unless agreed otherwise), following instructions (art. 3b).</li>'
+      + '<li><b>Niederrhein and Kleine-Brogel.</b> The open category is banned in the Dutch part of these control zones (art. 3c).</li>'
+      + '<li><b>Flight plan deadline</b> (special category). Submit the flight plan via GoDrone at least two working days before the flight, by 10:00 local time. The final clearance is given by the tower (LVNL).</li>',
+    appH: 'What SkyCheck shows',
+    appHtml: 'SkyCheck Netherlands shows zones 1, 2A and 2B in red and zones 3 and 4 in yellow. Yellow means “the zone exists, observe the conditions”, not “free to fly”. Zone 4 is not drawn in the map overlay (it starts above 120 m), but it appears when you check a point.',
+    notH: 'What this page does not cover',
+    notHtml: 'General rules such as registration, competency certificate, insurance and other no-fly zones are not explained here. See the Dutch government page ' + A(SRC_GOV_EN, '“Where can I fly a drone?”') + '. That page still says “areas around airports” in general and may not yet show the zones of 26 November 2026; for airports the zone rules above apply.',
+    srcH: 'Original sources',
+    srcLead: 'The official text is binding. Language of the source in brackets.',
+    srcListHtml: '<li><b>Ministerie van Infrastructuur en Waterstaat:</b> ' + A(SRC_LAW, 'Regeling zonering onbemande luchtvaartuigen') + ' (Dutch). The binding text, articles 3a to 3c.</li>'
+      + '<li><b>Staatscourant:</b> ' + A(SRC_STCRT, 'Staatscourant 2026, 33389') + ' (Dutch). The amending regulation with explanatory notes and the annexes with maps.</li>'
+      + '<li><b>Ministerie van Infrastructuur en Waterstaat:</b> ' + A(SRC_MIN_CTR, 'Vliegen in de buurt van luchthavens of CTR’s') + ' (Dutch). Ministry guidance for the open and the special category.</li>'
+      + '<li><b>LVNL (air navigation service):</b> ' + A(SRC_LVNL_EN, 'Procedures for drone flights in civil CTRs') + ' (English). Flight plan, clearance and radio contact per zone.</li>'
+      + '<li><b>LVNL:</b> ' + A(SRC_LVNL_NL, 'Dronevluchten in CTR’s per 26 november 2026') + ' (Dutch). The Dutch version of the LVNL procedure page.</li>'
+      + '<li><b>LVNL:</b> ' + A(SRC_GODRONE, 'GoDrone map') + ' (web map). Zones and flight plans.</li>'
+      + '<li><b>Government of the Netherlands:</b> ' + A(SRC_GOV_EN, 'Where can I fly a drone?') + ' (English). General rules for drones in the Netherlands.</li>'
+      + '<li><b>Ministerie van Infrastructuur en Waterstaat:</b> ' + A(SRC_ZONEFILE, 'Onbemande luchtvaart: drones') + ' (Dutch). The page of the official zone file that SkyCheck uses.</li>'
+      + '<li><b>European Union:</b> ' + A(SRC_EU947, 'Implementing Regulation (EU) 2019/947') + ' (all EU languages). The EU rules for the open and the specific category.</li>',
+    footDisc: 'This page is a plain-language summary by SkyCheck. It is not legal advice and not an official page. The official text is binding; check the sources before you fly.',
+    footLinksHtml: A(LIVE_MAP, 'SkyCheck Netherlands') + ' · ' + A('ctr-hoehenregeln.html', 'CTR height rules for Germany (German/English)'),
+    imprint: 'Imprint',
+  },
+  de: {
+    title: 'Drohnen-Regeln an niederländischen Flughäfen (CTR-Zonen)',
+    metaDesc: 'Wo Touristen und Hobby-Piloten seit dem 26. November 2026 in den Kontrollzonen (CTR) niederländischer Flughäfen eine Drohne fliegen dürfen: Zonen 1, 2A, 2B, 3 und 4 erklärt, mit Links zu den amtlichen Quellen.',
+    langLabel: 'Sprache wechseln',
+    themeLabel: 'Design wechseln',
+    back: '← Zurück zu SkyCheck',
+    eyebrow: 'Niederlande · Kontrollzonen (CTR) · Drohnen',
+    h1: 'Drohnen-Regeln an niederländischen Flughäfen (CTR-Zonen)',
+    stand: 'Regeln in Kraft seit 26. November 2026 · Seite geprüft am 18.12.2026',
+    sub: 'Seit dem 26. November 2026 sind die Kontrollzonen (CTR) von fünf niederländischen Zivilflughäfen in die Zonen 1, 2A, 2B, 3 und 4 geteilt. Diese Seite erklärt in einfachen Worten, was das für Drohnenpiloten heißt, und verlinkt die amtlichen Texte (' + A(SRC_LAW, 'Regeling zonering onbemande luchtvaartuigen') + '). Sie ist keine Rechtsberatung.',
+    catNote: 'Die <b>offene Kategorie</b> (<i>open categorie</i>) ist der übliche Fall für Hobby und Urlaub: Es ist keine Betriebsgenehmigung nötig. Die <b>spezielle Kategorie</b> ist für Flüge, die darüber hinausgehen; sie wird hier nur kurz zusammengefasst.',
+    answerH: 'Kurzantwort für die offene Kategorie',
+    answerHtml: '<b>Als Tourist oder Hobby-Pilot unterwegs?</b> In den Kontrollzonen der fünf Zivilflughäfen darfst du nur in <b>Zone 3</b> fliegen. Die Zonen 1, 2A und 2B sind für dich gesperrt, ebenso die militärischen Kontrollzonen und der niederländische Teil der Kontrollzonen Niederrhein und Kleine-Brogel. Außerhalb dieser Kontrollzonen können andere Flugverbotszonen gelten — sieh in der Live-Karte nach.',
+    airportsNote: 'Die fünf Zivilflughäfen mit Zonen: Amsterdam Schiphol, Rotterdam The Hague, Lelystad, Maastricht Aachen und Groningen Eelde.',
+    mapBtn: 'Live-Karte öffnen',
+    sceneH: 'Die Zonen im Querschnitt',
+    sceneLead: 'Nicht maßstabsgetreu. Alle Entfernungen sind ungefähre Werte. Sie stammen aus der Begründung zur Regelung; die genauen Grenzen stehen in den Karten der amtlichen Regelung und in der amtlichen Zonendatei.',
+    sceneAria: 'Querschnitt durch eine Kontrollzone: Zonen 1, 2A, 2B, 3 und 4 nach Abstand zum Flughafen und Höhe über Grund',
+    legendH: 'So liest du die Grafik',
+    legendHtml: '<li><i class="sw red"></i><span><b>Rot:</b> Die Zonen 1, 2A und 2B sind für die offene Kategorie gesperrt.</span></li>'
+      + '<li><i class="sw yel"></i><span><b>Gelb:</b> Zone 3 ist für die offene Kategorie offen, mit den üblichen Regeln. Zone 4 beginnt über 120 m und ist für die offene Kategorie nicht nutzbar.</span></li>'
+      + '<li><i class="sw dash"></i><span><b>Gestrichelter Rahmen:</b> In den Zonen 2B und 4 braucht die spezielle Kategorie innerhalb von 30 m um Gebäude, Bauwerke und Hindernisse keine Freigabe und keinen Funkkontakt. Der Flugplan bleibt nötig.</span></li>'
+      + '<li><i class="sw none"></i><span><b>offen: nein / ja / n/a</b> heißt: offene Kategorie nicht erlaubt / erlaubt / nicht nutzbar. Entfernungen sind ungefähr; Höhen gelten über Grund.</span></li>',
+    svgAirport: 'Flughafen', svgZone: 'Zone',
+    svgNo: 'offen: nein', svgYes: 'offen: ja', svgNa: 'offen: n/a',
+    svgH45: '45 m', svgH120: '120 m', svgCeil: 'Obergrenze', svgKm2: '≈ 2 km', svgKm5: '≈ 5 km',
+    svgEdge: 'CTR-Rand', svgOut: 'außerhalb', svg30: '30 m', svgBld: 'Gebäude',
+    tableH: 'Zonentabelle',
+    tableLead: 'Hier heißt „Freigabe“ (<i>klaring</i>) die Erlaubnis der Flugsicherung (<i>luchtverkeersleiding</i>) zum Start. Die Artikelnummern beziehen sich auf Artikel 3a der Regelung.',
+    zoneWord: 'Zone',
+    thZone: 'Zone', thOpen: 'Offene Kategorie (Hobby, Urlaub)', thSpecific: 'Spezielle Kategorie (kurz)', thLost: 'Bei Kontrollverlust anrufen',
+    stNo: 'Nicht erlaubt', stYes: 'Erlaubt', stNa: 'Nicht nutzbar',
+    zones: [
+      { id: '1', open: { status: 'no', text: 'Gesperrt. Flüge in der offenen Kategorie sind verboten (Art. 3a Abs. 2).' },
+        specific: 'Flugplan (Missionsplan) angemeldet und genehmigt, Freigabe zum Start, Funkkontakt in beide Richtungen, Anweisungen befolgen (Art. 3a Abs. 3).',
+        lost: 'Flugsicherung' },
+      { id: '2A', open: { status: 'no', text: 'Gesperrt. Flüge in der offenen Kategorie sind verboten (Art. 3a Abs. 2).' },
+        specific: 'Kein Flugplan, keine Freigabe und kein Funkkontakt nötig. Die Zone reicht nur bis 45 m.',
+        lost: 'Flugsicherung' },
+      { id: '2B', open: { status: 'no', text: 'Gesperrt. Flüge in der offenen Kategorie sind verboten (Art. 3a Abs. 2).' },
+        specific: 'Wie Zone 1. Innerhalb von 30 m um Gebäude, Bauwerke und Hindernisse: keine Freigabe und kein Funkkontakt, der Flugplan bleibt aber nötig (Art. 3a Abs. 4).',
+        lost: 'Flugsicherung' },
+      { id: '3', open: { status: 'yes', text: 'Erlaubt, mit den üblichen Regeln der offenen Kategorie (zum Beispiel höchstens 120 m über Grund). Laut Begründung sind keine Anmeldung des Flugs und keine Freigabe nötig.' },
+        specific: 'Kein Flugplan und keine Freigabe nötig.',
+        lost: 'Polizei' },
+      { id: '4', open: { status: 'na', text: 'In der Praxis nicht nutzbar: Die offene Kategorie erlaubt höchstens 120 m über Grund (Verordnung (EU) 2019/947), und Zone 4 beginnt über 120 m.' },
+        specific: 'Wie Zone 2B.',
+        lost: 'Flugsicherung' },
+    ],
+    rulesH: 'Die Regeln Zone für Zone',
+    ruleZ1: '<b>Wo:</b> ungefähr bis 2 km um den Flughafen, bis 120 m über Grund (laut Begründung). <b>Offene Kategorie:</b> verboten. <b>Spezielle Kategorie:</b> Flugplan, Freigabe und Funkkontakt nötig; Anweisungen befolgen und auf Anweisung abbrechen. <b>Kontrollverlust:</b> Flugsicherung anrufen.',
+    ruleZ2A: '<b>Wo:</b> ungefähr 2 bis 5 km vom Flughafen, bis 45 m über Grund (laut Begründung). <b>Offene Kategorie:</b> verboten. <b>Spezielle Kategorie:</b> kein Flugplan, keine Freigabe, kein Funkkontakt nötig. <b>Kontrollverlust:</b> Flugsicherung anrufen.',
+    ruleZ2B: '<b>Wo:</b> ungefähr 2 bis 5 km vom Flughafen, von 45 bis 120 m über Grund (laut Begründung). <b>Offene Kategorie:</b> verboten. <b>Spezielle Kategorie:</b> wie Zone 1; innerhalb von 30 m um Gebäude, Bauwerke und Hindernisse keine Freigabe und kein Funk, der Flugplan bleibt. <b>Kontrollverlust:</b> Flugsicherung anrufen.',
+    ruleZ3: '<b>Wo:</b> ab ungefähr 5 km bis zum Rand der Kontrollzone, bis 120 m über Grund (laut Begründung). <b>Offene Kategorie:</b> erlaubt, mit den üblichen Regeln; halte genug Abstand zu anderem Luftverkehr. <b>Spezielle Kategorie:</b> kein Flugplan und keine Freigabe. <b>Kontrollverlust:</b> Polizei anrufen.',
+    ruleZ4: '<b>Wo:</b> die ganze Kontrollzone, von 120 m über Grund bis zur Obergrenze der Zone (laut Begründung). <b>Offene Kategorie:</b> nicht nutzbar, weil sie höchstens 120 m erlaubt. <b>Spezielle Kategorie:</b> wie Zone 2B. <b>Kontrollverlust:</b> Flugsicherung anrufen.',
+    specialH: 'Sonderfälle',
+    specialHtml: '<li><b>30-Meter-Regel.</b> In den Zonen 2B und 4 braucht die spezielle Kategorie innerhalb von 30 m (waagerecht oder senkrecht) um Gebäude, Bauwerke und Hindernisse keine Freigabe und keinen Funkkontakt. Der Flugplan bleibt nötig (Art. 3a Abs. 4; LVNL).</li>'
+      + '<li><b>Kontrollverlust über die Drohne.</b> In den Zonen 1, 2A, 2B und 4 sofort die Flugsicherung anrufen. In Zone 3 die Polizei (Art. 3a Abs. 5). Telefonnummern stehen hier nicht, weil sie sich ändern; nutze die amtlichen Seiten.</li>'
+      + '<li><b>Militärische Kontrollzonen</b> (Eindhoven, Gilze-Rijen, Leeuwarden, Volkel, Woensdrecht, Deelen, De Peel, De Kooy). Die offene Kategorie ist verboten. Es gibt keine Zonen und keine 30-m-Ausnahme. Zugang nur mit Anmeldung, Freigabe und Funkkontakt (sofern nichts anderes vereinbart ist) und mit Befolgen der Anweisungen (Art. 3b).</li>'
+      + '<li><b>Niederrhein und Kleine-Brogel.</b> Die offene Kategorie ist im niederländischen Teil dieser Kontrollzonen verboten (Art. 3c).</li>'
+      + '<li><b>Frist für den Flugplan</b> (spezielle Kategorie). Den Flugplan über GoDrone mindestens zwei Werktage vor dem Flug einreichen, bis 10:00 Uhr Ortszeit. Die endgültige Freigabe erteilt der Tower (LVNL).</li>',
+    appH: 'Was SkyCheck zeigt',
+    appHtml: 'SkyCheck Niederlande zeigt die Zonen 1, 2A und 2B rot und die Zonen 3 und 4 gelb. Gelb heißt „Zone vorhanden, Bedingungen beachten“, nicht „frei zum Fliegen“. Zone 4 wird im Karten-Overlay nicht gezeichnet (sie beginnt über 120 m), erscheint aber bei der Abfrage eines Punkts.',
+    notH: 'Was diese Seite nicht abdeckt',
+    notHtml: 'Allgemeine Regeln wie Registrierung, Kompetenznachweis, Versicherung und weitere Flugverbotszonen werden hier nicht erklärt. Siehe die Seite der niederländischen Regierung ' + A(SRC_GOV_EN, '„Where can I fly a drone?“') + ' (englisch). Sie nennt noch pauschal „areas around airports“ und zeigt die Zonen vom 26. November 2026 womöglich noch nicht; für Flughäfen gelten die Zonenregeln oben.',
+    srcH: 'Originalquellen',
+    srcLead: 'Verbindlich ist der amtliche Text. Sprache der Quelle in Klammern.',
+    srcListHtml: '<li><b>Ministerie van Infrastructuur en Waterstaat:</b> ' + A(SRC_LAW, 'Regeling zonering onbemande luchtvaartuigen') + ' (niederländisch). Der verbindliche Text, Artikel 3a bis 3c.</li>'
+      + '<li><b>Staatscourant:</b> ' + A(SRC_STCRT, 'Staatscourant 2026, 33389') + ' (niederländisch). Die Änderungsregelung mit Begründung und den Anlagen mit Karten.</li>'
+      + '<li><b>Ministerie van Infrastructuur en Waterstaat:</b> ' + A(SRC_MIN_CTR, 'Vliegen in de buurt van luchthavens of CTR’s') + ' (niederländisch). Hinweise des Ministeriums für die offene und die spezielle Kategorie.</li>'
+      + '<li><b>LVNL (Flugsicherung):</b> ' + A(SRC_LVNL_EN, 'Procedures for drone flights in civil CTRs') + ' (englisch). Flugplan, Freigabe und Funkkontakt je Zone.</li>'
+      + '<li><b>LVNL:</b> ' + A(SRC_LVNL_NL, 'Dronevluchten in CTR’s per 26 november 2026') + ' (niederländisch). Die niederländische Fassung der LVNL-Verfahrensseite.</li>'
+      + '<li><b>LVNL:</b> ' + A(SRC_GODRONE, 'GoDrone-Karte') + ' (Web-Karte). Zonen und Flugpläne.</li>'
+      + '<li><b>Regierung der Niederlande:</b> ' + A(SRC_GOV_EN, 'Where can I fly a drone?') + ' (englisch). Allgemeine Regeln für Drohnen in den Niederlanden.</li>'
+      + '<li><b>Ministerie van Infrastructuur en Waterstaat:</b> ' + A(SRC_ZONEFILE, 'Onbemande luchtvaart: drones') + ' (niederländisch). Die Seite der amtlichen Zonendatei, die SkyCheck verwendet.</li>'
+      + '<li><b>Europäische Union:</b> ' + A(SRC_EU947, 'Durchführungsverordnung (EU) 2019/947') + ' (alle EU-Sprachen). Die EU-Regeln für die offene und die spezielle Kategorie.</li>',
+    footDisc: 'Diese Seite ist eine allgemein verständliche Zusammenfassung von SkyCheck. Sie ist keine Rechtsberatung und keine amtliche Seite. Verbindlich ist der amtliche Text; prüfe die Quellen vor dem Flug.',
+    footLinksHtml: A(LIVE_MAP, 'SkyCheck Niederlande') + ' · ' + A('ctr-hoehenregeln.html', 'CTR-Höhenregeln für Deutschland'),
+    imprint: 'Impressum',
+  },
+};
+
+function pickLang(param, stored, nav) {
+  const ok = (l) => typeof l === 'string' && LANGS.indexOf(l) >= 0 && Object.prototype.hasOwnProperty.call(T, l);
+  const p = typeof param === 'string' ? param.toLowerCase() : '';
+  if (ok(p)) return p;
+  const s = typeof stored === 'string' ? stored.toLowerCase() : '';
+  if (ok(s)) return s;
+  const n = typeof nav === 'string' ? nav.slice(0, 2).toLowerCase() : '';
+  return ok(n) ? n : 'en';
+}
+
+function tableHtml(d) {
+  const head = '<thead><tr><th>' + d.thZone + '</th><th>' + d.thOpen + '</th><th>' + d.thSpecific + '</th><th>' + d.thLost + '</th></tr></thead>';
+  const icon = { no: '✕', yes: '✓', na: '–' };
+  const label = { no: d.stNo, yes: d.stYes, na: d.stNa };
+  const rows = d.zones.map((z) => '<tr>'
+    + '<td data-label="' + d.thZone + '"><span class="zchip ' + ZONE_CLASS[z.id] + '"></span><b>' + d.zoneWord + ' ' + z.id + '</b></td>'
+    + '<td data-label="' + d.thOpen + '"><span class="badge st-' + z.open.status + '">' + icon[z.open.status] + ' ' + label[z.open.status] + '</span><span class="otext">' + z.open.text + '</span></td>'
+    + '<td data-label="' + d.thSpecific + '">' + z.specific + '</td>'
+    + '<td data-label="' + d.thLost + '">' + z.lost + '</td>'
+    + '</tr>').join('');
+  return head + '<tbody>' + rows + '</tbody>';
+}
+
+function cardsHtml(d) {
+  return d.zones.map((z) => '<div class="card ' + ZONE_CLASS[z.id] + '"><h3>' + d.zoneWord + ' ' + z.id + '</h3><p>' + d['ruleZ' + z.id] + '</p></div>').join('');
+}
+
+function sceneSvg(d) {
+  // Maße in SVG-Einheiten, nicht maßstabsgetreu: Boden, 45 m, 120 m, CTR-Obergrenze; Flughafen, ~2 km, ~5 km, CTR-Rand
+  const G = 300, Y45 = 254, Y120 = 184, TOP = 40;
+  const X0 = 24, X2 = 100, X5 = 216, XE = 352, XR = 434;
+  const t = (x, y, s, cls, anchor) => '<text x="' + x + '" y="' + y + '" class="' + cls + '"' + (anchor ? ' text-anchor="' + anchor + '"' : '') + '>' + s + '</text>';
+  const r = (x, y, w, h, cls) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" class="' + cls + '"/>';
+  const zlab = (id, cx, cy, st) => t(cx, cy, d.svgZone + ' ' + id, 'zl', 'middle') + t(cx, cy + 15, st, 'zs', 'middle');
+  let s = '<svg class="scene" viewBox="0 0 440 350" role="img" aria-label="' + d.sceneAria + '">';
+  s += r(0, 0, 440, G, 'sky');
+  s += r(X0, Y120, X2 - X0, G - Y120, 'zr') + r(X2, Y45, X5 - X2, G - Y45, 'zr') + r(X2, Y120, X5 - X2, Y45 - Y120, 'zr');
+  s += r(X5, Y120, XE - X5, G - Y120, 'zy') + r(X0, TOP, XE - X0, Y120 - TOP, 'zy');
+  s += '<path class="zline" d="M' + X2 + ' ' + Y120 + ' V' + G + ' M' + X5 + ' ' + Y120 + ' V' + G + ' M' + X2 + ' ' + Y45 + ' H' + X5 + ' M' + X0 + ' ' + Y120 + ' H' + XE + '"/>';
+  s += r(X0, TOP, XE - X0, G - TOP, 'ctr');
+  s += zlab('4', (X0 + XE) / 2, 110, d.svgNa);
+  s += zlab('1', (X0 + X2) / 2, 238, d.svgNo);
+  s += zlab('2B', 180, 214, d.svgNo);
+  s += zlab('2A', 180, 275, d.svgNo);
+  s += zlab('3', (X5 + XE) / 2, 238, d.svgYes);
+  s += r(0, G, 440, 8, 'ground');
+  s += r(X0 - 14, G - 5, 40, 5, 'rwy');
+  s += r(114, 208, 14, G - 208, 'bld');
+  s += '<rect x="104" y="' + Y120 + '" width="34" height="' + (Y45 - Y120) + '" class="env"/>';
+  s += t(X0 - 14, G + 26, d.svgAirport, 'ax');
+  s += t(121, G + 26, d.svgBld, 'ax', 'middle');
+  s += t(142, Y120 + 13, d.svg30, 'ax');
+  s += t(X2, G + 44, d.svgKm2, 'ax', 'middle') + t(X5, G + 44, d.svgKm5, 'ax', 'middle') + t(XE, G + 44, d.svgEdge, 'ax', 'middle');
+  s += t(XR, G + 26, d.svgOut, 'ax', 'end');
+  s += '<path class="tick" d="M' + XE + ' ' + Y45 + ' H' + (XE + 6) + ' M' + XE + ' ' + Y120 + ' H' + (XE + 6) + ' M' + XE + ' ' + TOP + ' H' + (XE + 6) + '"/>';
+  s += t(XE + 10, Y45 + 4, d.svgH45, 'ax') + t(XE + 10, Y120 + 4, d.svgH120, 'ax') + t(XE + 10, TOP + 4, d.svgCeil, 'ax');
+  return s + '</svg>';
+}
+/* [/NLCTR-DATA] */
+
+  // ==== Flaggen =============================================================
+  const FLAG={
+    de:'<svg viewBox="0 0 5 3" class="flagsvg" aria-hidden="true"><rect width="5" height="1" fill="#000"/><rect width="5" height="1" y="1" fill="#D00"/><rect width="5" height="1" y="2" fill="#FFCE00"/></svg>',
+    en:'<svg viewBox="0 0 60 30" class="flagsvg" aria-hidden="true"><rect width="60" height="30" fill="#012169"/><path d="M0,0 60,30 M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30 M60,0 0,30" stroke="#C8102E" stroke-width="4"/><path d="M30,0 V30 M0,15 H60" stroke="#fff" stroke-width="10"/><path d="M30,0 V30 M0,15 H60" stroke="#C8102E" stroke-width="6"/></svg>',
+    fr:'<svg viewBox="0 0 3 2" class="flagsvg" aria-hidden="true"><rect width="1" height="2" fill="#0055A4"/><rect width="1" height="2" x="1" fill="#fff"/><rect width="1" height="2" x="2" fill="#EF4135"/></svg>',
+    es:'<svg viewBox="0 0 3 2" class="flagsvg" aria-hidden="true"><rect width="3" height="2" fill="#AA151B"/><rect width="3" height="1" y="0.5" fill="#F1BF00"/></svg>',
+    pl:'<svg viewBox="0 0 2 2" class="flagsvg" aria-hidden="true"><rect width="2" height="1" fill="#fff"/><rect width="2" height="1" y="1" fill="#DC143C"/></svg>',
+    nl:'<svg viewBox="0 0 3 3" class="flagsvg" aria-hidden="true"><rect width="3" height="1" fill="#AE1C28"/><rect width="3" height="1" y="1" fill="#fff"/><rect width="3" height="1" y="2" fill="#21468B"/></svg>',
+    it:'<svg viewBox="0 0 3 2" class="flagsvg" aria-hidden="true"><rect width="1" height="2" fill="#009246"/><rect width="1" height="2" x="1" fill="#fff"/><rect width="1" height="2" x="2" fill="#CE2B37"/></svg>'
+  };
+  const LANG_NAME={en:"English",de:"Deutsch",fr:"Français",es:"Español",it:"Italiano",nl:"Nederlands",pl:"Polski"};
+  function renderLangSwitcher(lang){
+    const cur=document.getElementById("lang-flag"); if(cur)cur.innerHTML=FLAG[lang]||FLAG.en;
+    document.querySelectorAll("#lang-menu .lang-opt").forEach(b=>{
+      const l=b.getAttribute("data-lang");
+      b.innerHTML=(FLAG[l]||"")+"<span>"+(LANG_NAME[l]||l)+"</span>";
+      b.setAttribute("aria-current", l===lang?"true":"false");
+    });
+  }
+
+  // ==== Sprache anwenden (Texte stammen nur aus der eigenen Tabelle T) =====
+  function applyLang(want){
+    const lang=pickLang(want,null,null);
+    try{localStorage.setItem("nlctr-lang",lang);}catch(e){}
+    const d=T[lang];
+    document.documentElement.lang=lang;
+    document.title=d.title;
+    const md=document.querySelector('meta[name="description"]'); if(md)md.setAttribute("content",d.metaDesc);
+    document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.getAttribute("data-i18n"); if(typeof d[k]==="string")el.textContent=d[k];});
+    document.querySelectorAll("[data-i18n-html]").forEach(el=>{const k=el.getAttribute("data-i18n-html"); if(typeof d[k]==="string")el.innerHTML=d[k];});
+    document.getElementById("scene-card").innerHTML=sceneSvg(d);
+    document.getElementById("zone-table").innerHTML=tableHtml(d);
+    document.getElementById("cards").innerHTML=cardsHtml(d);
+    document.getElementById("lang-btn").setAttribute("aria-label",d.langLabel);
+    document.getElementById("theme-btn").setAttribute("aria-label",d.themeLabel);
+    renderLangSwitcher(lang);
+  }
+
+  // ==== Theme ===============================================================
+  function effTheme(){const e=document.documentElement.getAttribute("data-theme"); if(e)return e;
+    return (window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light";}
+  function updThemeIcon(){const ic=document.getElementById("theme-ic"); if(ic)ic.textContent=effTheme()==="dark"?"☀️":"🌙";}
+  function applyTheme(t){
+    if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);
+    else document.documentElement.removeAttribute("data-theme");
+    try{localStorage.setItem("nlctr-theme",t);}catch(e){}
+    updThemeIcon();
+  }
+
+  // ==== Start ===============================================================
+  let stored=null; try{stored=localStorage.getItem("nlctr-lang");}catch(e){}
+  applyLang(pickLang(new URLSearchParams(location.search).get("lang"),stored,navigator.language));
+  updThemeIcon();
+  (function langMenu(){
+    const btn=document.getElementById("lang-btn"), menu=document.getElementById("lang-menu");
+    const close=()=>{menu.classList.add("hidden");btn.setAttribute("aria-expanded","false");};
+    btn.addEventListener("click",e=>{e.stopPropagation();const willOpen=menu.classList.contains("hidden");menu.classList.toggle("hidden");btn.setAttribute("aria-expanded",willOpen?"true":"false");});
+    menu.querySelectorAll(".lang-opt").forEach(o=>o.addEventListener("click",e=>{e.stopPropagation();applyLang(o.getAttribute("data-lang"));close();}));
+    document.addEventListener("click",close);
+    document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
+  })();
+  document.getElementById("theme-btn").addEventListener("click",()=>applyTheme(effTheme()==="dark"?"light":"dark"));
+})();
+</script>
+</body>
+</html>
