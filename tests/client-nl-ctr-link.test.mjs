@@ -23,6 +23,11 @@ const ctrRulesLink = new Function(`${grab('ctrRulesLink')}\nreturn ctrRulesLink;
 test('NL verlinkt die Regelseite mit Sprache', () => {
   assert.deepEqual(ctrRulesLink('nl', 'pl'), { href: 'nl-ctr-drone-rules.html?lang=pl', key: 'ctrRulesNl' });
 });
+test('NL: nur de, en, fr, es, pl als Parameter; en und Unbekanntes ohne', () => {
+  for (const l of ['de', 'fr', 'es']) assert.equal(ctrRulesLink('nl', l).href, 'nl-ctr-drone-rules.html?lang=' + l);
+  assert.deepEqual(ctrRulesLink('nl', 'en'), { href: 'nl-ctr-drone-rules.html', key: 'ctrRulesNl' });
+  assert.deepEqual(ctrRulesLink('nl', 'x&y#z'), { href: 'nl-ctr-drone-rules.html', key: 'ctrRulesNl' });
+});
 test('andere Länder behalten die deutsche Höhenregeln-Seite', () => {
   assert.deepEqual(ctrRulesLink('de', 'de'), { href: 'ctr-hoehenregeln.html', key: null });
   assert.deepEqual(ctrRulesLink('be', 'en'), { href: 'ctr-hoehenregeln.html', key: null });

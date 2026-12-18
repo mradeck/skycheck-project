@@ -235,13 +235,13 @@ test('Quellenliste: Hinweis „Sprache oder Art“, GoDrone als interaktive Kart
 
 test('Zone 2A, spezielle Kategorie: kein Plan an LVNL, keine Freigabe, kein Funk, unter 45 m', () => {
   for (const s of [T.en.ruleZ2A, T.en.zones[1].specific]) {
-    assert.match(s, /no flight plan to LVNL/);
+    assert.match(s, /no mission plan to LVNL/);
     assert.match(s, /no clearance/);
     assert.match(s, /no radio contact/);
     assert.match(s, /below 45 m/);
     assert.match(s, /zone 2B/);
   }
-  assert.match(T.de.ruleZ2A, /kein Flugplan an LVNL/);
+  assert.match(T.de.ruleZ2A, /kein Missionsplan an LVNL/);
   assert.match(T.de.zones[1].specific, /unter 45 m/);
 });
 
@@ -391,4 +391,30 @@ test('Ersatztext je Sprache: Tabelle, Karten, Grafik erzeugbar und ohne „undef
     }
     assert.equal((M.tableHtml(T[l]).match(/ data-label="/g) || []).length, 20, l);
   }
+});
+
+test('Kurzantwort: letzter Satz nennt in allen Sprachen Zone 3', () => {
+  for (const l of ALL) {
+    const txt = T[l].answerHtml.replace(/<[^>]+>/g, '');
+    const last = txt.split(/(?<=[.!?])\s+/).filter(Boolean).pop();
+    assert.match(last, /\b3\b/, `${l}: letzter Satz ohne Zone 3`);
+  }
+  const st = html.match(/<div class="answer"[\s\S]*?<\/div>/)[0];
+  assert.match(st, /also inside zone 3 and outside these control zones/);
+});
+
+test('"mission plan" statt "flight plan"/"Flugplan"', () => {
+  assert.doesNotMatch(JSON.stringify(T.en), /flight plan/i);
+  assert.doesNotMatch(JSON.stringify(T.de), /Flugplan/);
+  assert.doesNotMatch(html, /flight plan/i);
+  assert.match(T.en.zones[0].specific, /Mission plan/);
+});
+
+test('Kürzel für "nicht nutzbar" in es/it/pl', () => {
+  assert.match(T.pl.svgNa, /n\/d$/);
+  assert.match(T.it.svgNa, /n\.a\.$/);
+  assert.match(T.es.svgNa, /n\/a$/);
+  assert.match(T.pl.legendHtml, /nie \/ tak \/ n\/d/);
+  assert.match(T.it.legendHtml, /sì \/ n\.a\./);
+  assert.match(T.es.legendHtml, /sí \/ n\/a/);
 });

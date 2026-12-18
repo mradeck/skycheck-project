@@ -4738,7 +4738,10 @@
     }
     // Regelseiten-Link der Startseite: NL -> Niederlande-Regelseite (mit UI-Sprache), sonst deutsche CTR-Höhenregeln
     function ctrRulesLink(country, lang) {
-      if (country === 'nl') return { href: 'nl-ctr-drone-rules.html?lang=' + lang, key: 'ctrRulesNl' };
+      if (country === 'nl') {
+        const ok = ['de', 'fr', 'es', 'pl'].includes(lang);
+        return { href: 'nl-ctr-drone-rules.html' + (ok ? '?lang=' + lang : ''), key: 'ctrRulesNl' };
+      }
       return { href: 'ctr-hoehenregeln.html', key: null };
     }
     function applyLang() {
