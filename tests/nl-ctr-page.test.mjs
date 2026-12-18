@@ -410,11 +410,63 @@ test('"mission plan" statt "flight plan"/"Flugplan"', () => {
   assert.match(T.en.zones[0].specific, /Mission plan/);
 });
 
-test('Kürzel für "nicht nutzbar" in es/it/pl', () => {
-  assert.match(T.pl.svgNa, /n\/d$/);
-  assert.match(T.it.svgNa, /n\.a\.$/);
-  assert.match(T.es.svgNa, /n\/a$/);
-  assert.match(T.pl.legendHtml, /nie \/ tak \/ n\/d/);
-  assert.match(T.it.legendHtml, /sì \/ n\.a\./);
-  assert.match(T.es.legendHtml, /sí \/ n\/a/);
+test('Statuszeile Zone 4: „nicht möglich“ in allen Sprachen, Legende nennt dasselbe Wort', () => {
+  assert.equal(T.en.svgNa, 'open: not possible');
+  assert.equal(T.de.svgNa, 'offen: nicht möglich');
+  assert.match(T.pl.svgNa, /niemożliwe$/);
+  assert.match(T.it.svgNa, /impossibile$/);
+  assert.match(T.es.svgNa, /imposible$/);
+  assert.match(T.fr.svgNa, /impossible$/);
+  assert.match(T.nl.svgNa, /niet mogelijk$/);
+  assert.match(T.pl.legendHtml, /nie \/ tak \/ niemożliwe/);
+  assert.match(T.it.legendHtml, /sì \/ impossibile/);
+  assert.match(T.es.legendHtml, /sí \/ imposible/);
+  for (const l of ALL) assert.doesNotMatch(T[l].svgNa, /n\/a|n\.a\.|n\/d|s\.o\./, l);
+});
+
+test('Untertitel „offen = offene Kategorie“: Schlüssel in sieben Sprachen und im statischen HTML', () => {
+  for (const l of ALL) {
+    assert.equal(typeof T[l].openNote, 'string', l);
+    assert.ok(T[l].openNote.length > 15 && !/undefined/.test(T[l].openNote), l);
+  }
+  assert.match(T.en.openNote, /open category/);
+  assert.match(T.de.openNote, /offene Kategorie \(Hobby- und Urlaubsflüge\)/);
+  assert.match(T.fr.openNote, /catégorie ouverte/);
+  assert.match(T.es.openNote, /categoría abierta/);
+  assert.match(T.it.openNote, /categoria aperta/);
+  assert.match(T.nl.openNote, /open categorie/);
+  assert.match(T.pl.openNote, /kategoria otwarta/);
+  const m = html.match(/<p class="opennote" data-i18n="openNote">([^<]*)<\/p>/);
+  assert.ok(m, 'Untertitel fehlt im statischen HTML');
+  assert.equal(m[1], T.en.openNote);
+});
+
+test('Grafik: fünf Zonenflächen, drei Farbklassen (Zone 3 ≠ Zone 4 ≠ Zone 1), Legende mit drei Farbzeilen', () => {
+  for (const l of ALL) {
+    const svg = M.sceneSvg(T[l]);
+    assert.doesNotMatch(svg, /undefined/, l);
+    const fills = [...svg.matchAll(/<rect x="[\d.]+" y="[\d.]+" width="[\d.]+" height="[\d.]+" class="(zr|zg|zo)"\/>/g)].map(m => m[1]);
+    assert.equal(fills.length, 5, l);
+    assert.deepEqual([...new Set(fills)].sort(), ['zg', 'zo', 'zr'], l);
+    assert.equal(fills.filter(c => c === 'zg').length, 1, l);
+    assert.equal(fills.filter(c => c === 'zo').length, 1, l);
+    assert.equal(fills.filter(c => c === 'zr').length, 3, l);
+    assert.match(T[l].legendHtml, /sw red/); assert.match(T[l].legendHtml, /sw grn/); assert.match(T[l].legendHtml, /sw org/);
+    assert.doesNotMatch(T[l].legendHtml, /sw yel/);
+  }
+  const cls = (id) => json(T.en.zones).map(z => z.id);
+  assert.deepEqual(cls(), ['1', '2A', '2B', '3', '4']);
+  const svg = M.sceneSvg(T.en);
+  assert.match(svg, /class="twr"/); assert.match(svg, /class="rwl"/);
+});
+
+test('Farben: Zone 3 grün, Zone 4 orange, Zone 1/2A/2B rot in Tabelle und Karten', () => {
+  const tbl = M.tableHtml(T.en);
+  assert.match(tbl, /zchip grn"><\/span><b>Zone 3/);
+  assert.match(tbl, /zchip org"><\/span><b>Zone 4/);
+  assert.equal((tbl.match(/zchip red/g) || []).length, 3);
+  const crd = M.cardsHtml(T.en);
+  assert.match(crd, /card grn"><h3>Zone 3/);
+  assert.match(crd, /card org"><h3>Zone 4/);
+  assert.doesNotMatch(tbl + crd, /yel/);
 });

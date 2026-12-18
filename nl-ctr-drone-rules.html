@@ -19,9 +19,9 @@
     --ink:#16212e; --ink2:#51606f; --ink3:#6b7886;
     --line:#dbe2ea; --line2:#c6d0db;
     --accent:#0e7c93; --accent2:#0891b2;
-    --red:#d7191c; --yel:#e0a800;
-    --zr:#f3c4c4; --zy:#fbe9a6; --sky:#e3eef8; --ground:#5c6b7a; --bld:#7c8a99;
-    --okbg:#e3f3e8; --okfg:#14683a; --nobg:#fbe0e0; --nofg:#9b1214; --nabg:#e9edf1; --nafg:#3c4753;
+    --red:#d7191c; --grn:#1f8a4c; --org:#e8710a;
+    --zr:#f3b9b9; --zg:#c6e9d1; --zo:#fcd5a0; --sky:#e3eef8; --ground:#5c6b7a; --bld:#7c8a99; --glass:#e6f1f9; --rwyline:#ffffff; --rwyc:#27313c;
+    --okbg:#e3f3e8; --okfg:#14683a; --nobg:#fbe0e0; --nofg:#9b1214; --nabg:#fdebd3; --nafg:#8a4300;
     --shadow:0 6px 22px rgba(20,33,46,.10);
     --radius:16px;
   }
@@ -31,8 +31,9 @@
       --ink:#e7eef6; --ink2:#9fb0c0; --ink3:#8696a6;
       --line:#243444; --line2:#2f4356;
       --accent:#2bb6d0; --accent2:#22d3ee;
-      --zr:#5a2327; --zy:#574a17; --sky:#132433; --ground:#3a4653; --bld:#6b7c8c;
-      --okbg:#173a27; --okfg:#8fe0ae; --nobg:#4a2226; --nofg:#ffb4b4; --nabg:#1f2c39; --nafg:#b8c7d6;
+      --red:#ff5a5d; --grn:#4cc782; --org:#ffa23a;
+      --zr:#6e2227; --zg:#1b4a2f; --zo:#7a4a0a; --sky:#132433; --ground:#3a4653; --bld:#6b7c8c; --glass:#bcd6ea; --rwyline:#cbd5df; --rwyc:#080c10;
+      --okbg:#173a27; --okfg:#8fe0ae; --nobg:#4a2226; --nofg:#ffb4b4; --nabg:#4a3110; --nafg:#ffd29a;
       --shadow:0 8px 26px rgba(0,0,0,.45);
     }
   }
@@ -41,8 +42,9 @@
     --ink:#e7eef6; --ink2:#9fb0c0; --ink3:#8696a6;
     --line:#243444; --line2:#2f4356;
     --accent:#2bb6d0; --accent2:#22d3ee;
-    --zr:#5a2327; --zy:#574a17; --sky:#132433; --ground:#3a4653; --bld:#6b7c8c;
-    --okbg:#173a27; --okfg:#8fe0ae; --nobg:#4a2226; --nofg:#ffb4b4; --nabg:#1f2c39; --nafg:#b8c7d6;
+    --red:#ff5a5d; --grn:#4cc782; --org:#ffa23a;
+      --zr:#6e2227; --zg:#1b4a2f; --zo:#7a4a0a; --sky:#132433; --ground:#3a4653; --bld:#6b7c8c; --glass:#bcd6ea; --rwyline:#cbd5df; --rwyc:#080c10;
+    --okbg:#173a27; --okfg:#8fe0ae; --nobg:#4a2226; --nofg:#ffb4b4; --nabg:#4a3110; --nafg:#ffd29a;
     --shadow:0 8px 26px rgba(0,0,0,.45);
   }
   *{box-sizing:border-box}
@@ -96,6 +98,7 @@
   section.block{margin-top:clamp(34px,5vw,56px)}
   .block h2{font-size:clamp(1.25rem,2.6vw,1.7rem);font-weight:700;letter-spacing:-.01em;margin:0 0 .3em;text-wrap:balance;}
   .lead{color:var(--ink2);font-size:.95rem;max-width:70ch;margin:0 0 16px}
+  .opennote{max-width:720px;margin:0 auto 10px;text-align:center;font-weight:600;font-size:.95rem;color:var(--ink)}
 
   /* --- Grafik --- */
   .scene-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
@@ -106,11 +109,12 @@
   svg.scene .zs{font-size:11px;font-weight:500}
   svg.scene .ax{font-size:12px;fill:var(--ink2)}
   svg.scene .sky{fill:var(--sky)}
-  svg.scene .zr{fill:var(--zr)} svg.scene .zy{fill:var(--zy)}
+  svg.scene .zr{fill:var(--zr)} svg.scene .zg{fill:var(--zg)} svg.scene .zo{fill:var(--zo)}
   svg.scene .zline{stroke:var(--ink2);stroke-width:1;fill:none;stroke-dasharray:3 3}
   svg.scene .ctr{fill:none;stroke:var(--ink);stroke-width:1.6}
   svg.scene .ground{fill:var(--ground)}
-  svg.scene .rwy{fill:var(--ink)}
+  svg.scene .rwy{fill:var(--rwyc)} svg.scene .rwl{stroke:var(--rwyline);stroke-width:1.2;stroke-dasharray:5 4;fill:none}
+  svg.scene .twr{fill:var(--bld);stroke:var(--ink);stroke-width:1} svg.scene .win{fill:var(--glass)} svg.scene .ant{stroke:var(--ink);stroke-width:1.2;fill:none}
   svg.scene .bld{fill:var(--bld);stroke:var(--ink);stroke-width:1}
   svg.scene .env{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-dasharray:5 3}
   svg.scene .tick{stroke:var(--ink2);stroke-width:1;fill:none}
@@ -118,7 +122,7 @@
   .legend li{display:flex;gap:10px;align-items:flex-start}
   .legend b{color:var(--ink)}
   .sw{flex:none;width:18px;height:18px;border-radius:4px;border:1px solid var(--line2);margin-top:2px;display:inline-block}
-  .sw.red{background:var(--zr);border-color:var(--red)} .sw.yel{background:var(--zy);border-color:var(--yel)}
+  .sw.red{background:var(--zr);border-color:var(--red)} .sw.grn{background:var(--zg);border-color:var(--grn)} .sw.org{background:var(--zo);border-color:var(--org)}
   .sw.dash{border:2px dashed var(--ink);background:none} .sw.none{border-color:transparent}
 
   /* --- Tabelle --- */
@@ -129,7 +133,7 @@
   table.zt tbody tr:last-child td{border-bottom:none}
   @media (min-width:641px){table.zt td:first-child{white-space:nowrap}table.zt td:last-child{min-width:120px;overflow-wrap:normal}table.zt td:nth-child(2){width:34%}}
   .zchip{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px;border:1px solid var(--line2)}
-  .zchip.red{background:var(--red);border-color:var(--red)} .zchip.yel{background:var(--yel);border-color:var(--yel)}
+  .zchip.red{background:var(--red);border-color:var(--red)} .zchip.grn{background:var(--grn);border-color:var(--grn)} .zchip.org{background:var(--org);border-color:var(--org)}
   .badge{display:inline-block;font-weight:700;font-size:.8rem;border-radius:999px;padding:3px 10px;margin-bottom:5px}
   .badge.st-no{background:var(--nobg);color:var(--nofg)} .badge.st-yes{background:var(--okbg);color:var(--okfg)} .badge.st-na{background:var(--nabg);color:var(--nafg)}
   .otext{display:block;color:var(--ink2)}
@@ -147,7 +151,7 @@
   /* --- Karten je Zone --- */
   .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
   .card{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--red);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
-  .card.yel{border-left-color:var(--yel)}
+  .card.grn{border-left-color:var(--grn)} .card.org{border-left-color:var(--org)}
   .card h3{margin:0 0 6px;font-size:1.02rem}
   .card p{margin:0;font-size:.88rem;color:var(--ink2)}
   .card p b{color:var(--ink)}
@@ -203,19 +207,20 @@
   <section class="block">
     <h2 data-i18n="sceneH">The zones in a cross-section</h2>
     <p class="lead" data-i18n="sceneLead">Not to scale. All distances are approximate. They come from the explanatory notes to the regulation; the exact borders are in the maps of the official regulation and in the official zone file.</p>
-    <div class="scene-card" id="scene-card"><svg class="scene" viewBox="0 0 440 350" role="img" aria-label="Cross-section through a control zone: zones 1, 2A, 2B, 3 and 4 by distance from the airport and height above ground"><rect x="0" y="0" width="440" height="300" class="sky"/><rect x="24" y="184" width="76" height="116" class="zr"/><rect x="100" y="254" width="116" height="46" class="zr"/><rect x="100" y="184" width="116" height="70" class="zr"/><rect x="216" y="184" width="136" height="116" class="zy"/><rect x="24" y="40" width="328" height="144" class="zy"/><path class="zline" d="M100 184 V300 M216 184 V300 M100 254 H216 M24 184 H352"/><rect x="24" y="40" width="328" height="260" class="ctr"/><text x="188" y="110" class="zl" text-anchor="middle">Zone 4</text><text x="188" y="125" class="zs" text-anchor="middle">open: n/a</text><text x="62" y="238" class="zl" text-anchor="middle">Zone 1</text><text x="62" y="253" class="zs" text-anchor="middle">open: no</text><text x="184" y="222" class="zl" text-anchor="middle">Zone 2B</text><text x="184" y="237" class="zs" text-anchor="middle">open: no</text><text x="180" y="275" class="zl" text-anchor="middle">Zone 2A</text><text x="180" y="290" class="zs" text-anchor="middle">open: no</text><text x="284" y="238" class="zl" text-anchor="middle">Zone 3</text><text x="284" y="253" class="zs" text-anchor="middle">open: yes</text><rect x="0" y="300" width="440" height="8" class="ground"/><rect x="24" y="295" width="44" height="5" class="rwy"/><rect x="114" y="208" width="14" height="92" class="bld"/><rect x="104" y="184" width="34" height="70" class="env"/><text x="24" y="326" class="ax">Airport</text><text x="121" y="326" class="ax" text-anchor="middle">building</text><text x="142" y="197" class="ax">30 m</text><text x="100" y="344" class="ax" text-anchor="middle">≈ 2 km</text><text x="216" y="344" class="ax" text-anchor="middle">≈ 5 km</text><text x="352" y="344" class="ax" text-anchor="middle">CTR edge</text><text x="434" y="326" class="ax" text-anchor="end">outside</text><path class="tick" d="M352 254 H358 M352 184 H358 M352 40 H358"/><text x="362" y="258" class="ax">45 m</text><text x="362" y="188" class="ax">120 m</text><text x="362" y="44" class="ax">CTR top</text></svg></div>
-    <ul class="legend" id="legend" data-i18n-html="legendHtml"><li><i class="sw none"></i><span><b>One side only:</b> the picture shows one side of the control zone, from the airport on the left outwards.</span></li><li><i class="sw red"></i><span><b>Red:</b> zones 1, 2A and 2B are closed to the open category.</span></li><li><i class="sw yel"></i><span><b>Yellow:</b> zone 3 is open to the open category, with the usual rules. Zone 4 starts above 120 m, so the open category cannot use it.</span></li><li><i class="sw dash"></i><span><b>Dashed frame:</b> in zones 2B and 4, within 30 m of buildings, structures and obstacles, the specific category needs no clearance and no radio contact. The mission plan is still needed.</span></li><li><i class="sw none"></i><span><b>open: no / yes / n/a</b> means: open category not allowed / allowed / not usable. Distances are approximate; heights are above ground.</span></li></ul>
+    <p class="opennote" data-i18n="openNote">“open” = open category (hobby and holiday flying)</p>
+    <div class="scene-card" id="scene-card"><svg class="scene" viewBox="0 0 440 350" role="img" aria-label="Cross-section through a control zone: zones 1, 2A, 2B, 3 and 4 by distance from the airport and height above ground"><rect x="0" y="0" width="440" height="300" class="sky"/><rect x="24" y="184" width="76" height="116" class="zr"/><rect x="100" y="254" width="116" height="46" class="zr"/><rect x="100" y="184" width="116" height="70" class="zr"/><rect x="216" y="184" width="136" height="116" class="zg"/><rect x="24" y="40" width="328" height="144" class="zo"/><path class="zline" d="M100 184 V300 M216 184 V300 M100 254 H216 M24 184 H352"/><rect x="24" y="40" width="328" height="260" class="ctr"/><text x="188" y="110" class="zl" text-anchor="middle">Zone 4</text><text x="188" y="125" class="zs" text-anchor="middle">open: not possible</text><text x="62" y="214" class="zl" text-anchor="middle">Zone 1</text><text x="62" y="229" class="zs" text-anchor="middle">open: no</text><text x="184" y="222" class="zl" text-anchor="middle">Zone 2B</text><text x="184" y="237" class="zs" text-anchor="middle">open: no</text><text x="180" y="275" class="zl" text-anchor="middle">Zone 2A</text><text x="180" y="290" class="zs" text-anchor="middle">open: no</text><text x="284" y="238" class="zl" text-anchor="middle">Zone 3</text><text x="284" y="253" class="zs" text-anchor="middle">open: yes</text><rect x="0" y="300" width="440" height="8" class="ground"/><rect x="28" y="294" width="44" height="6" class="rwy"/><path class="rwl" d="M31 297 H69"/><rect x="81" y="262" width="6" height="38" class="twr"/><rect x="74" y="252" width="20" height="10" class="twr"/><rect x="76" y="255" width="16" height="4" class="win"/><rect x="72" y="249" width="24" height="3" class="twr"/><path class="ant" d="M84 249 V240"/><rect x="112" y="205" width="20" height="3" class="bld"/><rect x="114" y="208" width="16" height="92" class="bld"/><rect x="117" y="214" width="4" height="4" class="win"/><rect x="123" y="214" width="4" height="4" class="win"/><rect x="117" y="223" width="4" height="4" class="win"/><rect x="123" y="223" width="4" height="4" class="win"/><rect x="117" y="232" width="4" height="4" class="win"/><rect x="123" y="232" width="4" height="4" class="win"/><rect x="117" y="241" width="4" height="4" class="win"/><rect x="123" y="241" width="4" height="4" class="win"/><rect x="117" y="250" width="4" height="4" class="win"/><rect x="123" y="250" width="4" height="4" class="win"/><rect x="117" y="259" width="4" height="4" class="win"/><rect x="123" y="259" width="4" height="4" class="win"/><rect x="117" y="268" width="4" height="4" class="win"/><rect x="123" y="268" width="4" height="4" class="win"/><rect x="117" y="277" width="4" height="4" class="win"/><rect x="123" y="277" width="4" height="4" class="win"/><rect x="117" y="286" width="4" height="4" class="win"/><rect x="123" y="286" width="4" height="4" class="win"/><rect x="117" y="295" width="4" height="4" class="win"/><rect x="123" y="295" width="4" height="4" class="win"/><rect x="121" y="288" width="4" height="12" class="win"/><rect x="104" y="184" width="34" height="70" class="env"/><text x="24" y="326" class="ax">Airport</text><text x="121" y="326" class="ax" text-anchor="middle">building</text><text x="142" y="197" class="ax">30 m</text><text x="100" y="344" class="ax" text-anchor="middle">≈ 2 km</text><text x="216" y="344" class="ax" text-anchor="middle">≈ 5 km</text><text x="352" y="344" class="ax" text-anchor="middle">CTR edge</text><text x="434" y="326" class="ax" text-anchor="end">outside</text><path class="tick" d="M352 254 H358 M352 184 H358 M352 40 H358"/><text x="362" y="258" class="ax">45 m</text><text x="362" y="188" class="ax">120 m</text><text x="362" y="44" class="ax">CTR top</text></svg></div>
+    <ul class="legend" id="legend" data-i18n-html="legendHtml"><li><i class="sw none"></i><span><b>One side only:</b> the picture shows one side of the control zone, from the airport on the left outwards.</span></li><li><i class="sw red"></i><span><b>Red:</b> zones 1, 2A and 2B are closed to the open category.</span></li><li><i class="sw grn"></i><span><b>Green:</b> zone 3. The open category is allowed, with the usual rules of the open category. Other no-fly zones can still apply.</span></li><li><i class="sw org"></i><span><b>Orange:</b> zone 4 starts above 120 m. The open category may fly at most 120 m above ground and therefore cannot use it.</span></li><li><i class="sw dash"></i><span><b>Dashed frame:</b> in zones 2B and 4, within 30 m of buildings, structures and obstacles, the specific category needs no clearance and no radio contact. The mission plan is still needed.</span></li><li><i class="sw none"></i><span><b>open: no / yes / not possible</b> means: open category not allowed / allowed / not possible (zone 4). Distances are approximate; heights are above ground.</span></li></ul>
   </section>
 
   <section class="block">
     <h2 data-i18n="tableH">Zone table</h2>
     <p class="lead" data-i18n-html="tableLead">Here “clearance” (<i>klaring</i>) means permission to depart from air traffic control (<i>luchtverkeersleiding</i>). Article references without a law name are to the Regeling zonering onbemande luchtvaartuigen; in the zone table they are to article 3a.</p>
-    <div class="tbl-wrap"><table class="zt" id="zone-table"><thead><tr><th>Zone</th><th>Open category (hobby, holiday)</th><th>Specific category (short)</th><th>If you lose control, call</th></tr></thead><tbody><tr><td data-label="Zone"><span class="zchip red"></span><b>Zone 1</b></td><td data-label="Open category (hobby, holiday)"><span class="badge st-no">✕ Not allowed</span><span class="otext">Closed. Flights in the open category are banned (art. 3a(2)).</span></td><td data-label="Specific category (short)">Mission plan registered and authorised, clearance before departure, two-way radio contact, follow instructions, stop the flight when told (art. 3a(3)).</td><td data-label="If you lose control, call">Air traffic control</td></tr><tr><td data-label="Zone"><span class="zchip red"></span><b>Zone 2A</b></td><td data-label="Open category (hobby, holiday)"><span class="badge st-no">✕ Not allowed</span><span class="otext">Closed. Flights in the open category are banned (art. 3a(2)).</span></td><td data-label="Specific category (short)">Needs no mission plan to LVNL, no clearance and no radio contact. Stay below 45 m; above that is zone 2B.</td><td data-label="If you lose control, call">Air traffic control</td></tr><tr><td data-label="Zone"><span class="zchip red"></span><b>Zone 2B</b></td><td data-label="Open category (hobby, holiday)"><span class="badge st-no">✕ Not allowed</span><span class="otext">Closed. Flights in the open category are banned (art. 3a(2)).</span></td><td data-label="Specific category (short)">Same conditions as zone 1 (art. 3a(3)). Within 30 m of buildings, structures and obstacles: no clearance and no radio contact, but the mission plan is still needed (art. 3a(4)).</td><td data-label="If you lose control, call">Air traffic control</td></tr><tr><td data-label="Zone"><span class="zchip yel"></span><b>Zone 3</b></td><td data-label="Open category (hobby, holiday)"><span class="badge st-yes">✓ Allowed</span><span class="otext">Allowed, with the usual rules of the open category (for example a maximum of 120 m above ground). According to the explanatory notes, no registration of the flight and no clearance are needed.</span></td><td data-label="Specific category (short)">No mission plan and no clearance needed (zone 3 is not listed in art. 3a(3)).</td><td data-label="If you lose control, call">Police</td></tr><tr><td data-label="Zone"><span class="zchip yel"></span><b>Zone 4</b></td><td data-label="Open category (hobby, holiday)"><span class="badge st-na">– Not usable</span><span class="otext">Not usable in practice: the open category allows at most 120 m above ground (Regulation (EU) 2019/947), and zone 4 starts above 120 m.</span></td><td data-label="Specific category (short)">Same as zone 2B (art. 3a(3) and (4)).</td><td data-label="If you lose control, call">Air traffic control</td></tr></tbody></table></div>
+    <div class="tbl-wrap"><table class="zt" id="zone-table"><thead><tr><th>Zone</th><th>Open category (hobby, holiday)</th><th>Specific category (short)</th><th>If you lose control, call</th></tr></thead><tbody><tr><td data-label="Zone"><span class="zchip red"></span><b>Zone 1</b></td><td data-label="Open category (hobby, holiday)"><span class="badge st-no">✕ Not allowed</span><span class="otext">Closed. Flights in the open category are banned (art. 3a(2)).</span></td><td data-label="Specific category (short)">Mission plan registered and authorised, clearance before departure, two-way radio contact, follow instructions, stop the flight when told (art. 3a(3)).</td><td data-label="If you lose control, call">Air traffic control</td></tr><tr><td data-label="Zone"><span class="zchip red"></span><b>Zone 2A</b></td><td data-label="Open category (hobby, holiday)"><span class="badge st-no">✕ Not allowed</span><span class="otext">Closed. Flights in the open category are banned (art. 3a(2)).</span></td><td data-label="Specific category (short)">Needs no mission plan to LVNL, no clearance and no radio contact. Stay below 45 m; above that is zone 2B.</td><td data-label="If you lose control, call">Air traffic control</td></tr><tr><td data-label="Zone"><span class="zchip red"></span><b>Zone 2B</b></td><td data-label="Open category (hobby, holiday)"><span class="badge st-no">✕ Not allowed</span><span class="otext">Closed. Flights in the open category are banned (art. 3a(2)).</span></td><td data-label="Specific category (short)">Same conditions as zone 1 (art. 3a(3)). Within 30 m of buildings, structures and obstacles: no clearance and no radio contact, but the mission plan is still needed (art. 3a(4)).</td><td data-label="If you lose control, call">Air traffic control</td></tr><tr><td data-label="Zone"><span class="zchip grn"></span><b>Zone 3</b></td><td data-label="Open category (hobby, holiday)"><span class="badge st-yes">✓ Allowed</span><span class="otext">Allowed, with the usual rules of the open category (for example a maximum of 120 m above ground). According to the explanatory notes, no registration of the flight and no clearance are needed.</span></td><td data-label="Specific category (short)">No mission plan and no clearance needed (zone 3 is not listed in art. 3a(3)).</td><td data-label="If you lose control, call">Police</td></tr><tr><td data-label="Zone"><span class="zchip org"></span><b>Zone 4</b></td><td data-label="Open category (hobby, holiday)"><span class="badge st-na">– Not usable</span><span class="otext">Not usable in practice: the open category allows at most 120 m above ground (Regulation (EU) 2019/947), and zone 4 starts above 120 m.</span></td><td data-label="Specific category (short)">Same as zone 2B (art. 3a(3) and (4)).</td><td data-label="If you lose control, call">Air traffic control</td></tr></tbody></table></div>
   </section>
 
   <section class="block">
     <h2 data-i18n="rulesH">The rules zone by zone</h2>
-    <div class="cards" id="cards"><div class="card red"><h3>Zone 1</h3><p><b>Where:</b> approx. up to 2 km around the airport, up to 120 m above ground (according to the explanatory notes). <b>Open category:</b> banned (art. 3a(2)). <b>Specific category:</b> mission plan, clearance and two-way radio needed; follow instructions and stop when told (art. 3a(3)). <b>Lost control:</b> call air traffic control (art. 3a(5)).</p></div><div class="card red"><h3>Zone 2A</h3><p><b>Where:</b> approx. 2 to 5 km from the airport, up to 45 m above ground (according to the explanatory notes). <b>Open category:</b> banned (art. 3a(2)). <b>Specific category:</b> no mission plan to LVNL, no clearance and no radio contact; stay below 45 m (above that is zone 2B). Article 3a(3) does not list zone 2A. <b>Lost control:</b> call air traffic control (art. 3a(5)).</p></div><div class="card red"><h3>Zone 2B</h3><p><b>Where:</b> approx. 2 to 5 km from the airport, from 45 to 120 m above ground (according to the explanatory notes). <b>Open category:</b> banned (art. 3a(2)). <b>Specific category:</b> like zone 1 (art. 3a(3)); within 30 m of buildings, structures and obstacles no clearance and no radio, but the mission plan stays (art. 3a(4)). <b>Lost control:</b> call air traffic control (art. 3a(5)).</p></div><div class="card yel"><h3>Zone 3</h3><p><b>Where:</b> from approx. 5 km to the edge of the control zone, up to 120 m above ground (according to the explanatory notes). <b>Open category:</b> allowed, with the usual rules; art. 3a(2) bans it only in zones 1, 2A and 2B. Keep enough distance from other air traffic. <b>Specific category:</b> no mission plan and no clearance (zone 3 is not listed in art. 3a(3)). <b>Lost control:</b> call the police (art. 3a(5)).</p></div><div class="card yel"><h3>Zone 4</h3><p><b>Where:</b> the whole control zone, above 120 m above ground up to the ceiling of the zone (according to the explanatory notes). <b>Open category:</b> not usable, because it allows at most 120 m. <b>Specific category:</b> like zone 2B (art. 3a(3) and (4)). <b>Lost control:</b> call air traffic control (art. 3a(5)).</p></div></div>
+    <div class="cards" id="cards"><div class="card red"><h3>Zone 1</h3><p><b>Where:</b> approx. up to 2 km around the airport, up to 120 m above ground (according to the explanatory notes). <b>Open category:</b> banned (art. 3a(2)). <b>Specific category:</b> mission plan, clearance and two-way radio needed; follow instructions and stop when told (art. 3a(3)). <b>Lost control:</b> call air traffic control (art. 3a(5)).</p></div><div class="card red"><h3>Zone 2A</h3><p><b>Where:</b> approx. 2 to 5 km from the airport, up to 45 m above ground (according to the explanatory notes). <b>Open category:</b> banned (art. 3a(2)). <b>Specific category:</b> no mission plan to LVNL, no clearance and no radio contact; stay below 45 m (above that is zone 2B). Article 3a(3) does not list zone 2A. <b>Lost control:</b> call air traffic control (art. 3a(5)).</p></div><div class="card red"><h3>Zone 2B</h3><p><b>Where:</b> approx. 2 to 5 km from the airport, from 45 to 120 m above ground (according to the explanatory notes). <b>Open category:</b> banned (art. 3a(2)). <b>Specific category:</b> like zone 1 (art. 3a(3)); within 30 m of buildings, structures and obstacles no clearance and no radio, but the mission plan stays (art. 3a(4)). <b>Lost control:</b> call air traffic control (art. 3a(5)).</p></div><div class="card grn"><h3>Zone 3</h3><p><b>Where:</b> from approx. 5 km to the edge of the control zone, up to 120 m above ground (according to the explanatory notes). <b>Open category:</b> allowed, with the usual rules; art. 3a(2) bans it only in zones 1, 2A and 2B. Keep enough distance from other air traffic. <b>Specific category:</b> no mission plan and no clearance (zone 3 is not listed in art. 3a(3)). <b>Lost control:</b> call the police (art. 3a(5)).</p></div><div class="card org"><h3>Zone 4</h3><p><b>Where:</b> the whole control zone, above 120 m above ground up to the ceiling of the zone (according to the explanatory notes). <b>Open category:</b> not usable, because it allows at most 120 m. <b>Specific category:</b> like zone 2B (art. 3a(3) and (4)). <b>Lost control:</b> call air traffic control (art. 3a(5)).</p></div></div>
   </section>
 
   <section class="block">
@@ -225,7 +230,7 @@
 
   <section class="block">
     <h2 data-i18n="appH">What SkyCheck shows</h2>
-    <p class="note" data-i18n-html="appHtml">SkyCheck Netherlands shows zones 1, 2A and 2B in red and zones 3 and 4 in yellow. Yellow means “the zone exists, observe the conditions”, not “free to fly”. Zone 4 is not drawn in the map overlay (it starts above 120 m), but it appears when you check a point.</p>
+    <p class="note" data-i18n-html="appHtml">The colours on this page refer to the open category and differ from the live map. The SkyCheck map shows zones 1, 2A and 2B in red and zone 3 in yellow. Yellow there means “the zone exists, observe the conditions”, not “free to fly”. Zone 4 is not drawn in the map overlay (it starts above 120 m), but it appears when you check a point (there in yellow).</p>
   </section>
 
   <section class="block">
@@ -266,7 +271,7 @@ const LIVE_MAP = 'https://skycheck-nl.netlify.app/';
 const LANGS = ['en', 'de', 'fr', 'es', 'it', 'nl', 'pl'];
 
 const A = (url, text) => '<a href="' + url + '" target="_blank" rel="noopener">' + text + '</a>';
-const ZONE_CLASS = { '1': 'red', '2A': 'red', '2B': 'red', '3': 'yel', '4': 'yel' };
+const ZONE_CLASS = { '1': 'red', '2A': 'red', '2B': 'red', '3': 'grn', '4': 'org' };
 
 const T = {
   en: {
@@ -286,15 +291,17 @@ const T = {
     mapBtn: 'Open the live map',
     sceneH: 'The zones in a cross-section',
     sceneLead: 'Not to scale. All distances are approximate. They come from the explanatory notes to the regulation; the exact borders are in the maps of the official regulation and in the official zone file.',
+    openNote: '“open” = open category (hobby and holiday flying)',
     sceneAria: 'Cross-section through a control zone: zones 1, 2A, 2B, 3 and 4 by distance from the airport and height above ground',
     legendH: 'How to read the picture',
     legendHtml: '<li><i class="sw none"></i><span><b>One side only:</b> the picture shows one side of the control zone, from the airport on the left outwards.</span></li>'
       + '<li><i class="sw red"></i><span><b>Red:</b> zones 1, 2A and 2B are closed to the open category.</span></li>'
-      + '<li><i class="sw yel"></i><span><b>Yellow:</b> zone 3 is open to the open category, with the usual rules. Zone 4 starts above 120 m, so the open category cannot use it.</span></li>'
+      + '<li><i class="sw grn"></i><span><b>Green:</b> zone 3. The open category is allowed, with the usual rules of the open category. Other no-fly zones can still apply.</span></li>'
+      + '<li><i class="sw org"></i><span><b>Orange:</b> zone 4 starts above 120 m. The open category may fly at most 120 m above ground and therefore cannot use it.</span></li>'
       + '<li><i class="sw dash"></i><span><b>Dashed frame:</b> in zones 2B and 4, within 30 m of buildings, structures and obstacles, the specific category needs no clearance and no radio contact. The mission plan is still needed.</span></li>'
-      + '<li><i class="sw none"></i><span><b>open: no / yes / n/a</b> means: open category not allowed / allowed / not usable. Distances are approximate; heights are above ground.</span></li>',
+      + '<li><i class="sw none"></i><span><b>open: no / yes / not possible</b> means: open category not allowed / allowed / not possible (zone 4). Distances are approximate; heights are above ground.</span></li>',
     svgAirport: 'Airport', svgZone: 'Zone',
-    svgNo: 'open: no', svgYes: 'open: yes', svgNa: 'open: n/a',
+    svgNo: 'open: no', svgYes: 'open: yes', svgNa: 'open: not possible',
     svgH45: '45 m', svgH120: '120 m', svgCeil: 'CTR top', svgKm2: '≈ 2 km', svgKm5: '≈ 5 km',
     svgEdge: 'CTR edge', svgOut: 'outside', svg30: '30 m', svgBld: 'building',
     tableH: 'Zone table',
@@ -332,7 +339,7 @@ const T = {
       + '<li><b>Niederrhein and Kleine-Brogel.</b> The open category is banned in the Dutch part of these control zones (art. 3c).</li>'
       + '<li><b>Mission plan deadline</b> (specific category). Submit the mission plan via GoDrone at least two working days before the flight, by 10:00 local time. The final clearance is given by the tower (LVNL).</li>',
     appH: 'What SkyCheck shows',
-    appHtml: 'SkyCheck Netherlands shows zones 1, 2A and 2B in red and zones 3 and 4 in yellow. Yellow means “the zone exists, observe the conditions”, not “free to fly”. Zone 4 is not drawn in the map overlay (it starts above 120 m), but it appears when you check a point.',
+    appHtml: 'The colours on this page refer to the open category and differ from the live map. The SkyCheck map shows zones 1, 2A and 2B in red and zone 3 in yellow. Yellow there means “the zone exists, observe the conditions”, not “free to fly”. Zone 4 is not drawn in the map overlay (it starts above 120 m), but it appears when you check a point (there in yellow).',
     notH: 'What this page does not cover',
     notHtml: 'General rules such as registration, competency certificate, insurance and other no-fly zones are not explained here. See the Dutch government page ' + A(SRC_GOV_EN, '“Where can I fly a drone?”') + '. That page still says “areas around airports” in general and may not yet show the zones of 26 November 2026; for airports the zone rules above apply.',
     srcH: 'Original sources',
@@ -367,15 +374,17 @@ const T = {
     mapBtn: 'Live-Karte öffnen',
     sceneH: 'Die Zonen im Querschnitt',
     sceneLead: 'Nicht maßstabsgetreu. Alle Entfernungen sind ungefähre Werte. Sie stammen aus der Begründung zur Regelung; die genauen Grenzen stehen in den Karten der amtlichen Regelung und in der amtlichen Zonendatei.',
+    openNote: '„offen“ = offene Kategorie (Hobby- und Urlaubsflüge)',
     sceneAria: 'Querschnitt durch eine Kontrollzone: Zonen 1, 2A, 2B, 3 und 4 nach Abstand zum Flughafen und Höhe über Grund',
     legendH: 'So liest du die Grafik',
     legendHtml: '<li><i class="sw none"></i><span><b>Nur eine Seite:</b> Die Grafik zeigt eine Seite der Kontrollzone, vom Flughafen links nach außen.</span></li>'
       + '<li><i class="sw red"></i><span><b>Rot:</b> Die Zonen 1, 2A und 2B sind für die offene Kategorie gesperrt.</span></li>'
-      + '<li><i class="sw yel"></i><span><b>Gelb:</b> Zone 3 ist für die offene Kategorie offen, mit den üblichen Regeln. Zone 4 beginnt über 120 m und ist für die offene Kategorie nicht nutzbar.</span></li>'
+      + '<li><i class="sw grn"></i><span><b>Grün:</b> Zone 3. Die offene Kategorie ist erlaubt, mit den üblichen Regeln der offenen Kategorie. Andere Flugverbotszonen können trotzdem gelten.</span></li>'
+      + '<li><i class="sw org"></i><span><b>Orange:</b> Zone 4 beginnt über 120 m. Die offene Kategorie darf höchstens 120 m über Grund fliegen und kann sie deshalb nicht nutzen.</span></li>'
       + '<li><i class="sw dash"></i><span><b>Gestrichelter Rahmen:</b> In den Zonen 2B und 4 braucht die spezielle Kategorie innerhalb von 30 m um Gebäude, Bauwerke und Hindernisse keine Freigabe und keinen Funkkontakt. Der Missionsplan bleibt nötig.</span></li>'
-      + '<li><i class="sw none"></i><span><b>offen: nein / ja / n/a</b> heißt: offene Kategorie nicht erlaubt / erlaubt / nicht nutzbar. Entfernungen sind ungefähr; Höhen gelten über Grund.</span></li>',
+      + '<li><i class="sw none"></i><span><b>offen: nein / ja / nicht möglich</b> heißt: offene Kategorie nicht erlaubt / erlaubt / nicht möglich (Zone 4). Entfernungen sind ungefähr; Höhen gelten über Grund.</span></li>',
     svgAirport: 'Flughafen', svgZone: 'Zone',
-    svgNo: 'offen: nein', svgYes: 'offen: ja', svgNa: 'offen: n/a',
+    svgNo: 'offen: nein', svgYes: 'offen: ja', svgNa: 'offen: nicht möglich',
     svgH45: '45 m', svgH120: '120 m', svgCeil: 'Obergrenze', svgKm2: '≈ 2 km', svgKm5: '≈ 5 km',
     svgEdge: 'CTR-Rand', svgOut: 'außerhalb', svg30: '30 m', svgBld: 'Gebäude',
     tableH: 'Zonentabelle',
@@ -413,7 +422,7 @@ const T = {
       + '<li><b>Niederrhein und Kleine-Brogel.</b> Die offene Kategorie ist im niederländischen Teil dieser Kontrollzonen verboten (Art. 3c).</li>'
       + '<li><b>Frist für den Missionsplan</b> (spezielle Kategorie). Den Missionsplan über GoDrone mindestens zwei Werktage vor dem Flug einreichen, bis 10:00 Uhr Ortszeit. Die endgültige Freigabe erteilt der Tower (LVNL).</li>',
     appH: 'Was SkyCheck zeigt',
-    appHtml: 'SkyCheck Niederlande zeigt die Zonen 1, 2A und 2B rot und die Zonen 3 und 4 gelb. Gelb heißt „Zone vorhanden, Bedingungen beachten“, nicht „frei zum Fliegen“. Zone 4 wird im Karten-Overlay nicht gezeichnet (sie beginnt über 120 m), erscheint aber bei der Abfrage eines Punkts.',
+    appHtml: 'Die Farben auf dieser Seite beziehen sich auf die offene Kategorie und weichen von der Live-Karte ab. Die SkyCheck-Karte zeigt die Zonen 1, 2A und 2B rot und Zone 3 gelb. Gelb heißt dort „Zone vorhanden, Bedingungen beachten“, nicht „frei zum Fliegen“. Zone 4 wird im Karten-Overlay nicht gezeichnet (sie beginnt über 120 m), erscheint aber bei der Abfrage eines Punkts (dort gelb).',
     notH: 'Was diese Seite nicht abdeckt',
     notHtml: 'Allgemeine Regeln wie Registrierung, Kompetenznachweis, Versicherung und weitere Flugverbotszonen werden hier nicht erklärt. Siehe die Seite der niederländischen Regierung ' + A(SRC_GOV_EN, '„Where can I fly a drone?“') + ' (englisch). Sie nennt noch pauschal „areas around airports“ und zeigt die Zonen vom 26. November 2026 womöglich noch nicht; für Flughäfen gelten die Zonenregeln oben.',
     srcH: 'Originalquellen',
@@ -448,15 +457,17 @@ const T = {
     mapBtn: 'Ouvrir la carte en direct',
     sceneH: 'Les zones en coupe',
     sceneLead: 'Pas à l’échelle. Toutes les distances sont approximatives. Elles proviennent de l’exposé des motifs du règlement ; les limites exactes figurent dans les cartes du règlement officiel et dans le fichier officiel des zones.',
+    openNote: '« ouv. » = catégorie ouverte (vols de loisir et de vacances)',
     sceneAria: 'Coupe à travers une zone de contrôle : zones 1, 2A, 2B, 3 et 4 selon la distance à l’aéroport et la hauteur au-dessus du sol',
     legendH: 'Comment lire le schéma',
     legendHtml: '<li><i class="sw none"></i><span><b>Un seul côté :</b> le schéma montre un côté de la zone de contrôle, de l’aéroport à gauche vers l’extérieur.</span></li>'
       + '<li><i class="sw red"></i><span><b>Rouge :</b> les zones 1, 2A et 2B sont fermées à la catégorie ouverte.</span></li>'
-      + '<li><i class="sw yel"></i><span><b>Jaune :</b> la zone 3 est ouverte à la catégorie ouverte, avec les règles habituelles. La zone 4 commence au-dessus de 120 m ; la catégorie ouverte ne peut donc pas l’utiliser.</span></li>'
+      + '<li><i class="sw grn"></i><span><b>Vert :</b> zone 3. La catégorie ouverte est autorisée, avec les règles habituelles de la catégorie ouverte. D’autres zones d’interdiction de vol peuvent quand même s’appliquer.</span></li>'
+      + '<li><i class="sw org"></i><span><b>Orange :</b> la zone 4 commence au-dessus de 120 m. La catégorie ouverte ne peut voler qu’à 120 m maximum au-dessus du sol et ne peut donc pas l’utiliser.</span></li>'
       + '<li><i class="sw dash"></i><span><b>Cadre en pointillés :</b> dans les zones 2B et 4, à moins de 30 m de bâtiments, d’ouvrages et d’obstacles, la catégorie spécifique n’a besoin ni de clairance ni de contact radio. Le plan de mission reste nécessaire.</span></li>'
-      + '<li><i class="sw none"></i><span><b>ouv. : non / oui / s.o.</b> signifie : catégorie ouverte non autorisée / autorisée / inutilisable. Les distances sont approximatives ; les hauteurs sont au-dessus du sol.</span></li>',
+      + '<li><i class="sw none"></i><span><b>ouv. : non / oui / impossible</b> signifie : catégorie ouverte non autorisée / autorisée / impossible (zone 4). Les distances sont approximatives ; les hauteurs sont au-dessus du sol.</span></li>',
     svgAirport: 'Aéroport', svgZone: 'Zone',
-    svgNo: 'ouv. : non', svgYes: 'ouv. : oui', svgNa: 'ouv. : s.o.',
+    svgNo: 'ouv. : non', svgYes: 'ouv. : oui', svgNa: 'ouv. : impossible',
     svgH45: '45 m', svgH120: '120 m', svgCeil: 'plafond CTR', svgKm2: '≈ 2 km', svgKm5: '≈ 5 km',
     svgEdge: 'bord CTR', svgOut: 'extérieur', svg30: '30 m', svgBld: 'bâtiment',
     tableH: 'Tableau des zones',
@@ -494,7 +505,7 @@ const T = {
       + '<li><b>Niederrhein et Kleine-Brogel.</b> La catégorie ouverte est interdite dans la partie néerlandaise de ces zones de contrôle (art. 3c).</li>'
       + '<li><b>Délai pour le plan de mission</b> (catégorie spécifique). Déposez le plan de mission via GoDrone au moins deux jours ouvrés avant le vol, avant 10 h 00, heure locale. La clairance définitive est donnée par la tour (LVNL).</li>',
     appH: 'Ce que montre SkyCheck',
-    appHtml: 'SkyCheck Pays-Bas affiche les zones 1, 2A et 2B en rouge et les zones 3 et 4 en jaune. Jaune signifie « la zone existe, respectez les conditions », et non « vol libre ». La zone 4 n’est pas dessinée dans la couche de la carte (elle commence au-dessus de 120 m), mais elle apparaît lorsque vous vérifiez un point.',
+    appHtml: 'Les couleurs de cette page se rapportent à la catégorie ouverte et diffèrent de la carte en direct. La carte SkyCheck affiche les zones 1, 2A et 2B en rouge et la zone 3 en jaune. Jaune y signifie « la zone existe, respectez les conditions », et non « vol libre ». La zone 4 n’est pas dessinée dans la couche de la carte (elle commence au-dessus de 120 m), mais elle apparaît lorsque vous vérifiez un point (en jaune).',
     notH: 'Ce que cette page ne couvre pas',
     notHtml: 'Les règles générales telles que l’enregistrement, le certificat de compétence, l’assurance et les autres zones interdites ne sont pas expliquées ici. Voir la page du gouvernement néerlandais ' + A(SRC_GOV_EN, '« Where can I fly a drone ? »') + ' (en anglais). Elle parle encore globalement de « areas around airports » et ne montre peut-être pas encore les zones du 26 novembre 2026 ; pour les aéroports, les règles de zone ci-dessus s’appliquent.',
     srcH: 'Sources originales',
@@ -529,15 +540,17 @@ const T = {
     mapBtn: 'Abrir el mapa en vivo',
     sceneH: 'Las zonas en sección transversal',
     sceneLead: 'Sin escala. Todas las distancias son aproximadas. Proceden de la exposición de motivos del reglamento; los límites exactos figuran en los mapas del reglamento oficial y en el archivo oficial de zonas.',
+    openNote: '«abierta» = categoría abierta (vuelos de ocio y de vacaciones)',
     sceneAria: 'Sección transversal de una zona de control: zonas 1, 2A, 2B, 3 y 4 según la distancia al aeropuerto y la altura sobre el suelo',
     legendH: 'Cómo leer la imagen',
     legendHtml: '<li><i class="sw none"></i><span><b>Un solo lado:</b> la imagen muestra un lado de la zona de control, desde el aeropuerto a la izquierda hacia fuera.</span></li>'
       + '<li><i class="sw red"></i><span><b>Rojo:</b> las zonas 1, 2A y 2B están cerradas a la categoría abierta.</span></li>'
-      + '<li><i class="sw yel"></i><span><b>Amarillo:</b> la zona 3 está abierta a la categoría abierta, con las normas habituales. La zona 4 empieza por encima de 120 m, así que la categoría abierta no puede usarla.</span></li>'
+      + '<li><i class="sw grn"></i><span><b>Verde:</b> zona 3. La categoría abierta está permitida, con las normas habituales de la categoría abierta. Aun así, pueden aplicarse otras zonas de prohibición de vuelo.</span></li>'
+      + '<li><i class="sw org"></i><span><b>Naranja:</b> la zona 4 empieza por encima de 120 m. La categoría abierta puede volar como máximo a 120 m sobre el suelo y por eso no puede usarla.</span></li>'
       + '<li><i class="sw dash"></i><span><b>Marco discontinuo:</b> en las zonas 2B y 4, a menos de 30 m de edificios, estructuras y obstáculos, la categoría específica no necesita autorización ni contacto por radio. El plan de misión sigue siendo necesario.</span></li>'
-      + '<li><i class="sw none"></i><span><b>abierta: no / sí / n/a</b> significa: categoría abierta no permitida / permitida / no utilizable. Las distancias son aproximadas; las alturas son sobre el suelo.</span></li>',
+      + '<li><i class="sw none"></i><span><b>abierta: no / sí / imposible</b> significa: categoría abierta no permitida / permitida / imposible (zona 4). Las distancias son aproximadas; las alturas son sobre el suelo.</span></li>',
     svgAirport: 'Aeropuerto', svgZone: 'Zona',
-    svgNo: 'abierta: no', svgYes: 'abierta: sí', svgNa: 'abierta: n/a',
+    svgNo: 'abierta: no', svgYes: 'abierta: sí', svgNa: 'abierta: imposible',
     svgH45: '45 m', svgH120: '120 m', svgCeil: 'techo CTR', svgKm2: '≈ 2 km', svgKm5: '≈ 5 km',
     svgEdge: 'borde CTR', svgOut: 'fuera', svg30: '30 m', svgBld: 'edificio',
     tableH: 'Tabla de zonas',
@@ -575,7 +588,7 @@ const T = {
       + '<li><b>Niederrhein y Kleine-Brogel.</b> La categoría abierta está prohibida en la parte neerlandesa de estas zonas de control (art. 3c).</li>'
       + '<li><b>Plazo del plan de misión</b> (categoría específica). Presenta el plan de misión a través de GoDrone al menos dos días laborables antes del vuelo, antes de las 10:00 hora local. La autorización definitiva la da la torre (LVNL).</li>',
     appH: 'Qué muestra SkyCheck',
-    appHtml: 'SkyCheck Países Bajos muestra las zonas 1, 2A y 2B en rojo y las zonas 3 y 4 en amarillo. Amarillo significa «la zona existe, respeta las condiciones», no «vuelo libre». La zona 4 no se dibuja en la capa del mapa (empieza por encima de 120 m), pero aparece al comprobar un punto.',
+    appHtml: 'Los colores de esta página se refieren a la categoría abierta y difieren del mapa en vivo. El mapa de SkyCheck muestra las zonas 1, 2A y 2B en rojo y la zona 3 en amarillo. Amarillo significa allí «la zona existe, respeta las condiciones», no «vuelo libre». La zona 4 no se dibuja en la capa del mapa (empieza por encima de 120 m), pero aparece al comprobar un punto (allí en amarillo).',
     notH: 'Qué no cubre esta página',
     notHtml: 'Aquí no se explican normas generales como el registro, el certificado de competencia, el seguro y otras zonas de prohibición de vuelo. Consulta la página del Gobierno neerlandés ' + A(SRC_GOV_EN, '«Where can I fly a drone?»') + ' (en inglés). Todavía habla en general de «areas around airports» y puede que aún no muestre las zonas del 26 de noviembre de 2026; para los aeropuertos rigen las normas de zona anteriores.',
     srcH: 'Fuentes originales',
@@ -610,15 +623,17 @@ const T = {
     mapBtn: 'Apri la mappa in tempo reale',
     sceneH: 'Le zone in sezione',
     sceneLead: 'Non in scala. Tutte le distanze sono approssimative. Provengono dalla relazione illustrativa del regolamento; i confini esatti si trovano nelle mappe del regolamento ufficiale e nel file ufficiale delle zone.',
+    openNote: '«aperta» = categoria aperta (voli per hobby e vacanza)',
     sceneAria: 'Sezione di una zona di controllo: zone 1, 2A, 2B, 3 e 4 in base alla distanza dall’aeroporto e all’altezza dal suolo',
     legendH: 'Come leggere la figura',
     legendHtml: '<li><i class="sw none"></i><span><b>Un solo lato:</b> la figura mostra un lato della zona di controllo, dall’aeroporto a sinistra verso l’esterno.</span></li>'
       + '<li><i class="sw red"></i><span><b>Rosso:</b> le zone 1, 2A e 2B sono chiuse alla categoria aperta.</span></li>'
-      + '<li><i class="sw yel"></i><span><b>Giallo:</b> la zona 3 è aperta alla categoria aperta, con le regole abituali. La zona 4 inizia sopra i 120 m, quindi la categoria aperta non può usarla.</span></li>'
+      + '<li><i class="sw grn"></i><span><b>Verde:</b> zona 3. La categoria aperta è consentita, con le regole abituali della categoria aperta. Possono comunque valere altre zone di divieto di volo.</span></li>'
+      + '<li><i class="sw org"></i><span><b>Arancione:</b> la zona 4 inizia sopra i 120 m. La categoria aperta può volare al massimo a 120 m dal suolo e quindi non può usarla.</span></li>'
       + '<li><i class="sw dash"></i><span><b>Cornice tratteggiata:</b> nelle zone 2B e 4, entro 30 m da edifici, strutture e ostacoli, la categoria specifica non richiede autorizzazione né contatto radio. Il piano di missione resta necessario.</span></li>'
-      + '<li><i class="sw none"></i><span><b>aperta: no / sì / n.a.</b> significa: categoria aperta non consentita / consentita / non utilizzabile. Le distanze sono approssimative; le altezze sono dal suolo.</span></li>',
+      + '<li><i class="sw none"></i><span><b>aperta: no / sì / impossibile</b> significa: categoria aperta non consentita / consentita / impossibile (zona 4). Le distanze sono approssimative; le altezze sono dal suolo.</span></li>',
     svgAirport: 'Aeroporto', svgZone: 'Zona',
-    svgNo: 'aperta: no', svgYes: 'aperta: sì', svgNa: 'aperta: n.a.',
+    svgNo: 'aperta: no', svgYes: 'aperta: sì', svgNa: 'aperta: impossibile',
     svgH45: '45 m', svgH120: '120 m', svgCeil: 'tetto CTR', svgKm2: '≈ 2 km', svgKm5: '≈ 5 km',
     svgEdge: 'bordo CTR', svgOut: 'esterno', svg30: '30 m', svgBld: 'edificio',
     tableH: 'Tabella delle zone',
@@ -656,7 +671,7 @@ const T = {
       + '<li><b>Niederrhein e Kleine-Brogel.</b> La categoria aperta è vietata nella parte olandese di queste zone di controllo (art. 3c).</li>'
       + '<li><b>Termine per il piano di missione</b> (categoria specifica). Presenta il piano di missione tramite GoDrone almeno due giorni lavorativi prima del volo, entro le 10:00 ora locale. L’autorizzazione definitiva è data dalla torre (LVNL).</li>',
     appH: 'Che cosa mostra SkyCheck',
-    appHtml: 'SkyCheck Paesi Bassi mostra le zone 1, 2A e 2B in rosso e le zone 3 e 4 in giallo. Giallo significa «la zona esiste, rispetta le condizioni», non «via libera al volo». La zona 4 non è disegnata nel livello della mappa (inizia sopra i 120 m), ma compare quando controlli un punto.',
+    appHtml: 'I colori di questa pagina si riferiscono alla categoria aperta e differiscono dalla mappa dal vivo. La mappa di SkyCheck mostra le zone 1, 2A e 2B in rosso e la zona 3 in giallo. Giallo significa lì «la zona esiste, rispetta le condizioni», non «via libera al volo». La zona 4 non è disegnata nel livello della mappa (inizia sopra i 120 m), ma compare quando controlli un punto (lì in giallo).',
     notH: 'Che cosa non copre questa pagina',
     notHtml: 'Regole generali come registrazione, attestato di competenza, assicurazione e altre zone di divieto di volo non sono spiegate qui. Vedi la pagina del governo olandese ' + A(SRC_GOV_EN, '«Where can I fly a drone?»') + ' (in inglese). Parla ancora genericamente di «areas around airports» e potrebbe non mostrare ancora le zone del 26 novembre 2026; per gli aeroporti valgono le regole di zona sopra.',
     srcH: 'Fonti originali',
@@ -691,15 +706,17 @@ const T = {
     mapBtn: 'Live kaart openen',
     sceneH: 'De zones in doorsnede',
     sceneLead: 'Niet op schaal. Alle afstanden zijn bij benadering. Ze komen uit de toelichting bij de regeling; de exacte grenzen staan op de kaarten van de officiële regeling en in het officiële zonebestand.',
+    openNote: '“open” = open categorie (hobby- en vakantievluchten)',
     sceneAria: 'Doorsnede van een CTR: zones 1, 2A, 2B, 3 en 4 naar afstand tot de luchthaven en hoogte boven de grond',
     legendH: 'Zo lees je de afbeelding',
     legendHtml: '<li><i class="sw none"></i><span><b>Eén kant:</b> de afbeelding toont één kant van de CTR, van de luchthaven links naar buiten.</span></li>'
       + '<li><i class="sw red"></i><span><b>Rood:</b> de zones 1, 2A en 2B zijn gesloten voor de open categorie.</span></li>'
-      + '<li><i class="sw yel"></i><span><b>Geel:</b> zone 3 is open voor de open categorie, met de gebruikelijke regels. Zone 4 begint boven 120 m, dus de open categorie kan er geen gebruik van maken.</span></li>'
+      + '<li><i class="sw grn"></i><span><b>Groen:</b> zone 3. De open categorie is toegestaan, met de gebruikelijke regels van de open categorie. Andere no-flyzones kunnen toch gelden.</span></li>'
+      + '<li><i class="sw org"></i><span><b>Oranje:</b> zone 4 begint boven 120 m. De open categorie mag hoogstens 120 m boven de grond vliegen en kan er dus geen gebruik van maken.</span></li>'
       + '<li><i class="sw dash"></i><span><b>Gestippeld kader:</b> in de zones 2B en 4 heeft de specifieke categorie binnen 30 m van bouwwerken, constructies en obstakels geen klaring en geen radiocontact nodig. Het missieplan blijft nodig.</span></li>'
-      + '<li><i class="sw none"></i><span><b>open: nee / ja / n.v.t.</b> betekent: open categorie niet toegestaan / toegestaan / niet bruikbaar. Afstanden zijn bij benadering; hoogten zijn boven de grond.</span></li>',
+      + '<li><i class="sw none"></i><span><b>open: nee / ja / niet mogelijk</b> betekent: open categorie niet toegestaan / toegestaan / niet mogelijk (zone 4). Afstanden zijn bij benadering; hoogten zijn boven de grond.</span></li>',
     svgAirport: 'Luchthaven', svgZone: 'Zone',
-    svgNo: 'open: nee', svgYes: 'open: ja', svgNa: 'open: n.v.t.',
+    svgNo: 'open: nee', svgYes: 'open: ja', svgNa: 'open: niet mogelijk',
     svgH45: '45 m', svgH120: '120 m', svgCeil: 'bovengrens', svgKm2: '≈ 2 km', svgKm5: '≈ 5 km',
     svgEdge: 'CTR-rand', svgOut: 'buiten', svg30: '30 m', svgBld: 'gebouw',
     tableH: 'Zonetabel',
@@ -737,7 +754,7 @@ const T = {
       + '<li><b>Niederrhein en Kleine-Brogel.</b> De open categorie is verboden in het Nederlandse deel van deze CTR’s (art. 3c).</li>'
       + '<li><b>Termijn voor het missieplan</b> (specifieke categorie). Dien het missieplan via GoDrone minstens twee werkdagen vóór de vlucht in, vóór 10:00 uur lokale tijd. De definitieve klaring geeft de toren (LVNL).</li>',
     appH: 'Wat SkyCheck toont',
-    appHtml: 'SkyCheck Nederland toont de zones 1, 2A en 2B in rood en de zones 3 en 4 in geel. Geel betekent “de zone bestaat, let op de voorwaarden”, niet “vrij om te vliegen”. Zone 4 wordt niet getekend in de kaartlaag (ze begint boven 120 m), maar verschijnt wanneer je een punt controleert.',
+    appHtml: 'De kleuren op deze pagina hebben betrekking op de open categorie en wijken af van de live kaart. De SkyCheck-kaart toont de zones 1, 2A en 2B in rood en zone 3 in geel. Geel betekent daar “de zone bestaat, let op de voorwaarden”, niet “vrij om te vliegen”. Zone 4 wordt niet getekend in de kaartlaag (ze begint boven 120 m), maar verschijnt wanneer je een punt controleert (daar in geel).',
     notH: 'Wat deze pagina niet behandelt',
     notHtml: 'Algemene regels zoals registratie, bewijs van vaardigheid, verzekering en andere verbodsgebieden worden hier niet uitgelegd. Zie de pagina van de Nederlandse overheid ' + A(SRC_GOV_EN, '“Where can I fly a drone?”') + ' (Engels). Daarop staat nog algemeen “areas around airports”; de zones van 26 november 2026 staan er mogelijk nog niet op. Voor luchthavens gelden de zoneregels hierboven.',
     srcH: 'Oorspronkelijke bronnen',
@@ -772,15 +789,17 @@ const T = {
     mapBtn: 'Otwórz mapę na żywo',
     sceneH: 'Strefy w przekroju',
     sceneLead: 'Bez zachowania skali. Wszystkie odległości są przybliżone. Pochodzą z uzasadnienia do rozporządzenia; dokładne granice podają mapy w oficjalnym rozporządzeniu i oficjalny plik stref.',
+    openNote: '„otw.” = kategoria otwarta (loty hobbystyczne i wakacyjne)',
     sceneAria: 'Przekrój strefy kontrolowanej: strefy 1, 2A, 2B, 3 i 4 według odległości od lotniska i wysokości nad ziemią',
     legendH: 'Jak czytać rysunek',
     legendHtml: '<li><i class="sw none"></i><span><b>Tylko jedna strona:</b> rysunek pokazuje jedną stronę strefy kontrolowanej, od lotniska po lewej na zewnątrz.</span></li>'
       + '<li><i class="sw red"></i><span><b>Czerwony:</b> strefy 1, 2A i 2B są zamknięte dla kategorii otwartej.</span></li>'
-      + '<li><i class="sw yel"></i><span><b>Żółty:</b> strefa 3 jest otwarta dla kategorii otwartej, na zwykłych zasadach. Strefa 4 zaczyna się powyżej 120 m, więc kategoria otwarta nie może z niej korzystać.</span></li>'
+      + '<li><i class="sw grn"></i><span><b>Zielony:</b> strefa 3. Kategoria otwarta jest dozwolona, na zwykłych zasadach kategorii otwartej. Mogą jednak obowiązywać inne strefy zakazu lotów.</span></li>'
+      + '<li><i class="sw org"></i><span><b>Pomarańczowy:</b> strefa 4 zaczyna się powyżej 120 m. Kategoria otwarta może latać najwyżej 120 m nad ziemią, więc nie może z niej korzystać.</span></li>'
       + '<li><i class="sw dash"></i><span><b>Ramka przerywana:</b> w strefach 2B i 4, w odległości do 30 m od budynków, budowli i przeszkód, kategoria szczególna nie potrzebuje zezwolenia ani łączności radiowej. Plan misji nadal jest potrzebny.</span></li>'
-      + '<li><i class="sw none"></i><span><b>otw.: nie / tak / n/d</b> oznacza: kategoria otwarta niedozwolona / dozwolona / nie do użycia. Odległości są przybliżone; wysokości liczone nad ziemią.</span></li>',
+      + '<li><i class="sw none"></i><span><b>otw.: nie / tak / niemożliwe</b> oznacza: kategoria otwarta niedozwolona / dozwolona / niemożliwe (strefa 4). Odległości są przybliżone; wysokości liczone nad ziemią.</span></li>',
     svgAirport: 'Lotnisko', svgZone: 'Strefa',
-    svgNo: 'otw.: nie', svgYes: 'otw.: tak', svgNa: 'otw.: n/d',
+    svgNo: 'otw.: nie', svgYes: 'otw.: tak', svgNa: 'otw.: niemożliwe',
     svgH45: '45 m', svgH120: '120 m', svgCeil: 'pułap CTR', svgKm2: '≈ 2 km', svgKm5: '≈ 5 km',
     svgEdge: 'granica CTR', svgOut: 'poza strefą', svg30: '30 m', svgBld: 'budynek',
     tableH: 'Tabela stref',
@@ -818,7 +837,7 @@ const T = {
       + '<li><b>Niederrhein i Kleine-Brogel.</b> Kategoria otwarta jest zakazana w holenderskiej części tych stref kontrolowanych (art. 3c).</li>'
       + '<li><b>Termin planu misji</b> (kategoria szczególna). Złóż plan misji przez GoDrone co najmniej dwa dni robocze przed lotem, do 10:00 czasu lokalnego. Ostateczne zezwolenie wydaje wieża (LVNL).</li>',
     appH: 'Co pokazuje SkyCheck',
-    appHtml: 'SkyCheck Holandia pokazuje strefy 1, 2A i 2B na czerwono, a strefy 3 i 4 na żółto. Żółty oznacza „strefa istnieje, przestrzegaj warunków”, a nie „loty swobodne”. Strefa 4 nie jest rysowana w warstwie mapy (zaczyna się powyżej 120 m), ale pojawia się przy sprawdzeniu punktu.',
+    appHtml: 'Kolory na tej stronie dotyczą kategorii otwartej i różnią się od mapy na żywo. Mapa SkyCheck pokazuje strefy 1, 2A i 2B na czerwono, a strefę 3 na żółto. Żółty oznacza tam „strefa istnieje, przestrzegaj warunków”, a nie „loty swobodne”. Strefa 4 nie jest rysowana w warstwie mapy (zaczyna się powyżej 120 m), ale pojawia się przy sprawdzeniu punktu (tam na żółto).',
     notH: 'Czego ta strona nie obejmuje',
     notHtml: 'Ogólne zasady, takie jak rejestracja, świadectwo kompetencji, ubezpieczenie i inne strefy zakazu lotów, nie są tu wyjaśnione. Zobacz stronę rządu Holandii ' + A(SRC_GOV_EN, '„Where can I fly a drone?”') + ' (po angielsku). Nadal podaje ogólnie „areas around airports” i może jeszcze nie pokazywać stref z 26 listopada 2026 r.; dla lotnisk obowiązują zasady stref podane wyżej.',
     srcH: 'Źródła oryginalne',
@@ -877,17 +896,22 @@ function sceneSvg(d) {
   let s = '<svg class="scene" viewBox="0 0 440 350" role="img" aria-label="' + esc(d.sceneAria) + '">';
   s += r(0, 0, 440, G, 'sky');
   s += r(X0, Y120, X2 - X0, G - Y120, 'zr') + r(X2, Y45, X5 - X2, G - Y45, 'zr') + r(X2, Y120, X5 - X2, Y45 - Y120, 'zr');
-  s += r(X5, Y120, XE - X5, G - Y120, 'zy') + r(X0, TOP, XE - X0, Y120 - TOP, 'zy');
+  s += r(X5, Y120, XE - X5, G - Y120, 'zg') + r(X0, TOP, XE - X0, Y120 - TOP, 'zo');
   s += '<path class="zline" d="M' + X2 + ' ' + Y120 + ' V' + G + ' M' + X5 + ' ' + Y120 + ' V' + G + ' M' + X2 + ' ' + Y45 + ' H' + X5 + ' M' + X0 + ' ' + Y120 + ' H' + XE + '"/>';
   s += r(X0, TOP, XE - X0, G - TOP, 'ctr');
   s += zlab('4', (X0 + XE) / 2, 110, d.svgNa);
-  s += zlab('1', (X0 + X2) / 2, 238, d.svgNo);
+  s += zlab('1', (X0 + X2) / 2, 214, d.svgNo);
   s += zlab('2B', 184, 222, d.svgNo);
   s += zlab('2A', 180, 275, d.svgNo);
   s += zlab('3', (X5 + XE) / 2, 238, d.svgYes);
   s += r(0, G, 440, 8, 'ground');
-  s += r(X0, G - 5, 44, 5, 'rwy');
-  s += r(114, 208, 14, G - 208, 'bld');
+  // Landebahn mit gestrichelter Mittellinie und angedeuteter Kontrollturm, beides in Zone 1
+  s += r(28, G - 6, 44, 6, 'rwy') + '<path class="rwl" d="M31 ' + (G - 3) + ' H69"/>';
+  s += r(81, 262, 6, G - 262, 'twr') + r(74, 252, 20, 10, 'twr') + r(76, 255, 16, 4, 'win') + r(72, 249, 24, 3, 'twr') + '<path class="ant" d="M84 249 V240"/>';
+  // Hochhaus (30-m-Regel) mit Fensterreihen
+  s += r(112, 205, 20, 3, 'bld') + r(114, 208, 16, G - 208, 'bld');
+  for (let row = 0; row < 10; row++) { s += r(117, 214 + row * 9, 4, 4, 'win') + r(123, 214 + row * 9, 4, 4, 'win'); }
+  s += r(121, G - 12, 4, 12, 'win');
   s += '<rect x="104" y="' + Y120 + '" width="34" height="' + (Y45 - Y120) + '" class="env"/>';
   s += t(X0, G + 26, d.svgAirport, 'ax');
   s += t(121, G + 26, d.svgBld, 'ax', 'middle');
