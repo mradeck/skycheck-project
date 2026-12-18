@@ -184,7 +184,7 @@ Von oben nach unten, alles in sieben Sprachen:
 | LVNL (Flugsicherung) | Procedures for drone flights in civil CTRs (englisch) | `https://en.lvnl.nl/services/drones/procedures-for-drone-flights-in-civil-ctrs` |
 | LVNL | Dronevluchten in CTR's per 26 november 2026 (niederländisch) | `https://www.lvnl.nl/diensten/drone-aanvragen-in-ctrs-per-26-november-2026` |
 | LVNL | GoDrone-Karte | `https://map.godrone.nl/` |
-| LVNL | GoDrone User Guide (PDF, englisch) | `https://static-map.godrone.nl/resources/GoDrone_UserGuide_en.pdf` |
+| Ministerie van IenW | Vliegen in de buurt van luchthavens of CTR’s (niederländisch; nachträglich ergänzt, von LVNL als maßgebliche Seite für Zone 2A und 3 genannt) | `https://www.veiligdronevliegen.nl/voordat-je-gaat-vliegen/vliegen-rondom-een-luchthaven` |
 | Government of the Netherlands | Where can I fly a drone? (englisch) | `https://www.government.nl/documents/question-and-answer/aviation/where-can-i-fly-a-drone` |
 | Ministerie van IenW | Amtliche Zonendatei (Seite „Onbemande luchtvaart“) | `https://www.luchtvaartindetoekomst.nl/onderwerpen/o/onbemande-luchtvaart` |
 | Europäische Union | Durchführungsverordnung (EU) 2019/947 | `https://eur-lex.europa.eu/eli/reg_impl/2019/947/oj` |
@@ -266,3 +266,7 @@ Englisch gegen; die übrigen Sprachen werden nicht von einem Muttersprachler gep
 
 Genaue Gestaltung der Grafik und der Karten, Wortlaut der Texte im Rahmen der Inhaltsvorgabe,
 Aufteilung des Skripts, Namen der i18n-Schlüssel.
+
+## Nachtrag 2026-12-18: Quellenprüfung
+
+Alle Adressen der Quellenliste wurden im Browser geöffnet und passen zum Titel. Der GoDrone-User-Guide (PDF) wurde nicht geprüft und entfällt. Die Regierungsseite „Where can I fly a drone?“ nennt für die offene Kategorie noch pauschal „areas around airports“ und ist bei den Flughafenzonen womöglich nicht auf dem Stand vom 26.11.2026; sie wird nur für die allgemeinen Regeln verlinkt. Telefonnummern kommen nicht auf die Seite. Die bestätigte Liste und die Kernsätze stehen im Plan.
