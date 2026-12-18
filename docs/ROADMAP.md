@@ -97,3 +97,9 @@ Offene Ideen und geplante Verbesserungen. Kein festes Datum; Priorität nach Bed
 
 - [ ] **Webcams: letztes Tageslichtbild als zweites Bild.** Nachts sind die Webcam-Bilder dunkel. Windy liefert zu jeder Kamera auch ein letztes Tageslichtbild; die App zeigt es bisher nicht. Folgepunkt: im Popup zusätzlich das Tageslichtbild anbieten (nur nachts oder auf Wunsch).
 - [ ] **Webcams: „nächste Webcam“ als Ergebniskarte (Weg B).** Statt der zuschaltbaren Kartenebene eine Karte in der Ergebnisliste, die die nächstgelegene Kamera mit Vorschaubild und Entfernung zeigt. Offen: Platz in der Ergebnisliste, Verhalten ohne Kamera in der Nähe, Abfrage ohne Knopfdruck (Windy-Nutzungsbedingungen und Abfragegrenze der Gratis-Stufe vorher prüfen).
+
+## Niederlande-Regelseite (v26.12.122.0)
+
+- [ ] **Niederlande-Regelseite: Kartenbilder der fünf Flughäfen mit den Zonen (Weg B).** Zu Schiphol, Rotterdam, Lelystad, Maastricht und Groningen Eelde je ein Kartenbild mit den Zonen 1, 2A, 2B, 3 und 4, damit Piloten sehen, wo die Grenzen verlaufen. Bisher zeigt die Seite nur eine Querschnitts-Grafik.
+- [ ] **Niederlande-Regelseite: Übersetzungen prüfen lassen.** Die Fassungen fr, es, it, nl und pl von `nl-ctr-drone-rules.html` sind nicht von Muttersprachlern geprüft.
+- [ ] **Niederlande-Regelseite: amtliche Zonenkarten (bijlage 1a) auswerten.** Die Entfernungen der Zonen (etwa 2 km, etwa 5 km) stammen aus der Begründung und stehen als „ungefähr“ da; die amtlichen Zonenkarten (bijlage 1a) auswerten und die Angaben ersetzen.
