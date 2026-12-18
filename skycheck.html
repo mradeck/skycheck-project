@@ -3088,7 +3088,7 @@
       </div>
 
       <div class="l-sources">
-        <a href="ctr-hoehenregeln.html" target="_blank" rel="noopener" class="l-src l-src-feature">📐 CTR-Höhenregeln</a>
+        <a id="l-src-ctr" href="ctr-hoehenregeln.html" target="_blank" rel="noopener" class="l-src l-src-feature">📐 CTR-Höhenregeln</a>
         <span id="l-src-zones-landing" style="display:contents"></span>
         <a href="https://brightsky.dev/" target="_blank" class="l-src">DWD · Bright Sky</a>
         <a href="https://open-meteo.com/" target="_blank" rel="noopener" class="l-src">Open-Meteo · Punkthöhe · Ortssuche</a>
@@ -3626,6 +3626,7 @@
         secMap: 'Karte & Luftraum', secWarnings: 'Hinweise & Warnungen',
         mapDipul: 'Geozonen', mapAircraft: 'Flugbewegungen',
         mapWebcamsShort: 'Cams',
+        ctrRulesNl: '📐 CTR-Regeln Niederlande',
         wcAgeMin: n => `Bild von vor ${n} ${n === 1 ? 'Minute' : 'Minuten'}`, wcAgeHour: n => `Bild von vor ${n} ${n === 1 ? 'Stunde' : 'Stunden'}`, wcAgeDay: n => `Bild von vor ${n} ${n === 1 ? 'Tag' : 'Tagen'}`,
         wcOld: 'Achtung: Das Bild ist älter als 24 Stunden.', wcOpen: 'Bei Windy öffnen', wcNote: 'Kamerabild, keine Sichtmessung. Das Bild stammt von Windy.com und kann veraltet sein.', wcNoImage: 'Kein Vorschaubild verfügbar.',
         wcLoading: 'Webcams werden geladen …', wcNone: 'Keine Webcam im Umkreis von 30 km', wcCount: n => n === 1 ? '1 Webcam im Umkreis von 30 km' : `${n} Webcams im Umkreis von 30 km`, wcDown: 'Webcams derzeit nicht verfügbar.',
@@ -3833,6 +3834,7 @@
         secMap: 'Map & Airspace', secWarnings: 'Notes & Warnings',
         mapDipul: 'Drone zones', mapAircraft: 'Flight Movements',
         mapWebcamsShort: 'Cams',
+        ctrRulesNl: '📐 CTR drone rules',
         wcAgeMin: n => `Image from ${n} ${n === 1 ? 'minute' : 'minutes'} ago`, wcAgeHour: n => `Image from ${n} ${n === 1 ? 'hour' : 'hours'} ago`, wcAgeDay: n => `Image from ${n} ${n === 1 ? 'day' : 'days'} ago`,
         wcOld: 'Note: this image is older than 24 hours.', wcOpen: 'Open at Windy', wcNote: 'Camera image, not a visibility measurement. The image comes from Windy.com and may be out of date.', wcNoImage: 'No preview image available.',
         wcLoading: 'Loading webcams …', wcNone: 'No webcam within 30 km', wcCount: n => n === 1 ? '1 webcam within 30 km' : `${n} webcams within 30 km`, wcDown: 'Webcams currently unavailable.',
@@ -4032,6 +4034,7 @@
         secMap: 'Carte & Espace aérien', secWarnings: 'Notes & Avertissements',
         mapDipul: 'Géozones', mapAircraft: 'Trafic aérien',
         mapWebcamsShort: 'Webcams',
+        ctrRulesNl: '📐 Règles CTR pour drones',
         wcAgeMin: n => `Image d'il y a ${n} ${n === 1 ? 'minute' : 'minutes'}`, wcAgeHour: n => `Image d'il y a ${n} ${n === 1 ? 'heure' : 'heures'}`, wcAgeDay: n => `Image d'il y a ${n} ${n === 1 ? 'jour' : 'jours'}`,
         wcOld: 'Attention : cette image date de plus de 24 heures.', wcOpen: 'Ouvrir sur Windy', wcNote: 'Image de webcam, pas une mesure de visibilité. Elle provient de Windy.com et peut être obsolète.', wcNoImage: 'Aucun aperçu disponible.',
         wcLoading: 'Chargement des webcams …', wcNone: 'Aucune webcam dans un rayon de 30 km', wcCount: n => `${n} webcams dans un rayon de 30 km`, wcDown: 'Webcams momentanément indisponibles.',
@@ -4239,6 +4242,7 @@
         secMap: 'Mapa & Espacio aéreo', secWarnings: 'Notas & Advertencias',
         mapDipul: 'Geozonas', mapAircraft: 'Tráfico aéreo',
         mapWebcamsShort: 'Cámaras',
+        ctrRulesNl: '📐 Normas CTR para drones',
         wcAgeMin: n => `Imagen de hace ${n} ${n === 1 ? 'minuto' : 'minutos'}`, wcAgeHour: n => `Imagen de hace ${n} ${n === 1 ? 'hora' : 'horas'}`, wcAgeDay: n => `Imagen de hace ${n} ${n === 1 ? 'día' : 'días'}`,
         wcOld: 'Atención: la imagen tiene más de 24 horas.', wcOpen: 'Abrir en Windy', wcNote: 'Imagen de cámara, no una medición de visibilidad. La imagen procede de Windy.com y puede estar desactualizada.', wcNoImage: 'No hay vista previa disponible.',
         wcLoading: 'Cargando cámaras web …', wcNone: 'Ninguna cámara web en un radio de 30 km', wcCount: n => `${n} webcams en un radio de 30 km`, wcDown: 'Cámaras web no disponibles por ahora.',
@@ -4446,6 +4450,7 @@
         secMap: 'Mapa & Przestrzeń powietrzna', secWarnings: 'Uwagi & Ostrzeżenia',
         mapDipul: 'Geostrefy', mapAircraft: 'Ruch lotniczy',
         mapWebcamsShort: 'Kamery',
+        ctrRulesNl: '📐 Zasady CTR dla dronów',
         wcAgeMin: n => `Obraz sprzed ${n} min`, wcAgeHour: n => `Obraz sprzed ${n} godz.`, wcAgeDay: n => `Obraz sprzed ${n} dni`,
         wcOld: 'Uwaga: obraz jest starszy niż 24 godziny.', wcOpen: 'Otwórz w Windy', wcNote: 'Obraz z kamery, nie pomiar widzialności. Pochodzi z Windy.com i może być nieaktualny.', wcNoImage: 'Brak podglądu.',
         wcLoading: 'Ładowanie kamer …', wcNone: 'Brak kamer w promieniu 30 km', wcCount: n => `Kamery w promieniu 30 km: ${n}`, wcDown: 'Kamery chwilowo niedostępne.',
@@ -4731,6 +4736,11 @@
       const n = Number(value);
       return Number.isFinite(n) ? String(Math.floor(n)) : fallback;
     }
+    // Regelseiten-Link der Startseite: NL -> Niederlande-Regelseite (mit UI-Sprache), sonst deutsche CTR-Höhenregeln
+    function ctrRulesLink(country, lang) {
+      if (country === 'nl') return { href: 'nl-ctr-drone-rules.html?lang=' + lang, key: 'ctrRulesNl' };
+      return { href: 'ctr-hoehenregeln.html', key: null };
+    }
     function applyLang() {
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const v = _t(el.getAttribute('data-i18n'));
@@ -4755,6 +4765,12 @@
       document.querySelectorAll('.lang-flag-btn').forEach(lb => lb.textContent = LANG_FLAGS[LANG] || '🇩🇪');
       // Browser-Tab-Titel folgt der UI-Sprache (statt statischem <title> in Deutsch)
       document.title = `${_t('docTitle')} · ${APP_VERSION_CODE}`;
+      const _ctr = document.getElementById('l-src-ctr');
+      if (_ctr) {
+        const r = ctrRulesLink(COUNTRY, LANG);
+        _ctr.href = r.href;
+        if (r.key) _ctr.textContent = _t(r.key);
+      }
       syncMobileZoneControl();
     }
     // Lang-switcher wiring – runs after DOM ready
