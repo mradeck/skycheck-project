@@ -25,7 +25,7 @@ const section = (() => {
 
 // Abschnitt ohne DOM ausführen; Ergebnis über JSON, damit keine Realm-Prototypen stören.
 function load() {
-  const code = `${section}\n;({ T, LANGS, pickLang, SRC: { ${SRC_NAMES.join(', ')} } })`;
+  const code = `${section}\n;({ T, LANGS, pickLang, tableHtml, cardsHtml, sceneSvg, SRC: { ${SRC_NAMES.join(', ')} } })`;
   return vm.runInNewContext(code, Object.create(null), { timeout: 2000 });
 }
 const M = load();
@@ -159,4 +159,131 @@ test('Jeder <script>-Block ohne src besteht node --check', () => {
     execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' });
   }
   assert.ok(n >= 2, 'erwartet frühen Theme-Setzer und Hauptskript');
+});
+
+// ---- Korrekturen nach Review (Schritt A) ----
+const norm = (s) => s.replace(/\s+/g, ' ').trim();
+const REF = {
+  en: /art\. 3a\(\d\)/, de: /Art\. 3a Abs\. \d/, fr: /art\. 3a, al\. \d/, es: /art\. 3a, apdo\. \d/,
+  it: /art\. 3a, comma \d/, nl: /art\. 3a, lid \d/, pl: /art\. 3a ust\. \d/,
+};
+
+test('Englisch: „specific category“, nie „special category“ (Text, statisches HTML)', () => {
+  assert.doesNotMatch(JSON.stringify(T.en), /pecial categor/);
+  assert.doesNotMatch(html, /pecial categor/);
+  assert.match(T.en.catNote, /specific category/);
+  assert.match(T.de.catNote, /spezielle Kategorie/);
+});
+
+test('Jede Regelkarte nennt mindestens einen Absatzverweis; die vier Verweise je Sinn', () => {
+  for (const lang of Object.keys(T)) {
+    for (const z of T[lang].zones) assert.match(T[lang]['ruleZ' + z.id], REF[lang], `${lang} ruleZ${z.id}`);
+  }
+  const en = T.en;
+  assert.match(en.ruleZ1, /banned \(art\. 3a\(2\)\)/);
+  assert.match(en.ruleZ1, /3a\(3\)/);
+  assert.match(en.ruleZ1, /3a\(5\)/);
+  assert.match(en.ruleZ2B, /3a\(4\)/);
+  assert.match(T.de.ruleZ2B, /Art\. 3a Abs\. 4/);
+  assert.match(T.de.ruleZ1, /Art\. 3a Abs\. 2/);
+});
+
+test('Fußzeilen-Link: keine Klammer „(German/English)“', () => {
+  assert.doesNotMatch(T.en.footLinksHtml, /German\/English/);
+  assert.doesNotMatch(html, /\(German\/English\)/);
+});
+
+test('Militärische Kontrollzonen: nicht in Zonen 1–4 geteilt; Vorbehalt nur am Funkkontakt', () => {
+  assert.match(T.en.specialHtml, /not divided into zones 1–4/);
+  assert.doesNotMatch(T.en.specialHtml, /There are no zones/);
+  assert.match(T.en.specialHtml, /radio contact \(unless agreed otherwise with air traffic control\)/);
+  assert.match(T.de.specialHtml, /nicht in Zonen 1–4 geteilt/);
+  assert.doesNotMatch(T.de.specialHtml, /Es gibt keine Zonen/);
+  assert.match(T.de.specialHtml, /Funkkontakt \(sofern mit der Flugsicherung nichts anderes vereinbart ist\)/);
+});
+
+test('Zone 1 in der Tabelle: alle Bedingungen und Verweis', () => {
+  const s = T.en.zones[0].specific;
+  for (const w of [/registered|register/, /authorised/, /clearance/, /radio/, /follow instructions/, /stop/, /art\. 3a\(3\)/]) assert.match(s, w);
+  const d = T.de.zones[0].specific;
+  for (const w of [/angemeldet/, /genehmigt/, /Freigabe/, /Funk/, /Anweisungen befolgen/, /abbrechen/, /Art\. 3a Abs\. 3/]) assert.match(d, w);
+});
+
+test('Zone 4: einheitlich „above 120 m“ / „über 120 m“, nie „from 120 m“', () => {
+  assert.match(T.en.ruleZ4, /above 120 m/);
+  assert.doesNotMatch(T.en.ruleZ4, /from 120 m/);
+  assert.match(T.de.ruleZ4, /über 120 m/);
+  assert.doesNotMatch(T.de.ruleZ4, /von 120 m/);
+});
+
+test('tableLead nennt den Gesetzesnamen und Artikel 3a', () => {
+  assert.match(T.en.tableLead, /Article references without a law name/);
+  assert.match(T.en.tableLead, /Regeling zonering onbemande luchtvaartuigen/);
+  assert.match(T.en.tableLead, /3a/);
+  assert.match(T.de.tableLead, /Regeling zonering onbemande luchtvaartuigen/);
+  assert.match(T.de.tableLead, /3a/);
+});
+
+test('Quellenliste: Hinweis „Sprache oder Art“, GoDrone als interaktive Karte', () => {
+  assert.match(T.en.srcLead, /Language or type of the source in brackets/);
+  assert.match(T.de.srcLead, /Sprache oder Art der Quelle in Klammern/);
+  assert.match(T.en.srcListHtml, /GoDrone map<\/a> \(interactive map\)/);
+  assert.match(T.de.srcListHtml, /GoDrone-Karte<\/a> \(interaktive Karte\)/);
+});
+
+test('Zone 2A, spezielle Kategorie: kein Plan an LVNL, keine Freigabe, kein Funk, unter 45 m', () => {
+  for (const s of [T.en.ruleZ2A, T.en.zones[1].specific]) {
+    assert.match(s, /no flight plan to LVNL/);
+    assert.match(s, /no clearance/);
+    assert.match(s, /no radio contact/);
+    assert.match(s, /below 45 m/);
+    assert.match(s, /zone 2B/);
+  }
+  assert.match(T.de.ruleZ2A, /kein Flugplan an LVNL/);
+  assert.match(T.de.zones[1].specific, /unter 45 m/);
+});
+
+test('Grafik: Startbahn liegt vollständig in Zone 1 und im CTR-Rahmen; Legende nennt die Einseitigkeit', () => {
+  const svg = M.sceneSvg(T.en);
+  const rect = (cls) => {
+    const out = [];
+    for (const m of svg.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" class="([^"]*)"/g)) {
+      if (m[5] === cls) out.push({ x: +m[1], y: +m[2], w: +m[3], h: +m[4] });
+    }
+    return out;
+  };
+  const rwy = rect('rwy')[0], ctr = rect('ctr')[0], z1 = rect('zr')[0];
+  assert.ok(rwy && ctr && z1, 'rwy/ctr/zr fehlen');
+  assert.ok(rwy.x >= ctr.x, 'Startbahn ragt links aus dem CTR-Rahmen');
+  assert.ok(rwy.x >= z1.x && rwy.x + rwy.w <= z1.x + z1.w, 'Startbahn nicht vollständig in Zone 1');
+  assert.ok(rwy.y + rwy.h <= z1.y + z1.h + 0.01 && rwy.y >= z1.y, 'Startbahn nicht in der Höhe von Zone 1');
+  assert.match(T.en.legendHtml, /one side of the control zone/);
+  assert.match(T.de.legendHtml, /eine Seite der Kontrollzone/);
+});
+
+test('HTML: Tabelle, Regelkarten und Grafik entsprechen tableHtml/cardsHtml/sceneSvg von T.en', () => {
+  const tbl = html.match(/id="zone-table">([\s\S]*?)<\/table>/);
+  const crd = html.match(/id="cards">([\s\S]*?)<\/div>\s*<\/section>/);
+  const scn = html.match(/id="scene-card">([\s\S]*?)<\/div>\s*<ul class="legend"/);
+  assert.ok(tbl && crd && scn, 'Container nicht gefunden');
+  assert.equal(norm(tbl[1]), norm(M.tableHtml(T.en)));
+  assert.equal(norm(crd[1]), norm(M.cardsHtml(T.en)));
+  assert.equal(norm(scn[1]), norm(M.sceneSvg(T.en)));
+});
+
+test('Escaping: Werte mit Anführungszeichen brechen weder data-label noch aria-label', () => {
+  const evil = json(T.en);
+  evil.thOpen = 'Open "quoted" <b>&';
+  evil.thZone = 'Z"one';
+  evil.thSpecific = 'S"p';
+  evil.thLost = 'L"o';
+  evil.sceneAria = 'Cross "section" & <x>';
+  const tbl = M.tableHtml(evil);
+  const labels = [...tbl.matchAll(/ data-label="([^"]*)"/g)].map(m => m[1]);
+  assert.equal(labels.length, 20);
+  assert.ok(labels.includes('Open &quot;quoted&quot; &lt;b&gt;&amp;'));
+  assert.ok(labels.includes('Z&quot;one'));
+  const svg = M.sceneSvg(evil);
+  const aria = svg.match(/aria-label="([^"]*)"/);
+  assert.equal(aria[1], 'Cross &quot;section&quot; &amp; &lt;x&gt;');
 });
