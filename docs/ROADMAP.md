@@ -252,3 +252,13 @@ Offene Ideen und geplante Verbesserungen. Kein festes Datum; Priorität nach Bed
 - [ ] **Island: EWR-Rechtslage belegen.** Island gehört zum EWR, nicht zur EU; amtlich belegen, ob und in welcher Form EU-Drohnenrecht dort gilt, bevor die App Regeln dazu nennt.
 - [ ] **Island: Flugplätze nicht mehr am Namen erkennen.** Die 13 gelben Flugplatz-Zonen werden am Namen („flugvöllur“) erkannt; eine Quelle mit echter Typangabe würde das ersetzen. Höhen liefert die Quelle nicht.
 - [ ] **Liechtenstein: Zusatzebenen und eigene Vorschriften.** Die Variante hat keine Zusatzebenen und erklärt keine liechtensteinischen Vorschriften; die Zonentexte kommen vom BAZL.
+
+## Adresssuche (v26.12.126.0)
+
+- [ ] **Eigener Geocoder-Server oder Schlüssel-Dienst als dritte Stufe.** Alle Nutzer teilen sich über die Function `geocode` eine Absenderadresse bei Photon und Nominatim, und die Nominatim-Drossel gilt je Function-Instanz, nicht global; Tippvorschläge hängen allein an Photon. Ein eigener Geocoder oder ein Dienst mit Schlüssel würde beides entlasten.
+- [ ] **Abzeichen mit Kreis statt Region, wenn die Region schon in der Zeile steht.** Das Abzeichen wiederholt teils die Region, die schon in der Detailzeile steht.
+- [ ] **Sichtprüfung Dunkelmodus der Vorschlagsliste.** Die Liste wurde bei 375 px und 1024 px im hellen Modus geprüft, den Dunkelmodus hat bisher niemand gesehen.
+- [ ] **Nominatim-Pfad und Rückwärtssuche im echten Betrieb prüfen.** Beides ist bisher nur per Test erprobt.
+- [ ] **Gesamtfrist auch für Tippvorschläge.** Die Gesamtfrist von 15 Sekunden gilt nur für „Prüfen“.
+- [ ] **„Nicht gefunden“ statt „gestört“ klären.** Hat die Function Nominatim schon erfolglos versucht und Photon antwortet direkt leer, meldet die App „nicht gefunden“ statt „gestört“.
+- [ ] **Spanisch und Polnisch bei Photon.** Photon kennt nur de, en, fr; Spanisch und Polnisch bekommen englische Ortsnamen.
