@@ -311,7 +311,7 @@ test('reverse: Photon-Ausfall → Nominatim /reverse; Photon ohne Treffer → le
 test('Trefferformat: Haus ohne Eigennamen', async () => {
   globalThis.fetch = reply(photon(feat(HOUSE, 11.58, 48.15)));
   const h = (await call({ q: 'Geschwister', country: 'de' })).body.results[0];
-  assert.deepEqual(h, { name: 'Geschwister-Scholl-Platz 1', detail: 'Maxvorstadt · München · Bayern', postal: 'Geschwister-Scholl-Platz 1, 80539 München', lat: 48.15, lon: 11.58, kind: 'house', cc: 'DE', hint: '' });
+  assert.deepEqual(h, { name: 'Geschwister-Scholl-Platz 1', detail: 'Maxvorstadt · München · Bayern', postal: 'Geschwister-Scholl-Platz 1, 80539 München', lat: 48.15, lon: 11.58, kind: 'house', cc: 'DE', hint: '', city: 'München', region: 'Bayern' });
 });
 
 test('Trefferformat: POI mit Eigennamen — Straße zuerst im detail', async () => {
@@ -326,7 +326,7 @@ test('Trefferformat: POI mit Eigennamen — Straße zuerst im detail', async () 
 test('Trefferformat: Straße und Ort; Land nur bei fremdem Ländercode', async () => {
   globalThis.fetch = reply(photon(feat(STREET, 13.35, 52.48), feat(CITY, 11.57, 48.14)));
   const [s, c] = (await call({ q: 'Hauptstr', country: 'de' })).body.results;
-  assert.deepEqual(s, { name: 'Hauptstraße', detail: 'Schöneberg · Berlin', postal: 'Hauptstraße, 10827 Berlin', lat: 52.48, lon: 13.35, kind: 'street', cc: 'DE', hint: '' });
+  assert.deepEqual(s, { name: 'Hauptstraße', detail: 'Schöneberg · Berlin', postal: 'Hauptstraße, 10827 Berlin', lat: 52.48, lon: 13.35, kind: 'street', cc: 'DE', hint: '', city: 'Berlin', region: 'Berlin' });
   assert.equal(c.kind, 'place');
   assert.equal(c.detail, 'Bayern');
   assert.equal(c.postal, '');
@@ -341,8 +341,9 @@ test('Trefferformat: Kappung auf 120 Zeichen, nur definierte Felder, Fremdfelder
   const long = 'A'.repeat(300);
   globalThis.fetch = reply(photon(feat({ ...CITY, name: long, state: long, secret: 'x', extent: [1, 2, 3, 4], osm_id: 5 }, 11.5, 48.1)));
   const h = (await call({ q: 'xxx', country: 'de' })).body.results[0];
-  assert.deepEqual(Object.keys(h), ['name', 'detail', 'postal', 'lat', 'lon', 'kind', 'cc', 'hint']);
-  for (const k of ['name', 'detail', 'postal', 'kind', 'cc', 'hint']) assert.equal(typeof h[k], 'string');
+  assert.deepEqual(Object.keys(h), ['name', 'detail', 'postal', 'lat', 'lon', 'kind', 'cc', 'hint', 'city', 'region']);
+  for (const k of ['name', 'detail', 'postal', 'kind', 'cc', 'hint', 'city', 'region']) assert.equal(typeof h[k], 'string');
+  assert.equal(h.region.length, 120);
   assert.equal(h.name.length, 120);
   assert.ok(h.detail.length <= 120);
   assert.ok(!/secret|extent|osm_id/.test(JSON.stringify(h)));
@@ -364,7 +365,7 @@ test('Nominatim-Abbildung: POI, Straße, Ort, Haus (ohne Eigennamen) und Land', 
   const r = await call({ q: 'xxx yyy', country: 'de', mode: 'search' });
   const [poi, str, city] = r.body.results;
   assert.deepEqual(r.body.results.length, 3);
-  assert.deepEqual(poi, { name: 'Brandenburger Tor', detail: 'Pariser Platz 1 · Mitte · Berlin', postal: 'Pariser Platz 1, 10117 Berlin', lat: 52.5163, lon: 13.3777, kind: 'poi', cc: 'DE', hint: '' });
+  assert.deepEqual(poi, { name: 'Brandenburger Tor', detail: 'Pariser Platz 1 · Mitte · Berlin', postal: 'Pariser Platz 1, 10117 Berlin', lat: 52.5163, lon: 13.3777, kind: 'poi', cc: 'DE', hint: '', city: 'Berlin', region: 'Berlin' });
   assert.equal(str.kind, 'street');
   assert.equal(city.kind, 'place');
   assert.equal(city.detail, 'Bayern');
@@ -407,7 +408,7 @@ test('Mehrdeutigkeit: Hinweis erscheint in der Antwort; Akzente/Großschreibung 
     feat({ ...CITY, name: 'MULLHEIM', state: 'Bayern', county: 'Allgäu' }, 10.4, 47.9)));
   const r = await call({ q: 'Müllheim', country: 'de' });
   assert.deepEqual(r.body.results.map(h => h.hint), ['Baden-Württemberg', 'Bayern']);
-  assert.deepEqual(Object.keys(r.body.results[0]), ['name', 'detail', 'postal', 'lat', 'lon', 'kind', 'cc', 'hint']);
+  assert.deepEqual(Object.keys(r.body.results[0]), ['name', 'detail', 'postal', 'lat', 'lon', 'kind', 'cc', 'hint', 'city', 'region']);
 });
 
 test('Dubletten: gleicher name/detail und gleiche auf 3 Stellen gerundete Koordinaten → ein Treffer', async () => {
@@ -428,10 +429,24 @@ test('Exporte: photonToHit/nominatimToHit/markAmbiguous/hitDisplayName; Block-Ma
   assert.ok(!/\bBuffer\b/.test(block));
 });
 
-test('hitDisplayName: Name + erste zwei detail-Teile', () => {
-  assert.equal(fn.hitDisplayName({ name: 'Brandenburger Tor', detail: 'Pariser Platz 1 · Mitte · Berlin' }), 'Brandenburger Tor, Pariser Platz 1, Mitte');
-  assert.equal(fn.hitDisplayName({ name: 'München', detail: 'Bayern' }), 'München, Bayern');
-  assert.equal(fn.hitDisplayName({ name: 'Ort', detail: '' }), 'Ort');
+test('hitDisplayName: name, city, region ohne leere Teile und Dubletten', () => {
+  assert.equal(fn.hitDisplayName({ name: 'Brandenburger Tor', city: 'Berlin', region: 'Berlin' }), 'Brandenburger Tor, Berlin');
+  assert.equal(fn.hitDisplayName({ name: 'München', city: 'München', region: 'Bayern' }), 'München, Bayern');
+  assert.equal(fn.hitDisplayName({ name: 'Ort', city: '', region: '' }), 'Ort');
+  assert.equal(fn.hitDisplayName({ name: 'MÜNCHEN', city: 'München', region: '' }), 'MÜNCHEN');
+});
+
+test('city/region: aus Photon und Nominatim, POI-Anzeigename enthält die Stadt, Kappung auf 120 Zeichen', () => {
+  const lmu = fn.photonToHit({ name: 'LMU', osm_key: 'amenity', street: 'Geschwister-Scholl-Platz', housenumber: '1', city: 'München', state: 'Bayern', countrycode: 'DE' }, [11.58, 48.15], 'DE');
+  assert.equal(lmu.city, 'München'); assert.equal(lmu.region, 'Bayern');
+  assert.equal(fn.hitDisplayName(lmu), 'LMU, München, Bayern');
+  const v = fn.photonToHit({ name: 'Dorf', village: 'x', type: 'city', osm_key: 'place', town: 'T'.repeat(300), state: 'S', countrycode: 'DE' }, [1, 1], 'DE');
+  assert.equal(v.city.length, 120);
+  const t = fn.photonToHit({ name: 'X', type: 'city', village: 'Weiler', state: 5, countrycode: 'DE' }, [1, 1], 'DE');
+  assert.equal(t.city, 'Weiler'); assert.equal(t.region, '5');
+  const n = fn.nominatimToHit({ lat: '1', lon: '1', name: 'Rathaus', category: 'amenity', address: { municipality: 'Gemeinde', state: 'Bayern', country_code: 'de' } }, 'DE');
+  assert.equal(n.city, 'Gemeinde'); assert.equal(n.region, 'Bayern');
+  assert.equal(fn.markAmbiguous([lmu])[0].city, 'München');
 });
 
 test('photonToHit: ungültige Koordinaten und fehlender Name → null', () => {

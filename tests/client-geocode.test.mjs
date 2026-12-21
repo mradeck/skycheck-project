@@ -29,7 +29,7 @@ const mapBlock = (() => {
 // fetchImpl(url, opts) ersetzt das globale fetch; COUNTRY/LANG wie in der deutschen Variante.
 // Ohne `fn` ist die eigene Function nicht erreichbar (Netzfehler) → die direkte Kette läuft wie bisher.
 // Mit `fn` (Funktion url → Antwort) beantwortet sie Anfragen an /.netlify/functions/geocode.
-function env(fetchImpl, timeoutMs = 6000, fn = null) {
+function env(fetchImpl, timeoutMs = 6000, fn = null, totalMs = 15000) {
   const code = `
     const COUNTRY = 'de', LANG = 'de';
     const COUNTRY_BBOX = { de: '5.5,47.2,15.5,55.1' };
@@ -41,6 +41,9 @@ function env(fetchImpl, timeoutMs = 6000, fn = null) {
     const GEOCODE_TIMEOUT_MS = ${timeoutMs};
     const GEOCODE_FN_TIMEOUT_MS = { search: ${timeoutMs}, suggest: ${timeoutMs}, reverse: ${timeoutMs} };
     const NOMINATIM_GAP_MS = 5;
+    const GEOCODE_TOTAL_MS = ${totalMs};
+    ${grabLine(/const REVERSE_CACHE_MAX = [^\n]*/)}
+    const _revCache = new Map();
     ${mapBlock}
     ${grab('safeFetch')}
     ${grab('geocodeViaFunction')}
@@ -68,8 +71,8 @@ const nominatimBody = [{ lat: '48.1371', lon: '11.5754', name: 'Marienplatz', di
 // Hängender Dienst: antwortet nie, bricht aber beim Abort-Signal ab (wie das echte fetch).
 const hang = (url, opts) => new Promise((_, rej) => opts.signal.addEventListener('abort', () => rej(new Error('aborted'))));
 // Erwartete Treffer im neuen Format
-const HIT_PHOTON = { name: 'Marienplatz', detail: 'München · Bayern', postal: '', lat: 48.1373, lon: 11.5755, kind: 'other', cc: 'DE', hint: '' };
-const HIT_NOMI = { name: 'Marienplatz', detail: 'München · Bayern', postal: '', lat: 48.1371, lon: 11.5754, kind: 'other', cc: '', hint: '' };
+const HIT_PHOTON = { name: 'Marienplatz', detail: 'München · Bayern', postal: '', lat: 48.1373, lon: 11.5755, kind: 'other', cc: 'DE', hint: '', city: 'München', region: 'Bayern' };
+const HIT_NOMI = { name: 'Marienplatz', detail: 'München · Bayern', postal: '', lat: 48.1371, lon: 11.5754, kind: 'other', cc: '', hint: '', city: 'München', region: 'Bayern' };
 
 test('geocode: Photon-Treffer (Function nicht erreichbar → direkt), aufs Land gefiltert, Nominatim wird nicht gefragt', async () => {
   const urls = [];
@@ -108,11 +111,46 @@ test('geocode: Photon-Ausfall (Netzfehler, 503, Zeitlimit) → Nominatim mit Lä
   }
 });
 
-test('geocode: Photon erreichbar ohne Treffer → leere Liste, kein Ausweichen', async () => {
+test('geocode: Photon erreichbar ohne Treffer → mit fallback fragt die direkte Kette Nominatim, ohne fallback nie', async () => {
   const urls = [];
-  const { geocode } = env(async u => { urls.push(u); return json({ features: [] }); });
-  assert.deepEqual((await geocode('xyzxyz', { fallback: true })).results, []);
+  const { geocode } = env(async u => { urls.push(u); return u.includes('nominatim') ? json(nominatimBody) : json({ features: [] }); });
+  const r = await geocode('xyzxyz', { fallback: true });
+  assert.deepEqual(r, { provider: 'nominatim', via: 'direct', results: [HIT_NOMI] });
+  assert.equal(urls.length, 2);
+  urls.length = 0;
+  assert.deepEqual((await geocode('xyzxyz')).results, []);
   assert.equal(urls.length, 1);
+  assert.ok(!urls[0].includes('nominatim'));
+});
+
+test('geocode: hat die Function Nominatim schon versucht (502 mit tried), fragt die direkte Kette nur Photon', async () => {
+  const urls = [];
+  const fn = async () => json({ error: 'upstream_unavailable', tried: ['photon', 'nominatim'] }, false, 502);
+  const a = env(async u => { urls.push(u); return json({ features: [] }); }, 6000, fn);
+  assert.deepEqual((await a.geocode('xyzxyz', { fallback: true })).results, []);
+  assert.equal(urls.length, 1);
+  assert.ok(urls[0].startsWith('https://photon'));
+  urls.length = 0;
+  const b = env(async u => { urls.push(u); throw new TypeError('x'); }, 6000, fn);
+  await assert.rejects(b.geocode('xyzxyz', { fallback: true }));
+  assert.equal(urls.length, 1);
+  // Function ohne tried (Netzfehler): Nominatim bleibt erlaubt
+  urls.length = 0;
+  const c = env(async u => { urls.push(u); return u.includes('nominatim') ? json(nominatimBody) : json({ features: [] }); }, 6000, async () => json({}, false, 502));
+  assert.equal((await c.geocode('xyzxyz', { fallback: true })).provider, 'nominatim');
+});
+
+test('geocode: Gesamtfrist – danach wird nichts Weiteres begonnen, laufende Anfragen brechen ab, geocode wirft', async () => {
+  const urls = [];
+  const slow = (u, o) => { urls.push(u); return hang(u, o); };
+  const e = env(slow, 6000, slow, 60);
+  const t0 = Date.now();
+  await assert.rejects(e.geocode('Marienplatz', { fallback: true }), /Gesamtfrist/);
+  assert.ok(Date.now() - t0 < 500);
+  assert.equal(urls.length, 1);                     // die Function hing bis zur Frist, danach keine direkte Anfrage mehr
+  // Tippvorschläge kennen die Gesamtfrist nicht
+  const sug = env(slow, 200, slow, 20);
+  await assert.rejects(sug.geocode('Marienplatz'), /^(?!.*Gesamtfrist)/);
 });
 
 test('geocode: beide Dienste ausgefallen → Fehler (Aufrufer zeigt die Meldung)', async () => {
@@ -124,11 +162,11 @@ test('geocode: Nominatim-Einträge ohne gültige Koordinaten entfallen, Name nic
   const body = [{ lat: 'x', lon: '1', name: 'A' }, { lat: '52.5', lon: '13.4', name: 'Berlin', address: { city: 'Berlin', state: 'Berlin' } }];
   const { geocode } = env(async u => u.includes('nominatim') ? json(body) : json({}, false, 500));
   const r = await geocode('Berlin', { fallback: true });
-  assert.deepEqual(r.results, [{ name: 'Berlin', detail: '', postal: '', lat: 52.5, lon: 13.4, kind: 'other', cc: '', hint: '' }]);
+  assert.deepEqual(r.results, [{ name: 'Berlin', detail: '', postal: '', lat: 52.5, lon: 13.4, kind: 'other', cc: '', hint: '', city: 'Berlin', region: 'Berlin' }]);
 });
 
 // ── Reihenfolge Function → direkte Kette ─────────────────────────────────────
-const fnHit = { name: 'Marienplatz', detail: 'München · Bayern', postal: '', lat: 48.1373, lon: 11.5755, kind: 'place', cc: 'DE', hint: '' };
+const fnHit = { name: 'Marienplatz', detail: 'München · Bayern', postal: '', lat: 48.1373, lon: 11.5755, kind: 'place', cc: 'DE', hint: '', city: 'München', region: 'Bayern' };
 
 test('geocode: eigene Function zuerst; Parameter country/lang/mode/q, Antwort mit provider und via', async () => {
   const calls = [];
@@ -264,6 +302,119 @@ test('reverseGeocode: kein Treffer (Function oder Photon) → Koordinatentext', 
   assert.equal(await ph.reverseGeocode(48.1234, 11.5678), '48.1234, 11.5678');
 });
 
+test('geocodeViaFunction: Textfelder nur als Zeichenketten (sonst leer), auf 120 gekappt; lat/lon im gültigen Bereich', async () => {
+  const bad = [
+    { ...fnHit, name: 'Ok', lat: 91 }, { ...fnHit, name: 'Ok', lon: -181 }, { ...fnHit, name: 'Ok', lat: '48.1' }, { ...fnHit, name: 5 },
+    { ...fnHit, name: 'Ok', detail: { x: 1 }, postal: ['a'], city: 7, region: null, cc: 5, kind: 9, hint: true },
+    { ...fnHit, name: 'N'.repeat(300), detail: 'D'.repeat(300), city: 'C'.repeat(300), region: 'R'.repeat(300) },
+  ];
+  const { geocodeViaFunction } = env(async () => json({}), 6000, async () => json({ provider: 'photon', results: bad }));
+  const r = (await geocodeViaFunction({ q: 'x' }, 'suggest')).results;
+  assert.equal(r.length, 2);
+  assert.deepEqual(r[0], { name: 'Ok', detail: '', postal: '', lat: fnHit.lat, lon: fnHit.lon, kind: 'other', cc: '', hint: '', city: '', region: '' });
+  for (const k of ['name', 'detail', 'city', 'region']) assert.equal(r[1][k].length, 120, k);
+});
+
+test('geocodeViaFunction: 502 trägt die Liste tried am Fehler', async () => {
+  const { geocodeViaFunction } = env(async () => json({}), 6000, async () => json({ error: 'upstream_unavailable', tried: ['photon', 'nominatim', 5] }, false, 502));
+  await assert.rejects(geocodeViaFunction({ q: 'x' }, 'search'), e => JSON.stringify(e.tried) === '["photon","nominatim"]');
+});
+
+test('reverseGeocode: Koordinaten auf 5 Stellen gerundet, Speicher nur für Treffer, höchstens 50 Einträge, Schlüssel mit Sprache', async () => {
+  const calls = [];
+  const e = env(async () => json({}), 6000, async u => { calls.push(new URL(u, 'http://x').searchParams); return json({ provider: 'photon', results: [fnHit], tried: ['photon'] }); });
+  assert.equal(await e.reverseGeocode(48.1234567, 11.5678912), 'Marienplatz, München, Bayern');
+  assert.equal(calls[0].get('lat'), '48.12346'); assert.equal(calls[0].get('lon'), '11.56789');
+  await e.reverseGeocode(48.123461, 11.567891);               // rundet auf denselben Punkt → aus dem Speicher
+  assert.equal(calls.length, 1);
+  for (let i = 0; i < 60; i++) await e.reverseGeocode(40 + i / 1000, 10);
+  assert.equal(calls.length, 61);
+  await e.reverseGeocode(40.059, 10);                         // jüngster Eintrag noch da
+  assert.equal(calls.length, 61);
+  await e.reverseGeocode(40.0, 10);                           // ältester ist verdrängt
+  assert.equal(calls.length, 62);
+  // kein Treffer wird nicht gespeichert
+  let n = 0;
+  const empty = env(async () => json({}), 6000, async () => { n++; return json({ provider: 'photon', results: [], tried: ['photon'] }); });
+  await empty.reverseGeocode(1, 2); await empty.reverseGeocode(1, 2);
+  assert.equal(n, 2);
+  // Fehler werden nicht gespeichert
+  let m = 0;
+  const bad = env(async () => { m++; return json({}, false, 502); });
+  await assert.rejects(bad.reverseGeocode(1, 2)); await assert.rejects(bad.reverseGeocode(1, 2));
+  assert.equal(m, 2);
+});
+
+// ── Eingabe-Handler und doCheck auf Handler-Ebene ────────────────────────────
+function handlerEnv({ geocodeImpl, places = [] }) {
+  const a = html.indexOf('    function renderHits(g) {');
+  const b = html.indexOf("    $sugs.addEventListener('click'");
+  assert.ok(a > 0 && b > a);
+  const log = { history: 0, hint: 0, place: 0, html: [], open: false, timers: [] };
+  const handlers = {};
+  const $input = { value: '', addEventListener: (t, f) => { handlers[t] = f; } };
+  const $sugs = { _h: '', set innerHTML(v) { this._h = v; log.html.push(v); }, get innerHTML() { return this._h; }, classList: { add: () => { log.open = true; }, remove: () => { log.open = false; } } };
+  const S = { lat: 1, lon: 1 };
+  const code = `
+    ${a >= 0 ? html.slice(a, b) : ''}
+    return { handlers: null };`;
+  const setTimeoutFake = (fn, ms) => { log.timers.push({ fn, ms }); return log.timers.length; };
+  const build = new Function('$input', '$sugs', 'S', 'geocode', 'showHistory', 'detectPlaces', 'hintHtml', '_t', 'centerItemHtml', 'sugHitHtml', 'sugSrcHtml', 'setTimeout', 'clearTimeout', code);
+  build($input, $sugs, S, geocodeImpl, () => { log.history++; }, async () => { log.place++; return places; },
+    t => { log.hint++; return t; }, k => k, () => '', h => `<hit ${h.name}>`, () => '<src>', setTimeoutFake, () => { });
+  return { type: async v => { $input.value = v; handlers.input(); }, log, $sugs };
+}
+
+test('Eingabe-Handler: Kürzen unter 3 Zeichen bei laufender Abfrage → Verlauf, kein Fehlerhinweis, keine Ortssuche', async () => {
+  let aborted = false, release;
+  const geocodeImpl = (q, { signal }) => new Promise((res, rej) => { signal.addEventListener('abort', () => { aborted = true; rej(new Error('aborted')); }); release = res; });
+  const h = handlerEnv({ geocodeImpl, places: [{ name: 'X', lat: 1, lon: 1 }] });
+  await h.type('Mün');
+  const t = h.log.timers[0];
+  const running = t.fn();                       // Entprellung abgelaufen, Abfrage läuft
+  await h.type('Mü');                           // Kürzen
+  await running;
+  assert.ok(aborted);
+  assert.equal(h.log.history, 1);
+  assert.equal(h.log.hint, 0);                  // kein Hinweis geoNoSuggest
+  assert.equal(h.log.place, 0);                 // kein detectPlaces-Abruf
+  assert.deepEqual(h.log.html, []);
+});
+
+test('Eingabe-Handler: gelungene Abfrage zeigt Treffer und Fußzeile; Fehler ohne Abbruch zeigt Hinweis und Ortsvorschläge', async () => {
+  const ok = handlerEnv({ geocodeImpl: async () => ({ provider: 'photon', via: 'function', results: [{ name: 'A' }, { name: 'B' }] }) });
+  await ok.type('Marien'); await ok.log.timers[0].fn();
+  assert.equal(ok.log.html[0], '<hit A><hit B><src>');
+  const down = handlerEnv({ geocodeImpl: async () => { throw new Error('down'); }, places: [] });
+  await down.type('Marien'); await down.log.timers[0].fn();
+  assert.equal(down.log.hint, 1); assert.equal(down.log.place, 1);
+});
+
+function doCheckEnv(g) {
+  const log = { rescue: [], hits: 0, check: 0, hist: 0, load: 0, hide: 0 };
+  const S = { lat: null, lon: null, name: '' };
+  const $input = { value: 'Neustadt' };
+  const code = `let acTimer = null, acSeq = 0, acCtrl = null;\n${grab('doCheck')}\nreturn doCheck;`;
+  const f = new Function('$input', 'S', 'geocode', 'showLoad', 'hideLoad', 'showRescue', 'renderHits', 'saveToHistory', 'runCheck', 'hitDisplayName', 'learnCenter', 'clearTimeout', 'console',
+    code)($input, S, async () => g, () => { log.load++; }, () => { log.hide++; }, async (q, k) => { log.rescue.push(k); }, () => { log.hits++; },
+    () => { log.hist++; }, () => { log.check++; }, h => h.name, () => { }, () => { }, { warn() { } });
+  return { doCheck: f, log, S };
+}
+const hitOf = (name, hint = '') => ({ name, hint, lat: 48.1, lon: 11.5, detail: '', city: '', region: '' });
+
+test('doCheck: mehrdeutiger erster Treffer → Liste zur Auswahl, Sanduhr aus, keine Prüfung; eindeutig → sofort prüfen', async () => {
+  const amb = doCheckEnv({ provider: 'photon', via: 'function', results: [hitOf('Neustadt', 'Bayern'), hitOf('Neustadt', 'Hessen')] });
+  await amb.doCheck();
+  assert.equal(amb.log.hits, 1); assert.equal(amb.log.check, 0); assert.equal(amb.log.hist, 0);
+  assert.equal(amb.log.hide, 1); assert.equal(amb.S.lat, null);
+  const single = doCheckEnv({ provider: 'photon', via: 'function', results: [hitOf('Neustadt', 'Bayern')] });
+  await single.doCheck();
+  assert.equal(single.log.check, 1); assert.equal(single.log.hits, 0);
+  const plain = doCheckEnv({ provider: 'photon', via: 'function', results: [hitOf('Neustadt'), hitOf('Neustadt Nord')] });
+  await plain.doCheck();
+  assert.equal(plain.log.check, 1); assert.equal(plain.S.name, 'Neustadt');
+});
+
 // ── Block wortgleich mit der Function, gleiche Abbildung, gleiche Länder-Tabellen ───────────────
 const fnSrc = readFileSync(fileURLToPath(new URL('../netlify/functions/geocode.js', import.meta.url)), 'utf8');
 const blockOf = src => { const a = src.indexOf('/* [GEOCODE-MAP] */'), e = '/* [/GEOCODE-MAP] */'; return src.slice(a, src.indexOf(e) + e.length); };
@@ -297,7 +448,7 @@ test('GEOCODE-MAP: gleiche Eingaben ergeben im Client und in der Function diesel
   const na = nomi.map(x => client.nominatimToHit(x, 'DE')), nb = nomi.map(x => fnMod.nominatimToHit(x, 'DE'));
   assert.deepEqual(strip(na), strip(nb));
   assert.equal(client.hitDisplayName(a[0]), fnMod.hitDisplayName(b[0]));
-  assert.equal(client.hitDisplayName(a[0]), 'Marienplatz 8, Altstadt, München');
+  assert.equal(client.hitDisplayName(a[0]), 'Marienplatz 8, München, Bayern');
 });
 
 test('Länder-Tabellen: COUNTRY_BBOX/COUNTRY_CC in skycheck.html stimmen mit der Function überein', async () => {
@@ -328,10 +479,12 @@ test('Vorschlagszeile: zweizeilig, Fremdtext maskiert, Abzeichen nur bei hint, P
   const row = v.sugHitHtml(evil);
   assert.ok(!/<img|<b>|<i>/.test(row));
   assert.ok(row.includes('class="sug-item sug-hit"') && row.includes('class="sug-l1"') && row.includes('class="sug-l2"'));
-  assert.ok(row.includes('class="sug-badge"') && row.includes('aria-label="mehrere Orte dieses Namens"'));
+  assert.ok(row.includes('class="sug-badge"') && !row.includes('aria-label'));
+  assert.ok(row.includes('<span class="sug-sr"> (mehrere Orte dieses Namens)</span>'));   // Erklärung als versteckter Text
+  assert.ok(/class="sug-badge"[^>]*>&lt;i&gt;Hessen&lt;\/i&gt;<span/.test(row));   // sichtbar bleibt der Hinweis
   assert.ok(row.includes('title="A &quot;B&quot; &lt;c&gt;"'));
   assert.ok(row.includes('data-lat="48.1"') && row.includes('data-lon="11.5"'));
-  const plain = v.sugHitHtml({ ...evil, name: 'Marienplatz', detail: 'München · Bayern · Deutschland', postal: '', hint: '' });
+  const plain = v.sugHitHtml({ ...evil, name: 'Marienplatz', detail: 'München · Bayern · Deutschland', postal: '', hint: '', city: 'München', region: 'Bayern' });
   assert.ok(!plain.includes('sug-badge') && !plain.includes(' title='));
   assert.ok(plain.includes('data-name="Marienplatz, München, Bayern"'));
   assert.ok(!v.sugHitHtml({ ...evil, detail: '' }).includes('sug-l2'));
@@ -452,10 +605,11 @@ test('learnCenter: merkt die Ortsmitte der gefundenen Stadt, aber nur in der Nä
   await two.learnCenter('Freising, Bayern', 48.40, 11.75);                            // zweiteiliger Name
   assert.equal(two.getCenters()[0].name, 'Freising');
   await placeEnv('down').learnCenter('Marienplatz, München, Bayern', 48.1373, 11.5755);   // wirft nicht
-  const dist = placeEnv({ 'Altstadt': [], 'München': [MUC] });
-  await dist.learnCenter('Marienplatz 8, Altstadt, München', 48.1373, 11.5755);          // Ortsteil zuerst, dann der Ort
-  assert.deepEqual(dist.names, ['Altstadt', 'München']);
-  assert.equal(dist.getCenters()[0].name, 'München');
+  // Anzeigename eines POI: name, Stadt, Region → die Stadt (zweiter Teil) wird nachgeschlagen
+  const poi = placeEnv({ 'München': [MUC] });
+  await poi.learnCenter('LMU, München, Bayern', 48.1500, 11.5800);
+  assert.deepEqual(poi.names, ['München']);
+  assert.equal(poi.getCenters()[0].name, 'München');
 });
 
 test('Verdrahtung Ortsmitten: Klick merkt bzw. lernt, Autocomplete zeigt Ortsvorschläge bei Photon-Ausfall', () => {

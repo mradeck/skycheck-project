@@ -66,7 +66,7 @@ function gmMake(f, lat, lon, activeCc) {
   const detail = gmCap(parts.filter(p => { const n = gmNorm(p); if (!p || seen.has(n)) return false; seen.add(n); return true; }).join(' · '));
   const streetPart = kind === 'street' ? (street || name) : streetLine;
   const postal = (!streetPart && !postcode) ? '' : gmCap([streetPart, [postcode, city].filter(Boolean).join(' ')].filter(Boolean).join(', '));
-  return gmWithMeta({ name, detail, postal, lat, lon, kind, cc, hint: '' }, { state, county, postcode, district });
+  return gmWithMeta({ name, detail, postal, lat, lon, kind, cc, hint: '', city, region: state }, { state, county, postcode, district });
 }
 // Photon-Eigenschaften + Koordinaten [lon, lat] → Treffer oder null
 function photonToHit(properties, coords, activeCc) {
@@ -129,12 +129,17 @@ function markAmbiguous(hits) {
         if (v && group.every(o => o === h || gmNorm((o._m || {})[f]) !== gmNorm(v))) { hint = v; break; }
       }
     }
-    return gmWithMeta({ name: h.name, detail: h.detail, postal: h.postal, lat: h.lat, lon: h.lon, kind: h.kind, cc: h.cc, hint }, meta);
+    return gmWithMeta({ name: h.name, detail: h.detail, postal: h.postal, lat: h.lat, lon: h.lon, kind: h.kind, cc: h.cc, hint, city: h.city || '', region: h.region || '' }, meta);
   });
 }
-// Anzeigename für Suchfeld, Verlauf und Standortname: name + die ersten zwei Teile von detail
+// Anzeigename für Suchfeld, Verlauf und Standortname: name, city, region ohne leere Teile und Dubletten
 function hitDisplayName(hit) {
-  return [hit.name, ...String(hit.detail || '').split(' · ').filter(Boolean).slice(0, 2)].join(', ');
+  const seen = new Set(), out = [];
+  for (const v of [hit.name, hit.city, hit.region]) {
+    const t = gmCap(v), n = gmNorm(t);
+    if (t && !seen.has(n)) { seen.add(n); out.push(t); }
+  }
+  return out.join(', ');
 }
 /* [/GEOCODE-MAP] */
 exports.photonToHit = photonToHit;

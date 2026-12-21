@@ -38,7 +38,7 @@ Die Adresssuche soll Treffer so aufbereiten, dass man die richtige Adresse siche
 ## Trefferformat (Function und Browser-Kette identisch)
 
 ```
-{ name, detail, postal, lat, lon, kind, cc, hint }
+{ name, detail, postal, lat, lon, kind, cc, hint, city, region }
 ```
 
 - `name`: Hauptzeile. Adresse ohne Eigennamen: `Straße Hausnummer`. Objekt mit Eigennamen (POI): der Name. Ort: Ortsname.
@@ -47,12 +47,13 @@ Die Adresssuche soll Treffer so aufbereiten, dass man die richtige Adresse siche
 - `kind`: `house` | `street` | `place` | `poi` | `other` (aus Photon `type`/`osm_key`; Nominatim aus `addresstype`/`category`).
 - `cc`: Ländercode in Großbuchstaben oder `''`.
 - `hint`: nur bei Mehrdeutigkeit gesetzt (siehe unten), sonst `''`.
+- `city`: Ort (`city|town|village|municipality`), sonst `''`. `region`: Region (`state`), sonst `''`.
 - `lat`, `lon`: endliche Zahlen; Treffer ohne solche entfallen.
 - Alle Textfelder sind Zeichenketten, auf 120 Zeichen gekappt; die Function liefert nur diese Felder.
 
 **Mehrdeutigkeit:** Haben zwei oder mehr Treffer einer Antwort denselben `name` (ohne Groß-/Kleinschreibung und Akzente) und gleiche `kind`-Klasse, bekommt jeder als `hint` das erste Merkmal, das ihn von den anderen unterscheidet, in dieser Reihenfolge: Region (`state`), Kreis (`county`), PLZ, Ortsteil. Unterscheidet nichts, bleibt `hint` leer. Treffer, die in `name`, `detail` und auf 3 Nachkommastellen gerundeten Koordinaten übereinstimmen, werden zu einem zusammengefasst.
 
-**Anzeigename** (für Suchfeld, Verlauf, `S.name`, `learnCenter`): `name` + `, ` + die ersten zwei Teile von `detail` (wie bisher höchstens drei Teile).
+**Anzeigename** (für Suchfeld, Verlauf, `S.name`, `learnCenter`): `name`, `city`, `region`, ohne leere Teile und ohne Dubletten (bei `kind: 'place'` mit `name` = `city` also „München, Bayern“). Das ist wieder das alte Format (Name, Ort, Region); `learnCenter` bekommt damit die Stadt als zweiten Teil.
 
 ## Function `netlify/functions/geocode.js`
 
@@ -75,7 +76,7 @@ Ablauf:
 
 Antwort 200: `{ provider: 'photon' | 'nominatim', results: [...], tried: ['photon', 'nominatim'?] }` (höchstens 5 Treffer, im Länderfilter wie heute: nur wenn der Filter nichts übrig ließe, ungefiltert).
 - `Cache-Control: public, max-age=3600` für `suggest`/`search` mit Treffern, `max-age=300` bei leerer Liste, `reverse` `max-age=86400`. Ob zusätzlich ein Netlify-CDN-Cache-Header sinnvoll ist, klärt der Umsetzer anhand der aktuellen Netlify-Doku (Entscheidung des Umsetzers, im Bericht nennen).
-- Alle befragten Dienste ausgefallen: 502 `{ error: 'upstream_unavailable', tried }`, `no-store`.
+- Alle befragten Dienste ausgefallen: 502 `{ error: 'upstream_unavailable', tried }`, `no-store`. Das gilt bei `search` auch, wenn Photon leer antwortet und Nominatim gestört ist (`tried: ['photon','nominatim']`); nur ein sauber leeres Nominatim ergibt 200 mit leerer Liste.
 - Herkunftsschutz wie `webcams.js`: Ist eine `Origin`-Kopfzeile vorhanden und gehört sie nicht zu den neunzehn `skycheck-<cc>.netlify.app`, der Alt-Adresse oder localhost → 403 `forbidden_origin`, bevor ein Dienst gefragt wird. Kein `Access-Control-Allow-Origin` (nur same-origin).
 - Keine Protokollierung des Suchtexts.
 
@@ -83,13 +84,15 @@ Antwort 200: `{ provider: 'photon' | 'nominatim', results: [...], tried: ['photo
 
 - Neu `GEOCODE_URL = '/.netlify/functions/geocode'`, `GEOCODE_FN_TIMEOUT_MS = 9500` für `search`, `4500` für `suggest` und `reverse`.
 - Neu `geocodeViaFunction(q, mode)` → `{ provider, results }`; wirft bei Netzfehler, Nicht-2xx oder falscher Form (`results` keine Liste).
-- `geocode(q, { fallback })` bekommt die Reihenfolge: Function → bei Fehler direkte Kette (`geocodePhoton`; bei `fallback: true` danach `geocodeNominatim`). Liefert `{ provider, via: 'function' | 'direct', results }`. Eine Function-Antwort mit leerer Liste ist ein gültiges „nichts gefunden“ (keine zweite Runde direkt).
+- `geocode(q, { fallback })` bekommt die Reihenfolge: Function → bei Fehler direkte Kette (`geocodePhoton`; bei `fallback: true` danach `geocodeNominatim`, auch bei null Photon-Treffern). Hat die Function Nominatim schon versucht (502 mit `tried`), fragt die direkte Kette nur noch Photon. Tippvorschläge fragen Nominatim nie. Liefert `{ provider, via: 'function' | 'direct', results }`. Eine Function-Antwort mit leerer Liste ist ein gültiges „nichts gefunden“ (keine zweite Runde direkt).
+- **Gesamtfrist** `GEOCODE_TOTAL_MS = 15000` ab Beginn von `geocode(q, { fallback: true })`: danach wird kein weiterer Dienst begonnen, die laufende Anfrage bricht ab, `geocode` wirft, `doCheck` zeigt `showRescue(q, 'down')`.
+- **Robustheit der Function-Antwort:** Textfelder nur als Zeichenketten (sonst `''`), auf 120 Zeichen gekappt; `lat` in [-90, 90], `lon` in [-180, 180], sonst entfällt der Treffer.
 - `geocodePhoton` und `nominatimSearch` bilden auf das Trefferformat ab (gemeinsame reine Funktionen `photonToHit(properties, coords, activeCc)`, `nominatimToHit(item, activeCc)`, `markAmbiguous(hits)`, `hitDisplayName(hit)`; dieselbe Logik wie in der Function — die Function enthält eine eigene Kopie, ein Test vergleicht beide an gemeinsamen Beispielen).
-- `reverseGeocode`: Function → direkt Photon → Koordinaten als Text (wie heute).
-- Tippvorschläge: Entprellung 380 ms und Sequenz-Guard bleiben; zusätzlich bricht eine neue Eingabe die laufende Abfrage ab (`AbortController`).
-- Vorschlagszeile: `<strong>name</strong>` und darunter klein `detail`; ist `hint` gesetzt, ein Abzeichen mit dem Text aus `hint`; `postal` als `title` der Zeile. Alle Fremdtexte maskiert (`escapeHtml`). `data-name` = Anzeigename.
+- `reverseGeocode`: Function → direkt Photon → Koordinaten als Text (wie heute). Koordinaten werden auf 5 Nachkommastellen gerundet; ein kleiner Speicher (höchstens 50 Einträge, Schlüssel gerundeter Punkt + Sprache) hält nur erfolgreiche Treffer.
+- Tippvorschläge: Entprellung 380 ms und Sequenz-Guard bleiben (der Zähler zählt auch beim Kürzen unter 3 Zeichen); zusätzlich bricht eine neue Eingabe die laufende Abfrage ab (`AbortController`). Eine abgebrochene Abfrage zeigt keinen Fehlerhinweis.
+- Vorschlagszeile: `<strong>name</strong>` und darunter klein `detail`; ist `hint` gesetzt, ein Abzeichen mit dem Text aus `hint` (die Erklärung `geoAmbiguous` als visuell versteckter Zusatztext); `postal` als `title` der Zeile. Alle Fremdtexte maskiert (`escapeHtml`). `data-name` = Anzeigename.
 - Fußzeile der Vorschlagsliste (nicht anklickbar, `.sug-src`): „Quelle: Photon“ bzw. „Ausweichdienst: Nominatim“; bei `via: 'direct'` der Zusatz „(direkt)“. Neue i18n-Keys in fünf Sprachen: `geoSrc` (Funktion des Dienstnamens), `geoSrcFallback`, `geoSrcDirect`, `geoAmbiguous` (Text für `aria-label` des Abzeichens, z. B. „mehrere Orte dieses Namens“).
-- `doCheck` nutzt den ersten Treffer und `hitDisplayName`; leere Liste → `showRescue(q, 'notFound')`, Ausfall aller Wege → `showRescue(q, 'down')` (unverändert).
+- `doCheck` nutzt den ersten Treffer und `hitDisplayName`; hat der erste Treffer einen `hint` und gibt es mindestens zwei Treffer, zeigt es stattdessen die Treffer in der Vorschlagsliste (wie beim Tippen, mit Fußzeile), blendet die Sanduhr aus und wartet auf die Auswahl; leere Liste → `showRescue(q, 'notFound')`, Ausfall aller Wege → `showRescue(q, 'down')` (unverändert).
 - Quellen-Chips unverändert (Photon, Nominatim). Datenschutz-Abschnitt: ein Satz, dass der Suchtext über die SkyCheck-Function bei Netlify an Photon bzw. Nominatim geht (5 Sprachen, falls der Abschnitt übersetzt ist; sonst wie der Abschnitt heute).
 - CSP bleibt unverändert (`photon.komoot.io`, `nominatim.openstreetmap.org`, `geocoding-api.open-meteo.com` bleiben für die direkte Kette erlaubt).
 
