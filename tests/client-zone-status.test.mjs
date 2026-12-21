@@ -648,7 +648,7 @@ test('LIVE_NOTAM: Tabelle im Quelltext wie vereinbart (no, se, be nur auf Knopf;
   const m = html.match(/const LIVE_NOTAM = \{[\s\S]*?\n\s*\};/);
   assert.ok(m, 'LIVE_NOTAM nicht gefunden');
   const table = new Function(`${m[0]}; return LIVE_NOTAM;`)();
-  assert.deepEqual(Object.keys(table), ['no', 'se', 'be', 'ro']);
+  assert.deepEqual(Object.keys(table), ['no', 'se', 'be', 'ro', 'is']);
   assert.deepEqual(table.ro, { url: '/.netlify/functions/notam-ro', source: 'https://flightplan.romatsa.ro/init/drones', auto: true });
   assert.equal(table.no.url, '/.netlify/functions/notam-no');
   assert.equal(table.no.source, 'https://dronesoner.no/');
@@ -1008,11 +1008,11 @@ for (const country of ['no', 'se', 'be']) {
 }
 
 // ── Fix-Welle: Quellenangabe auf der Karte ────────────────────────────────────
-test('ZONE_ATTRIBUTION: genau die acht Snapshot-Länder; se nennt Lizenz-URL und „adapted"', () => {
+test('ZONE_ATTRIBUTION: genau die neun Snapshot-Länder; se nennt Lizenz-URL und „adapted"', () => {
   const m = html.match(/const ZONE_ATTRIBUTION = \{[^\n]*\};/);
   assert.ok(m, 'ZONE_ATTRIBUTION nicht gefunden');
   const table = new Function(`${m[0]}; return ZONE_ATTRIBUTION;`)();
-  assert.deepEqual(Object.keys(table).sort(), ['be', 'ee', 'fi', 'lu', 'nl', 'no', 'ro', 'se']);
+  assert.deepEqual(Object.keys(table).sort(), ['be', 'ee', 'fi', 'is', 'lu', 'nl', 'no', 'ro', 'se']);
   assert.ok(table.se.includes('https://creativecommons.org/licenses/by/4.0/'));
   assert.ok(table.se.includes('adapted'));
 });
