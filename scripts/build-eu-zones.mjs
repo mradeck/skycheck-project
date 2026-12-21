@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// SkyCheck — amtliche UAS-Geozonen (LU/NO/EE/SE/BE/NL/RO/FI/IS/BG) → kanonisches ED-269-Array.
+// SkyCheck — amtliche UAS-Geozonen (LU/NO/EE/SE/BE/NL/RO/FI/IS/BG/SI/SK) → kanonisches ED-269-Array.
 // Reine Transformation, kein Netzwerkzugriff. Aufruf:
 //   node scripts/build-eu-zones.mjs <lu|no|ee|be> <eingabedatei> <ausgabe.json> [--min N]
 //   node scripts/build-eu-zones.mjs se <eingabeverzeichnis> <ausgabe.json> [--min N]
@@ -8,7 +8,11 @@
 //   node scripts/build-eu-zones.mjs fi <eingabedatei> <ausgabe.json> [--min N]
 //   node scripts/build-eu-zones.mjs is <eingabedatei> <ausgabe.json> [--min N]
 //   node scripts/build-eu-zones.mjs bg <eingabeverzeichnis> <ausgabe.json> [--min N]
+//   node scripts/build-eu-zones.mjs si <eingabeverzeichnis> <ausgabe.json> [--min N]
+//   node scripts/build-eu-zones.mjs sk <eingabe.kml> <ausgabe.json> [--min N]
 //   node scripts/build-eu-zones.mjs nl-link <seite.html>   (gibt die Download-Adresse aus)
+//   node scripts/build-eu-zones.mjs si-urls                (je Zeile: <dateiname> <adresse>)
+//   node scripts/build-eu-zones.mjs sk-link <seite.html>   (gibt die ZIP-Adresse aus)
 // Schreibt <ausgabe.json> und daneben <ausgabe>.version (SHA-256 der Ausgabe).
 // Bei jedem Fehler: Exit-Code 1, die Ausgabedatei bleibt unverändert.
 import { readFileSync, writeFileSync, statSync } from 'node:fs';
@@ -17,7 +21,7 @@ import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 
 // Schutz gegen abgeschnittene Downloads (echte Größen 2026-10: LU 43, NO 1390, EE 241, SE ~390, BE 582).
-const MIN_ZONES = { lu: 20, no: 500, ee: 100, se: 250, be: 300, nl: 500, ro: 900, fi: 500, is: 100, bg: 500 };
+const MIN_ZONES = { lu: 20, no: 500, ee: 100, se: 250, be: 300, nl: 500, ro: 900, fi: 500, is: 100, bg: 500, si: 80, sk: 150 };
 // Reine Darstellungs-/Doppelfelder der EANS-Karte, die SkyCheck nicht braucht.
 const EE_DROP = ['strokeColor', 'fillColor', 'hidden', 'metaData', 'lower', 'lowerMeters',
   'upper', 'upperMeters', 'airspacetype', 'airspaceclass'];
@@ -217,16 +221,17 @@ export function buildSeZones(files, opts = {}) {
 
 // Liest die Dateien; fehlt eine oder ist sie leer/unlesbar → Abbruch (kein Teil-Snapshot).
 export function buildZonesFromDir(country, dir, opts = {}) {
-  if (country !== 'se' && country !== 'bg') throw new Error(`Verzeichnis-Eingabe nur für se und bg, nicht ${country}`);
-  const names = country === 'se' ? SE_FILES : BG_FILES;
+  if (country !== 'se' && country !== 'bg' && country !== 'si') throw new Error(`Verzeichnis-Eingabe nur für se, bg und si, nicht ${country}`);
+  const names = country === 'se' ? SE_FILES : country === 'si' ? SI_FILES : BG_FILES;
   const files = {};
   for (const name of names) {
     let text;
     try { text = readFileSync(join(dir, name), 'utf8'); }
     catch (e) { throw new Error(`Datei fehlt oder unlesbar: ${name}`); }
     if (!text.trim()) throw new Error(`Datei leer: ${name}`);
-    files[name.replace(/\.json$/, '').replace('uas_zones_ED318', 'ED318')] = text;
+    files[country === 'si' ? name : name.replace(/\.json$/, '').replace('uas_zones_ED318', 'ED318')] = text;
   }
+  if (country === 'si') return buildSiZones(files, opts);
   if (country === 'bg') return buildBgZones({ caa: files.VGeoCAAZonesPublic, atc: files.VGeoBULATSAZonesPublic }, opts);
   return buildSeZones(files, opts);
 }
@@ -688,6 +693,120 @@ export function buildBgZones(files, opts = {}) {
   return [...zones.filter(z => z.restriction !== 'PROHIBITED'), ...zones.filter(z => z.restriction === 'PROHIBITED')];
 }
 
+// ───────────────────────── Slowenien (CAA Slovenia, ArcGIS-FeatureServer) ─────────────────────────
+// Eingabe: Verzeichnis mit einer GeoJSON-Datei je Ebene (Dateinamen siehe SI_LAYERS). Die Ebenenliste ist fest
+// (Webmap „UAS GEO ZONES - May 2026“); „Pozidano“ (bebautes Gebiet, 189 789 Flächen) und FIR2 werden nicht geladen.
+// Kontaktfelder der Quelle (Personennamen, E-Mail, Telefon) werden bewusst nicht übernommen.
+const SI_BASE = 'https://services6.arcgis.com/1F2lR3M9nMUYDj5l/arcgis/rest/services/';
+const SI_QUERY = 'query?where=1%3D1&outFields=*&outSR=4326&f=geojson';
+const SI_WFL = 'UAS_GEO_ZONES___March_2022_WFL1';
+const SI_AUTHORITY = [{ name: 'CAA Slovenia', siteURL: 'https://caa.si/geografske-omejitve-za-uas.html' }];
+const SI_MAX_FEATURES = 2000;   // Seitenlimit des Dienstes: ein Treffer darüber hieße abgeschnittene Daten
+// Felder: name = Namensfelder (erstes nicht leeres), rs/re = Einstufungstext slowenisch/englisch,
+// es/ee = Ausnahme slowenisch/englisch, upper = Obergrenze in Metern AGL.
+export const SI_LAYERS = [
+  { key: 'NUKE', file: 'nuclear.json', service: SI_WFL, layer: 0, group: 'siProhibited', name: ['Naziv', 'Zone'], rs: 'UAS_omejitve', re: 'UAS_restrictions', es: 'Izjeme_posebna', ee: 'Exceptions_specific' },
+  { key: 'TES', file: 'tes.json', service: SI_WFL, layer: 8, group: 'siProhibited', name: ['Naziv', 'Subject'], rs: 'Omejitev', re: 'Restrict_', es: 'Izjema', ee: 'Exception' },
+  { key: 'MINE', file: 'mine.json', service: SI_WFL, layer: 7, group: 'siProhibited', name: ['Naziv', 'Subject'], rs: 'Omejitev', re: 'Restrict_', es: 'Izjema', ee: 'Exception' },
+  { key: 'TNP', file: 'triglav.json', service: SI_WFL, layer: 12, group: 'siProhibited', name: ['IME_ZNAMEN', 'Subject'], rs: 'UAS_omejitve', re: 'UAS_restriction', es: 'Izjeme_odprta_posebna_kat', ee: 'Exceptions_open_specific_cat' },
+  { key: 'ELES', file: 'eles.json', service: 'ELES_2023', layer: 0, group: 'siProhibited', name: ['NAZIV', 'SUBJECT'], rs: 'OMEJITEV', re: 'RESTRICT_', es: 'IZJEMA', ee: 'EXCEPTION' },
+  { key: 'KOPER', file: 'koper.json', service: 'Luka_Koper_25', layer: 0, group: 'siProhibited', name: ['Naziv', 'Subject'], rs: 'omejitev', re: 'Restric', es: 'Izjema', ee: 'Exempt' },
+  { key: 'SERMIN', file: 'sermin.json', service: 'GO_07_SERMIN', layer: 0, group: 'siProhibited', name: ['NAME', 'Naziv', 'Subject'], rs: 'omejitev', re: 'Restrict_', es: 'Izjema', ee: 'Exception' },
+  { key: 'SND', file: 'snd.json', service: 'GO_09_SND', layer: 0, group: 'siProhibited', name: ['NAZIV', 'SUBJECT'], rs: 'Omejitev', re: 'Restrict_', es: 'Izjema', ee: 'Exception' },
+  { key: 'URSIKS', file: 'ursiks.json', service: 'UAS_URSIKS', layer: 0, group: 'siProhibited', name: ['naziv', 'subject'], rs: 'omejitev', re: 'Restrict_', es: 'Izjema', ee: 'Exception', upper: ['Upper', 'Visina'] },
+  { key: 'PIS', file: 'pis.json', service: 'PIS_feb_23', layer: 0, group: 'siProhibited', name: ['Naziv', 'Subject'], rs: 'UAS_omejit', re: 'UAS_restri', es: 'Izjeme_za', ee: 'Exceptions' },
+  { key: 'CTR', file: 'ctr.json', service: 'CTR_WGS_24', layer: 0, group: 'siCtr', name: ['OBMOCJE', 'Subject'], rs: 'OMEJITEV', re: 'UAS_restriction2', es: 'Izjeme_obratuje', ee: 'Exceptions_oper' },
+  { key: 'IFR', file: 'airports-ifr.json', service: 'letalisca_IFR_jan23', layer: 0, group: 'siAirfield', name: ['LETALISCE', 'Subject'], rs: 'UAS_omejitve', re: 'UAS_restriction', es: 'Izjeme_deluje', ee: 'Exceptionsopen' },
+  { key: 'VFR', file: 'airports-vfr.json', service: 'letalisca_VFR_jan2023', layer: 0, group: 'siAirfield', name: ['letalisce', 'Subject'], rs: 'UAS_omejitve', re: 'UAS_restriction', es: 'Izjeme_odprta_posebna', ee: 'Exceptions_open_specific' },
+  { key: 'AFLD', file: 'airfields.json', service: 'airfields_WGS_jan23', layer: 0, group: 'siAirfield', name: ['Ime'], rs: 'UAS_omejit', re: 'UAS_restri', es: 'izjeme', ee: 'exceptions' },
+  { key: 'HELI', file: 'heliports.json', service: 'Heliports_May_24', layer: 0, group: 'siAirfield', name: ['Obmocje'], rs: 'UAS_omejitve', re: 'UAS_restriction', es: 'Izjeme', ee: 'Exceptions' },
+  { key: 'RSTA', file: 'restricted.json', service: SI_WFL, layer: 11, group: 'siNotam', name: ['IME'] },
+  { key: 'DNGR', file: 'danger.json', service: SI_WFL, layer: 10, group: 'siNotam', name: ['Naziv'] },
+  { key: 'MODEL', file: 'model.json', service: 'ModelarskeCone', layer: 0, group: 'siModel', name: ['Obmocje', 'Subject'], rs: 'Omejitve', re: 'Restrict_' },
+];
+export const SI_FILES = SI_LAYERS.map(l => l.file);
+const SI_LABEL = { NUKE: 'Nuclear power plant', TES: 'TEŠ power plant', MINE: 'Coal mine', TNP: 'National park', ELES: 'ELES', KOPER: 'Port of Koper', SERMIN: 'Petrol', SND: 'SND', URSIKS: 'URSIKS',
+  PIS: 'Public interest', CTR: 'CTR', IFR: 'Aerodrome', VFR: 'Aerodrome', AFLD: 'Airfield', HELI: 'Heliport', RSTA: 'Restricted area', DNGR: 'Danger area', MODEL: 'Model flying' };
+const SI_TEXT = {
+  siProhibited: 'Prohibited UAS zone. Flights are forbidden unless the exception in the official text applies (usually the prior approval of the operator).',
+  siCtr: 'Control zone. Drone flights are allowed up to 50 m above ground; above that only with the approval of air traffic control (specific category).',
+  siAirfield: 'Aerodrome zone. Flights are forbidden without the approval of the aerodrome operator.',
+  siNotam: 'Restricted or danger area. It closes the airspace only when activated by NOTAM; check the NOTAMs before flying.',
+  siModel: 'Model-flying zone. Conditions apply; see the official text.',
+};
+const SI_RESTRICTION = { siProhibited: 'PROHIBITED', siCtr: 'CONDITIONAL', siAirfield: 'REQ_AUTHORISATION', siNotam: 'CONDITIONAL', siModel: 'CONDITIONAL' };
+const SI_FORBIDDEN = /prepovedan|forbidden|prohibited/i;
+
+export function siUrls() {
+  return SI_LAYERS.map(l => `${l.file} ${SI_BASE}${l.service}/FeatureServer/${l.layer}/${SI_QUERY}`);
+}
+
+// Leerraum normalisieren, E-Mail-Adressen entfernen (Datenschutz).
+const cleanText = v => (typeof v === 'string' ? v : typeof v === 'number' && Number.isFinite(v) ? String(v) : '').replace(/[^\s@]+@[^\s@]+/g, '').replace(/\s+/g, ' ').trim();
+const firstText = (p, keys) => { for (const k of keys || []) { const t = cleanText(p[k]); if (t) return t; } return ''; };
+
+function siZones(layer, text) {
+  let d;
+  try { d = JSON.parse(String(text).replace(/^\uFEFF/, '')); } catch (e) { throw new Error(`si: ${layer.file} ist kein JSON`); }
+  const feats = Array.isArray(d && d.features) ? d.features : null;
+  if (!feats || !feats.length) throw new Error(`si: Ebene ${layer.file} liefert keine Zonen`);
+  if (feats.length >= SI_MAX_FEATURES || d.exceededTransferLimit === true || (d.properties && d.properties.exceededTransferLimit === true)) {
+    throw new Error(`si: Ebene ${layer.file} hat das Seitenlimit erreicht (${feats.length} Treffer)`);
+  }
+  const out = [];
+  feats.forEach((f, i) => {
+    const p = f && f.properties, g = f && f.geometry;
+    if (!p || !g) throw new Error(`si: Feature ohne properties oder geometry in ${layer.file}`);
+    const oid = f.id != null ? f.id : (p.OBJECTID != null ? p.OBJECTID : p.FID);
+    if (oid == null || oid === '') throw new Error(`si: Feature ohne Objektnummer in ${layer.file}`);
+    const parts = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : null;
+    if (!parts || !parts.length || parts.some(c => !Array.isArray(c) || !c.length)) throw new Error(`si: Geometrie ${JSON.stringify(g.type)} statt Polygon bei ${layer.file} ${oid}`);
+    const rs = firstText(p, [layer.rs]), re = firstText(p, [layer.re]);
+    const label = `${layer.file} ${oid}`;
+    if (layer.group === 'siProhibited' || layer.group === 'siAirfield') {
+      if (!SI_FORBIDDEN.test(`${rs} ${re}`)) throw new Error(`si: Einstufungstext ohne „Prepovedano/Forbidden/Prohibited“ bei ${label}: ${JSON.stringify(rs || re)}`);
+    }
+    if (layer.group === 'siCtr' && !/50\s*m\b/i.test(`${rs} ${re}`)) throw new Error(`si: CTR-Einstufungstext ohne „50 m“ bei ${label}: ${JSON.stringify(rs || re)}`);
+    let upper = null;
+    if (layer.upper) {
+      const raw = firstText(p, layer.upper);
+      if (raw) {
+        const n = Number(raw);
+        if (!Number.isFinite(n) || n <= 0) throw new Error(`si: unbekannte Obergrenze ${JSON.stringify(raw)} bei ${label}`);
+        upper = n;
+      }
+    }
+    const name = firstText(p, layer.name) || `${SI_LABEL[layer.key]} ${i + 1}`;
+    const exc = firstText(p, [layer.ee]) || firstText(p, [layer.es]);
+    let official = re || rs;
+    if (exc) official = `${official ? official.replace(/[.\s]+$/, '') + '. ' : ''}Exceptions: ${exc}`;
+    official = official.slice(0, 600);
+    const vol = { uomDimensions: 'M', lowerLimit: 0, lowerVerticalReference: 'AGL' };
+    if (upper !== null) { vol.upperLimit = upper; vol.upperVerticalReference = 'AGL'; }
+    out.push({
+      identifier: `SI-${layer.key}-${idPart(oid)}`, country: 'SVN', name, type: 'COMMON', restriction: SI_RESTRICTION[layer.group],
+      zoneAuthority: SI_AUTHORITY,
+      geometry: parts.map(c => ({ ...vol, horizontalProjection: { type: 'Polygon', coordinates: c } })),
+      extendedProperties: { group: layer.group, official, lowerText: 'GND', ...(upper === null ? { upperText: '—' } : {}) },
+      message: SI_TEXT[layer.group] + (official ? ` Official text: ${official}` : ''),
+    });
+  });
+  return out;
+}
+
+export function buildSiZones(files, opts = {}) {
+  const mapped = [];
+  for (const layer of SI_LAYERS) {
+    if (typeof files[layer.file] !== 'string') throw new Error(`si: Datei fehlt: ${layer.file}`);
+    mapped.push(...siZones(layer, files[layer.file]));
+  }
+  const zones = finish('si', mapped, opts);
+  const before = mapped.reduce((n, z) => n + z.geometry.length, 0);
+  const after = zones.reduce((n, z) => n + z.geometry.length, 0);
+  if (zones.length < mapped.length || after < before) throw new Error(`si: ${zones.length < mapped.length ? `${mapped.length - zones.length} Zone(n)` : `${before - after} Teil(e) von Zonen`} verlieren beim Säubern ihre Geometrie`);
+  return [...zones.filter(z => z.restriction !== 'PROHIBITED'), ...zones.filter(z => z.restriction === 'PROHIBITED')];
+}
+
 // Download-Adresse der Zonendatei aus der Webseite des Ministeriums; muss genau eine sein.
 export function findNlDownloadUrl(html) {
   // Die Adresse endet vor Anführungszeichen, Backslash, Leerraum, <, >.
@@ -725,7 +844,7 @@ export function buildZones(country, rawText, opts = {}) {
   if (!(country in MIN_ZONES)) throw new Error(`unbekanntes Land: ${country}`);
   let text = String(rawText);
   if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
-  if (country === 'se' || country === 'bg') throw new Error(`${country} braucht ein Verzeichnis: buildZonesFromDir`);
+  if (country === 'se' || country === 'bg' || country === 'si') throw new Error(`${country} braucht ein Verzeichnis: buildZonesFromDir`);
   if (country === 'be') return buildBeZones(JSON.parse(text), opts);
   if (country === 'nl') return buildNlZones(JSON.parse(text), opts);
   if (country === 'ro') return buildRoZones(JSON.parse(text), opts);
@@ -742,13 +861,17 @@ function main(argv) {
     console.log(findNlDownloadUrl(readFileSync(inFile, 'utf8')));
     return;
   }
+  if (country === 'si-urls') {
+    console.log(siUrls().join('\n'));
+    return;
+  }
   if (!country || !inFile || !outFile) {
-    console.error('Aufruf: build-eu-zones.mjs <lu|no|ee|be|se|nl|ro|fi|is|bg> <eingabe> <ausgabe.json> [--min N] | nl-link <seite.html>');
+    console.error('Aufruf: build-eu-zones.mjs <lu|no|ee|be|se|nl|ro|fi|is|bg|si|sk> <eingabe> <ausgabe.json> [--min N] | nl-link <seite.html> | si-urls | sk-link <seite.html>');
     process.exit(2);
   }
   const i = rest.indexOf('--min');
   const opts = i >= 0 ? { min: Number(rest[i + 1]) } : {};
-  const zones = (country === 'se' || country === 'bg') && statSync(inFile).isDirectory()
+  const zones = (country === 'se' || country === 'bg' || country === 'si') && statSync(inFile).isDirectory()
     ? buildZonesFromDir(country, inFile, opts)
     : buildZones(country, readFileSync(inFile, 'utf8'), opts);
   const body = JSON.stringify(zones);
@@ -770,6 +893,11 @@ function main(argv) {
     const n = {};
     for (const z of zones) n[z.extendedProperties.group] = (n[z.extendedProperties.group] || 0) + 1;
     console.log('is Gruppen: ' + ['isAirfield', 'isArea'].map(k => `${k} ${n[k] || 0}`).join(', '));
+  }
+  if (country === 'si') {
+    const n = {};
+    for (const z of zones) n[z.extendedProperties.group] = (n[z.extendedProperties.group] || 0) + 1;
+    console.log('si Gruppen: ' + ['siProhibited', 'siCtr', 'siAirfield', 'siNotam', 'siModel'].map(k => `${k} ${n[k] || 0}`).join(', '));
   }
   if (country === 'bg') {
     const n = {};

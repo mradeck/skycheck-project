@@ -33,8 +33,9 @@ const COUNTRY_BBOX = {
   li: '9.47,47.04,9.64,47.28',
   is: '-24.7,63.2,-13.2,66.7',
   bg: '22.3,41.2,28.7,44.3',
+  si: '13.3,45.4,16.7,46.9',
 };
-const COUNTRY_CC = { de: 'DE', fr: 'FR', at: 'AT', ch: 'CH', es: 'ES', dk: 'DK', ie: 'IE', nl: 'NL', pt: 'PT', lu: 'LU', no: 'NO', ee: 'EE', se: 'SE', be: 'BE', ro: 'RO', fi: 'FI', li: 'LI', is: 'IS', bg: 'BG' };
+const COUNTRY_CC = { de: 'DE', fr: 'FR', at: 'AT', ch: 'CH', es: 'ES', dk: 'DK', ie: 'IE', nl: 'NL', pt: 'PT', lu: 'LU', no: 'NO', ee: 'EE', se: 'SE', be: 'BE', ro: 'RO', fi: 'FI', li: 'LI', is: 'IS', bg: 'BG', si: 'SI' };
 exports.COUNTRY_BBOX = COUNTRY_BBOX;
 exports.COUNTRY_CC = COUNTRY_CC;
 

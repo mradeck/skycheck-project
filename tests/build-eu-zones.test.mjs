@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { buildZones, buildZonesFromDir, buildSeZones } from '../scripts/build-eu-zones.mjs';
+import { buildZones, buildZonesFromDir, buildSeZones, SI_LAYERS } from '../scripts/build-eu-zones.mjs';
 import { LU_RAW, NO_RAW, EE_RAW, SE_RAW, BE_RAW } from './fixtures/zones.mjs';
 
 const SCRIPT = new URL('../scripts/build-eu-zones.mjs', import.meta.url).pathname;
@@ -1034,4 +1034,147 @@ test('BG CLI: Zeile „flächenlose Zonen als Kreis“', () => {
   const out = join(mkdtempSync(join(tmpdir(), 'bgc-')), 'o.json');
   const o = execFileSync('node', [SCRIPT, 'bg', dir, out, '--min', '1']).toString();
   assert.match(o, /bg flächenlose Zonen als Kreis: 1/);
+});
+
+// ───────────── Slowenien (CAA Slovenia, ArcGIS-FeatureServer, Verzeichnis mit einer Datei je Ebene) ─────────────
+const siRing = [[14.5, 46.0], [14.6, 46.0], [14.6, 46.1], [14.5, 46.0]];
+// Fixture-Feature je Ebene aus der Ebenentabelle: gültiger Einstufungstext der Gruppe, fiktive Kontaktfelder.
+const siFeature = (layer, over = {}, id = 1, geom) => {
+  const p = { OBJECTID: id, Kontakt: 'Max Muster, Beispielweg 1, max@example.si', Contact: 'Max Muster, max@example.si' };
+  p[layer.name[0]] = `Zone ${layer.key}`;
+  if (layer.rs) {
+    p[layer.rs] = layer.group === 'siCtr' ? 'dovoljeno do višine 50 m AGL' : layer.group === 'siModel' ? 'dovoljenje za člane' : 'Prepovedano';
+    p[layer.re] = layer.group === 'siCtr' ? 'allowed up to a height of 50 m AGL' : layer.group === 'siModel' ? 'permit for members' : 'Forbidden';
+  }
+  if (layer.es) { p[layer.es] = 'soglasje'; p[layer.ee] = 'approval from operator'; }
+  return { type: 'Feature', id, geometry: geom || { type: 'Polygon', coordinates: [siRing] }, properties: { ...p, ...over } };
+};
+const siDir = (edit = () => {}) => {
+  const dir = mkdtempSync(join(tmpdir(), 'si-'));
+  for (const l of SI_LAYERS) {
+    const d = { type: 'FeatureCollection', features: [siFeature(l)] };
+    if (edit(l, d) === 'skip') continue;
+    writeFileSync(join(dir, l.file), JSON.stringify(d));
+  }
+  return dir;
+};
+const siBuild = (edit, opts = { min: 1 }) => buildZonesFromDir('si', siDir(edit), opts);
+const siBy = (z, key) => z.find(x => x.identifier.startsWith(`SI-${key}-`));
+
+test('SI: Ebenentabelle — 18 Ebenen, feste Gruppen, keine Pozidano/FIR2', () => {
+  assert.equal(SI_LAYERS.length, 18);
+  assert.deepEqual([...new Set(SI_LAYERS.map(l => l.group))].sort(), ['siAirfield', 'siCtr', 'siModel', 'siNotam', 'siProhibited']);
+  assert.equal(SI_LAYERS.filter(l => l.group === 'siProhibited').length, 10);
+  assert.ok(!SI_LAYERS.some(l => /Pozidano|FIR2/i.test(l.service)));
+  assert.equal(new Set(SI_LAYERS.map(l => l.file)).size, 18);
+});
+
+test('SI: Gruppen, Ampel-Einstufung, Kennung, Höhen, Behörde, Text', () => {
+  const z = siBuild();
+  assert.equal(z.length, 18);
+  const want = { siProhibited: 'PROHIBITED', siCtr: 'CONDITIONAL', siAirfield: 'REQ_AUTHORISATION', siNotam: 'CONDITIONAL', siModel: 'CONDITIONAL' };
+  for (const l of SI_LAYERS) {
+    const a = siBy(z, l.key);
+    assert.equal(a.identifier, `SI-${l.key}-1`);
+    assert.equal(a.extendedProperties.group, l.group);
+    assert.equal(a.restriction, want[l.group], l.key);
+    assert.equal(a.country, 'SVN');
+    assert.equal(a.type, 'COMMON');
+    assert.deepEqual(a.zoneAuthority, [{ name: 'CAA Slovenia', siteURL: 'https://caa.si/geografske-omejitve-za-uas.html' }]);
+    assert.deepEqual([a.geometry[0].uomDimensions, a.geometry[0].lowerLimit, a.geometry[0].lowerVerticalReference], ['M', 0, 'AGL']);
+    assert.equal(a.extendedProperties.lowerText, 'GND');
+    assert.equal(a.applicability, undefined);
+  }
+  const n = siBy(z, 'NUKE');
+  assert.equal(n.name, 'Zone NUKE');
+  assert.equal(n.extendedProperties.upperText, '—');
+  assert.ok(!('upperLimit' in n.geometry[0]));
+  assert.equal(n.extendedProperties.official, 'Forbidden. Exceptions: approval from operator');
+  assert.match(n.message, /^Prohibited UAS zone\. .* Official text: Forbidden\. Exceptions: approval from operator$/);
+  assert.equal(siBy(z, 'CTR').extendedProperties.official, 'allowed up to a height of 50 m AGL. Exceptions: approval from operator');
+  assert.equal(siBy(z, 'RSTA').extendedProperties.official, '');
+  assert.equal(siBy(z, 'MODEL').extendedProperties.official, 'permit for members');
+  assert.equal(siBy(z, 'RSTA').message.includes('Official text'), false);
+});
+
+test('SI: nicht-rote Zonen zuerst', () => {
+  const z = siBuild();
+  const firstRed = z.findIndex(x => x.restriction === 'PROHIBITED');
+  assert.ok(firstRed > 0 && z.slice(firstRed).every(x => x.restriction === 'PROHIBITED'));
+});
+
+test('SI: englischer Text fehlt → slowenischer; Ausnahme-Rückfall; Name-Rückfall; auf 600 Zeichen gekappt; Kontakt nicht übernommen', () => {
+  const l = SI_LAYERS.find(x => x.key === 'ELES');
+  const z = siBuild((layer, d) => { if (layer === l) { const p = d.features[0].properties; p.RESTRICT_ = null; p.EXCEPTION = ''; p.NAZIV = ''; p.SUBJECT = ''; } });
+  const a = siBy(z, 'ELES');
+  assert.equal(a.extendedProperties.official, 'prepovedano. Exceptions: soglasje'.replace('prepovedano', 'Prepovedano'));
+  assert.equal(a.name, 'ELES 1');
+  const long = siBuild((layer, d) => { if (layer === l) d.features[0].properties.EXCEPTION = 'x'.repeat(900); });
+  assert.equal(siBy(long, 'ELES').extendedProperties.official.length, 600);
+  const json = JSON.stringify(z);
+  assert.ok(!json.includes('@'));
+  assert.ok(!/Max Muster|Beispielweg|Kontakt|Contact/.test(json));
+  const mail = siBuild((layer, d) => { if (layer === l) d.features[0].properties.EXCEPTION = 'ask max@example.si now'; });
+  assert.equal(siBy(mail, 'ELES').extendedProperties.official, 'Forbidden. Exceptions: ask now');
+});
+
+test('SI: URSIKS — Obergrenze in Metern AGL, wenn numerisch; sonst Abbruch', () => {
+  const l = SI_LAYERS.find(x => x.key === 'URSIKS');
+  const z = siBuild((layer, d) => { if (layer === l) d.features[0].properties.Upper = 150; });
+  assert.deepEqual([siBy(z, 'URSIKS').geometry[0].upperLimit, siBy(z, 'URSIKS').geometry[0].upperVerticalReference], [150, 'AGL']);
+  assert.equal(siBy(z, 'URSIKS').extendedProperties.upperText, undefined);
+  assert.equal(siBy(siBuild((layer, d) => { if (layer === l) d.features[0].properties.Upper = '150'; }), 'URSIKS').geometry[0].upperLimit, 150);
+  assert.throws(() => siBuild((layer, d) => { if (layer === l) d.features[0].properties.Upper = '150 ft'; }), /si: unbekannte Obergrenze/);
+  assert.equal(siBy(siBuild((layer, d) => { if (layer === l) d.features[0].properties.Upper = null; d.features[0].properties.Visina = null; }), 'URSIKS').extendedProperties.upperText, '—');
+});
+
+test('SI: MultiPolygon und Löcher bleiben erhalten; Dubletten der Objektnummer brechen ab', () => {
+  const l = SI_LAYERS.find(x => x.key === 'KOPER');
+  const hole = [[14.52, 46.02], [14.54, 46.02], [14.54, 46.04], [14.52, 46.02]];
+  const z = siBuild((layer, d) => { if (layer === l) d.features[0].geometry = { type: 'MultiPolygon', coordinates: [[siRing, hole], [siRing]] }; });
+  const a = siBy(z, 'KOPER');
+  assert.equal(a.geometry.length, 2);
+  assert.equal(a.geometry[0].horizontalProjection.coordinates.length, 2);
+  assert.throws(() => siBuild((layer, d) => { if (layer === l) d.features.push(siFeature(l, {}, 1)); }), /Kennung nicht eindeutig/);
+});
+
+test('SI: Abbrüche (strenger Bau)', () => {
+  const ctr = SI_LAYERS.find(x => x.key === 'CTR'), eles = SI_LAYERS.find(x => x.key === 'ELES'), afld = SI_LAYERS.find(x => x.key === 'AFLD');
+  const on = (l, fn) => (layer, d) => { if (layer === l) fn(d); };
+  assert.throws(() => siBuild(on(eles, d => { d.features[0].properties.OMEJITEV = 'dovoljeno'; d.features[0].properties.RESTRICT_ = 'allowed'; })), /si: Einstufungstext ohne/);
+  assert.throws(() => siBuild(on(afld, d => { d.features[0].properties.UAS_omejit = ''; d.features[0].properties.UAS_restri = 'allowed'; })), /si: Einstufungstext ohne/);
+  assert.throws(() => siBuild(on(ctr, d => { d.features[0].properties.OMEJITEV = 'dovoljeno'; d.features[0].properties.UAS_restriction2 = 'allowed up to 120 m'; })), /si: CTR-Einstufungstext ohne „50 m“/);
+  assert.throws(() => siBuild(on(eles, d => { d.features = []; })), /si: Ebene eles\.json liefert keine Zonen/);
+  assert.throws(() => siBuild((layer) => (layer === eles ? 'skip' : undefined)), /Datei fehlt oder unlesbar: eles\.json/);
+  assert.throws(() => siBuild(on(eles, d => { d.features[0].geometry = { type: 'Point', coordinates: [14.5, 46] }; })), /si: Geometrie/);
+  assert.throws(() => siBuild(on(eles, d => { d.features[0].geometry = null; })), /si: Feature ohne/);
+  assert.throws(() => siBuild(on(eles, d => { d.exceededTransferLimit = true; })), /si: Ebene eles\.json hat das Seitenlimit/);
+  assert.throws(() => siBuild(on(eles, d => { d.features = Array.from({ length: 2000 }, (_, i) => siFeature(eles, {}, i + 1)); })), /Seitenlimit/);
+  assert.throws(() => siBuild(on(eles, d => { delete d.features[0].id; delete d.features[0].properties.OBJECTID; })), /si: Feature ohne Objektnummer/);
+  assert.throws(() => siBuild(on(eles, d => { d.features[0].geometry = { type: 'Polygon', coordinates: [[]] }; })), /si: .*Geometrie|verlieren/);
+  assert.throws(() => siBuild(undefined, {}), /zu wenige Zonen für si: 18 < 80/);
+  assert.throws(() => buildZones('si', '{}', { min: 1 }), /Verzeichnis/);
+  assert.throws(() => buildZonesFromDir('si', mkdtempSync(join(tmpdir(), 'si-empty-'))), /fehlt/);
+});
+
+test('SI: si-urls — eine Zeile je Ebene: Dateiname und Adresse', () => {
+  const out = execFileSync('node', [SCRIPT, 'si-urls']).toString().trim().split('\n');
+  assert.equal(out.length, 18);
+  for (const line of out) assert.match(line, /^[a-z-]+\.json https:\/\/services6\.arcgis\.com\/1F2lR3M9nMUYDj5l\/arcgis\/rest\/services\/[A-Za-z0-9_]+\/FeatureServer\/\d+\/query\?where=1%3D1&outFields=\*&outSR=4326&f=geojson$/);
+  assert.deepEqual(out.map(l => l.split(' ')[0]), SI_LAYERS.map(l => l.file));
+  assert.ok(out.includes('ctr.json https://services6.arcgis.com/1F2lR3M9nMUYDj5l/arcgis/rest/services/CTR_WGS_24/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=geojson'));
+  assert.ok(out.some(l => l.startsWith('mine.json ') && l.includes('/UAS_GEO_ZONES___March_2022_WFL1/FeatureServer/7/')));
+});
+
+test('SI: CLI-Lauf schreibt Snapshot und Gruppenzeile; fehlende Datei lässt Zieldatei unberührt', () => {
+  const dir = siDir();
+  const out = join(mkdtempSync(join(tmpdir(), 'sio-')), 'uas-zones-si.json');
+  assert.throws(() => execFileSync('node', [SCRIPT, 'si', dir, out, '--min', '99'], { stdio: 'pipe' }));
+  const o = execFileSync('node', [SCRIPT, 'si', dir, out, '--min', '1']).toString();
+  assert.match(o, /si: 18 Zonen/);
+  assert.match(o, /si Gruppen: siProhibited 10, siCtr 1, siAirfield 4, siNotam 2, siModel 1/);
+  assert.equal(JSON.parse(readFileSync(out, 'utf8')).length, 18);
+  const empty = mkdtempSync(join(tmpdir(), 'si-none-'));
+  assert.throws(() => execFileSync('node', [SCRIPT, 'si', empty, out, '--min', '1'], { stdio: 'pipe' }));
+  assert.equal(JSON.parse(readFileSync(out, 'utf8')).length, 18);
 });
