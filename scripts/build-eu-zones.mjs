@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// SkyCheck — amtliche UAS-Geozonen (LU/NO/EE/SE/BE/NL/RO) → kanonisches ED-269-Array.
+// SkyCheck — amtliche UAS-Geozonen (LU/NO/EE/SE/BE/NL/RO/FI) → kanonisches ED-269-Array.
 // Reine Transformation, kein Netzwerkzugriff. Aufruf:
 //   node scripts/build-eu-zones.mjs <lu|no|ee|be> <eingabedatei> <ausgabe.json> [--min N]
 //   node scripts/build-eu-zones.mjs se <eingabeverzeichnis> <ausgabe.json> [--min N]
 //   node scripts/build-eu-zones.mjs nl <eingabedatei> <ausgabe.json> [--min N]
 //   node scripts/build-eu-zones.mjs ro <eingabedatei> <ausgabe.json> [--min N]
+//   node scripts/build-eu-zones.mjs fi <eingabedatei> <ausgabe.json> [--min N]
 //   node scripts/build-eu-zones.mjs nl-link <seite.html>   (gibt die Download-Adresse aus)
 // Schreibt <ausgabe.json> und daneben <ausgabe>.version (SHA-256 der Ausgabe).
 // Bei jedem Fehler: Exit-Code 1, die Ausgabedatei bleibt unverändert.
@@ -14,7 +15,7 @@ import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 
 // Schutz gegen abgeschnittene Downloads (echte Größen 2026-10: LU 43, NO 1390, EE 241, SE ~390, BE 582).
-const MIN_ZONES = { lu: 20, no: 500, ee: 100, se: 250, be: 300, nl: 500, ro: 900 };
+const MIN_ZONES = { lu: 20, no: 500, ee: 100, se: 250, be: 300, nl: 500, ro: 900, fi: 500 };
 // Reine Darstellungs-/Doppelfelder der EANS-Karte, die SkyCheck nicht braucht.
 const EE_DROP = ['strokeColor', 'fillColor', 'hidden', 'metaData', 'lower', 'lowerMeters',
   'upper', 'upperMeters', 'airspacetype', 'airspaceclass'];
@@ -440,6 +441,75 @@ function buildRoZones(data, opts) {
   return [...zones.filter(z => z.restriction !== 'PROHIBITED'), ...zones.filter(z => z.restriction === 'PROHIBITED')];
 }
 
+// ───────────────────────── Finnland (Traficom, ED-269-Datei) ─────────────────────────
+const FI_AUTHORITY = [{ name: 'Traficom', siteURL: 'https://www.traficom.fi/fi/miehittamaton-ilmailu/uas-ilmatilavyohykkeet-koneluettavassa-muodossa' }];
+const FI_TEXT = {
+  fiProhibited: 'Prohibited UAS zone. Drone flights are not allowed.',
+  fiSensitive: 'Restricted UAS zone. A flight needs the prior consent of the body named in the official text.',
+  fiAirfield: 'Restricted UAS zone around an aerodrome or heliport. A flight needs an agreement with the aerodrome operator or air traffic services, or must follow the published local procedures.',
+  fiPermissive: 'Permissive UAS zone. It grants special rights to its applicant (for example a model flying club); everyone else flies under the normal open category rules.',
+};
+const FI_RESTRICTION = { fiProhibited: 'PROHIBITED', fiSensitive: 'PROHIBITED', fiAirfield: 'REQ_AUTHORISATION', fiPermissive: 'NO_RESTRICTION' };
+
+function fiGroup(restriction, reason, id) {
+  const r = reason[0];
+  if (restriction === 'PROHIBITED' && r === 'SENSITIVE') return 'fiProhibited';
+  if (restriction === 'REQ_AUTHORISATION' && r === 'SENSITIVE') return 'fiSensitive';
+  if (restriction === 'REQ_AUTHORISATION' && r === 'AIR_TRAFFIC') return 'fiAirfield';
+  if (restriction === 'NO_RESTRICTION' && r === 'SENSITIVE') return 'fiPermissive';
+  throw new Error(`fi: unbekannte Kombination ${JSON.stringify(restriction)}/${JSON.stringify(r)} bei ${id}`);
+}
+
+function fiZone(f) {
+  const id = f && typeof f.identifier === 'string' ? f.identifier.trim() : '';
+  if (!id) throw new Error('fi: Zone ohne Kennung');
+  if (f.country !== 'FIN') throw new Error(`fi: Land ${JSON.stringify(f.country)} statt FIN bei ${id}`);
+  if (f.type !== 'COMMON') throw new Error(`fi: Typ ${JSON.stringify(f.type)} statt COMMON bei ${id}`);
+  if (!Array.isArray(f.reason) || f.reason.length !== 1) throw new Error(`fi: reason nicht genau ein Eintrag bei ${id}`);
+  const group = fiGroup(f.restriction, f.reason, id);
+  if (!Array.isArray(f.geometry) || f.geometry.length !== 1) throw new Error(`fi: nicht genau ein Geometrie-Volumen bei ${id}`);
+  const g = f.geometry[0];
+  if (!g || !g.horizontalProjection || g.horizontalProjection.type !== 'Polygon') throw new Error(`fi: Projektion nicht Polygon bei ${id}`);
+  if (!['M', 'FT'].includes(g.uomDimensions)) throw new Error(`fi: unbekannte Einheit ${JSON.stringify(g.uomDimensions)} bei ${id}`);
+  for (const k of ['lowerVerticalReference', 'upperVerticalReference']) {
+    if (!['AGL', 'AMSL'].includes(g[k])) throw new Error(`fi: unbekannter Höhenbezug ${JSON.stringify(g[k])} (${k}) bei ${id}`);
+  }
+  const ap = Array.isArray(f.applicability) && f.applicability.length === 1 ? f.applicability[0] : null;
+  if (!ap || typeof ap.startDateTime !== 'string' || !Number.isFinite(Date.parse(ap.startDateTime))) {
+    throw new Error(`fi: applicability nicht genau ein Fenster mit lesbarem Start bei ${id}`);
+  }
+  const applicability = { permanent: ap.permanent, startDateTime: ap.startDateTime };
+  if (ap.endDateTime) applicability.endDateTime = ap.endDateTime;
+  const vol = { ...g };
+  if (!('lowerLimit' in vol) && vol.lowerVerticalReference === 'AGL') vol.lowerLimit = 0;
+  const ext = f.extendedProperties && typeof f.extendedProperties === 'object' ? f.extendedProperties : {};
+  const official = typeof ext.exceptionPermit === 'string' ? ext.exceptionPermit.replace(/\s+/g, ' ').trim() : '';
+  return {
+    identifier: `FI-${id}`, country: 'FIN', name: String(f.name == null ? '' : f.name).trim(), type: 'COMMON',
+    restriction: FI_RESTRICTION[group], reason: f.reason, applicability: [applicability],
+    zoneAuthority: FI_AUTHORITY, geometry: [vol],
+    extendedProperties: { group, official },
+    message: official ? `${FI_TEXT[group]} Official text (Finnish): ${official}` : FI_TEXT[group],
+  };
+}
+
+function buildFiZones(data, opts) {
+  const features = Array.isArray(data && data.features) ? data.features : [];
+  const mapped = features.map(fiZone);
+  // Doppelte amtliche Kennung: erstes Vorkommen bleibt, weitere bekommen -2, -3, … (Reihenfolge der Datei).
+  const count = new Map();
+  let dups = 0;
+  for (const z of mapped) {
+    const n = (count.get(z.identifier) || 0) + 1;
+    count.set(z.identifier, n);
+    if (n > 1) { dups++; z.identifier = `${z.identifier}-${n}`; }
+  }
+  if (dups > 5) throw new Error(`fi: zu viele doppelte Kennungen (${dups})`);
+  const zones = finish('fi', mapped, opts);
+  if (zones.length < features.length) throw new Error(`fi: ${features.length - zones.length} Zone(n) verlieren beim Säubern ihre Geometrie`);
+  return [...zones.filter(z => z.restriction !== 'PROHIBITED'), ...zones.filter(z => z.restriction === 'PROHIBITED')];
+}
+
 // Download-Adresse der Zonendatei aus der Webseite des Ministeriums; muss genau eine sein.
 export function findNlDownloadUrl(html) {
   // Die Adresse endet vor Anführungszeichen, Backslash, Leerraum, <, >.
@@ -481,6 +551,7 @@ export function buildZones(country, rawText, opts = {}) {
   if (country === 'be') return buildBeZones(JSON.parse(text), opts);
   if (country === 'nl') return buildNlZones(JSON.parse(text), opts);
   if (country === 'ro') return buildRoZones(JSON.parse(text), opts);
+  if (country === 'fi') return buildFiZones(JSON.parse(text), opts);
   let zones = toZones(country, JSON.parse(text));
   if (country === 'no') zones = zones.filter(z => !isTemporary(z));
   return finish(country, zones, opts);
@@ -493,7 +564,7 @@ function main(argv) {
     return;
   }
   if (!country || !inFile || !outFile) {
-    console.error('Aufruf: build-eu-zones.mjs <lu|no|ee|be|se|nl|ro> <eingabe> <ausgabe.json> [--min N] | nl-link <seite.html>');
+    console.error('Aufruf: build-eu-zones.mjs <lu|no|ee|be|se|nl|ro|fi> <eingabe> <ausgabe.json> [--min N] | nl-link <seite.html>');
     process.exit(2);
   }
   const i = rest.indexOf('--min');
@@ -510,6 +581,11 @@ function main(argv) {
     const n = {};
     for (const z of zones) n[z.extendedProperties.group] = (n[z.extendedProperties.group] || 0) + 1;
     console.log('ro Gruppen: ' + ['ctr', 'notam', 'restricted', 'noaccess'].map(k => `${k} ${n[k] || 0}`).join(', '));
+  }
+  if (country === 'fi') {
+    const n = {};
+    for (const z of zones) n[z.extendedProperties.group] = (n[z.extendedProperties.group] || 0) + 1;
+    console.log('fi Gruppen: ' + ['fiProhibited', 'fiSensitive', 'fiAirfield', 'fiPermissive'].map(k => `${k} ${n[k] || 0}`).join(', '));
   }
 }
 

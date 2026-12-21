@@ -45,12 +45,12 @@ und fließen **nicht** in die Go/No-Go-Bewertung ein — verbindlich bleibt die 
 Erzeugt die ED-269-Snapshots `data/uas-zones-{lu,no,ee,se,be}.json` aus den amtlichen Rohdateien. Reine Transformation, **ohne Netzwerkzugriff**:
 
 ```bash
-node scripts/build-eu-zones.mjs <lu|no|ee|be|nl|ro> <eingabedatei> <ausgabe.json> [--min N]
+node scripts/build-eu-zones.mjs <lu|no|ee|be|nl|ro|fi> <eingabedatei> <ausgabe.json> [--min N]
 node scripts/build-eu-zones.mjs se <eingabeverzeichnis> <ausgabe.json> [--min N]
 ```
 
 - Schreibt `<ausgabe.json>` und daneben `<ausgabe>.version` (SHA-256 der Ausgabe).
-- `--min N` setzt die Mindestanzahl Zonen; ohne Angabe gilt LU 20, NO 500, EE 100, SE 250, BE 300. Liegt die Zahl darunter (abgeschnittener Download), bricht das Skript mit Exit-Code 1 ab und lässt die Ausgabedatei unverändert.
+- `--min N` setzt die Mindestanzahl Zonen; ohne Angabe gilt LU 20, NO 500, EE 100, SE 250, BE 300, NL 500, RO 900, FI 500. Liegt die Zahl darunter (abgeschnittener Download), bricht das Skript mit Exit-Code 1 ab und lässt die Ausgabedatei unverändert.
 - Erwartete Größenordnung 2026-10: LU 43, NO 1390, EE 241, SE 390, BE 582 Zonen.
 - **Schweden (`se`) nimmt ein Verzeichnis**, keine Datei, mit genau acht Dateien: `RSTA.json`, `DNGA.json`, `ATZ.json`, `TIZ.json`, `CTR.json`, `HKP1K.json`, `RWY5K.json` und `uas_zones_ED318.json`. Fehlt eine Datei oder ist sie leer oder unlesbar, bricht das Skript ab (kein Teil-Snapshot).
 - **Belgien (`be`) nimmt eine Datei** (WFS-GeoJSON) und setzt voraus, dass beim Abruf **jede** Abfrage einen `cql_filter` trägt, der `TIME_ZONE`, `NOTAM` und `TEMPORARY-NO-FLY-ZONE` ausschließt (der Layer enthält ungefiltert rund 149 MB Welt-Zeitzonen-Polygone). Das Skript selbst lässt zusätzlich Zonen mit Untergrenze über 120 m AGL weg (wie die Standardansicht der amtlichen Karte).

@@ -683,3 +683,123 @@ test('RO: Abbrüche', () => {
   assert.throws(() => roBuild([roFeat({ zone_id: 'RZ 1001' }), roFeat({ zone_id: 'RZ1001' })]), /nicht eindeutig/);
   assert.throws(() => roBuild([roFeat(), roFeat({ zone_id: 'RZ 2' }), roFeat({ zone_id: 'RZ 3' })], {}), /zu wenige/);
 });
+
+// ───────────── Finnland (Traficom) ─────────────
+const fiPoly = [[[25.0, 60.1], [25.1, 60.1], [25.1, 60.2], [25.0, 60.1]]];
+const fiGeom = (over = {}) => ({ uomDimensions: 'M', upperVerticalReference: 'AGL', lowerVerticalReference: 'AGL',
+  horizontalProjection: { type: 'Polygon', coordinates: fiPoly }, ...over });
+const fiZone = (over = {}) => ({ identifier: 'FIN1', country: 'FIN', name: ' UAS zone X ', type: 'COMMON',
+  restriction: 'REQ_AUTHORISATION', reason: ['SENSITIVE'],
+  applicability: [{ permanent: 'YES', startDateTime: '2020-12-31T00:00:00.00Z', endDateTime: '2027-04-17T21:00:00.00Z',
+    schedule: [{ day: ['ANY'], startTime: '00:00:00Z', endTime: '23:59:59Z' }] }],
+  zoneAuthority: [{ name: 'Traficom' }], extendedProperties: { exceptionPermit: 'Lupa\n  tarvitaan\t.' },
+  geometry: [fiGeom()], ...over });
+const fiBuild = (zs, opts = { min: 1 }) => buildZones('fi', JSON.stringify({ title: 't', features: zs }), opts);
+const fiOne = over => fiBuild([fiZone(over)])[0];
+
+test('FI: Gruppen, Einstufung, Sätze, Kennung, Behörde', () => {
+  const P = 'Prohibited UAS zone. Drone flights are not allowed.';
+  const S = 'Restricted UAS zone. A flight needs the prior consent of the body named in the official text.';
+  const A = 'Restricted UAS zone around an aerodrome or heliport. A flight needs an agreement with the aerodrome operator or air traffic services, or must follow the published local procedures.';
+  const N = 'Permissive UAS zone. It grants special rights to its applicant (for example a model flying club); everyone else flies under the normal open category rules.';
+  const z = fiBuild([
+    fiZone({ identifier: 'A', restriction: 'PROHIBITED', reason: ['SENSITIVE'] }),
+    fiZone({ identifier: 'B' }),
+    fiZone({ identifier: 'C', reason: ['AIR_TRAFFIC'] }),
+    fiZone({ identifier: 'D', restriction: 'NO_RESTRICTION' }),
+  ]);
+  const g = Object.fromEntries(z.map(x => [x.identifier, x]));
+  assert.deepEqual(Object.keys(g).sort(), ['FI-A', 'FI-B', 'FI-C', 'FI-D']);
+  assert.equal(g['FI-A'].extendedProperties.group, 'fiProhibited');
+  assert.equal(g['FI-A'].restriction, 'PROHIBITED');
+  assert.equal(g['FI-A'].message, `${P} Official text (Finnish): Lupa tarvitaan .`);
+  assert.equal(g['FI-B'].extendedProperties.group, 'fiSensitive');
+  assert.equal(g['FI-B'].restriction, 'PROHIBITED');
+  assert.ok(g['FI-B'].message.startsWith(S + ' Official text (Finnish): '));
+  assert.equal(g['FI-C'].extendedProperties.group, 'fiAirfield');
+  assert.equal(g['FI-C'].restriction, 'REQ_AUTHORISATION');
+  assert.ok(g['FI-C'].message.startsWith(A));
+  assert.equal(g['FI-D'].extendedProperties.group, 'fiPermissive');
+  assert.equal(g['FI-D'].restriction, 'NO_RESTRICTION');
+  assert.ok(g['FI-D'].message.startsWith(N));
+  const x = g['FI-B'];
+  assert.equal(x.country, 'FIN');
+  assert.equal(x.type, 'COMMON');
+  assert.equal(x.name, 'UAS zone X');
+  assert.equal(x.extendedProperties.official, 'Lupa tarvitaan .');
+  assert.deepEqual(x.zoneAuthority, [{ name: 'Traficom', siteURL: 'https://www.traficom.fi/fi/miehittamaton-ilmailu/uas-ilmatilavyohykkeet-koneluettavassa-muodossa' }]);
+  assert.deepEqual(x.reason, ['SENSITIVE']);
+});
+
+test('FI: ohne exceptionPermit kein „Official text“', () => {
+  const z = fiOne({ extendedProperties: {} });
+  assert.equal(z.extendedProperties.official, '');
+  assert.ok(!/Official text/.test(z.message));
+  const y = fiOne({ extendedProperties: undefined });
+  assert.equal(y.extendedProperties.official, '');
+});
+
+test('FI: Untergrenze und Gültigkeit', () => {
+  assert.equal(fiOne().geometry[0].lowerLimit, 0);
+  assert.equal(fiOne({ geometry: [fiGeom({ lowerLimit: 50 })] }).geometry[0].lowerLimit, 50);
+  const am = fiOne({ geometry: [fiGeom({ lowerVerticalReference: 'AMSL', upperVerticalReference: 'AMSL' })] }).geometry[0];
+  assert.ok(!('lowerLimit' in am));
+  assert.equal(fiOne({ geometry: [fiGeom({ uomDimensions: 'FT' })] }).geometry[0].uomDimensions, 'FT');
+  const a = fiOne().applicability;
+  assert.equal(a.length, 1);
+  assert.deepEqual(Object.keys(a[0]).sort(), ['endDateTime', 'permanent', 'startDateTime']);
+  const open = fiOne({ applicability: [{ permanent: 'YES', startDateTime: '2020-12-31T00:00:00.00Z' }] }).applicability[0];
+  assert.ok(!('endDateTime' in open));
+});
+
+test('FI: rote Zonen stehen am Ende', () => {
+  const z = fiBuild([fiZone({ identifier: 'A', restriction: 'PROHIBITED' }), fiZone({ identifier: 'B', reason: ['AIR_TRAFFIC'] }),
+    fiZone({ identifier: 'C' })]);
+  assert.deepEqual(z.map(x => x.restriction), ['REQ_AUTHORISATION', 'PROHIBITED', 'PROHIBITED']);
+});
+
+test('FI: Abbrüche', () => {
+  const bad = over => assert.throws(() => fiOne(over), /fi/);
+  bad({ restriction: 'CONDITIONAL' });
+  bad({ restriction: 'PROHIBITED', reason: ['AIR_TRAFFIC'] });
+  bad({ restriction: 'NO_RESTRICTION', reason: ['AIR_TRAFFIC'] });
+  bad({ reason: ['SENSITIVE', 'AIR_TRAFFIC'] });
+  bad({ reason: [] });
+  bad({ reason: ['OTHER'] });
+  bad({ geometry: [fiGeom(), fiGeom()] });
+  bad({ geometry: [] });
+  bad({ geometry: [fiGeom({ horizontalProjection: { type: 'Circle', center: [25, 60], radius: 100 } })] });
+  bad({ geometry: [fiGeom({ uomDimensions: 'KM' })] });
+  bad({ geometry: [fiGeom({ lowerVerticalReference: 'WGS84' })] });
+  bad({ geometry: [fiGeom({ upperVerticalReference: 'WGS84' })] });
+  bad({ applicability: [{ permanent: 'YES' }] });
+  bad({ applicability: [{ permanent: 'YES', startDateTime: 'gestern' }] });
+  bad({ applicability: [] });
+  bad({ country: 'SWE' });
+  bad({ type: 'CUSTOMIZED' });
+  assert.throws(() => fiBuild([fiZone(), fiZone({ identifier: 'B' })], {}), /zu wenige/);
+  const lost = fiZone({ identifier: 'LOST', geometry: [fiGeom({ horizontalProjection: { type: 'Polygon', coordinates: [[[1, 1], [1, 1]]] } })] });
+  assert.throws(() => fiBuild([fiZone(), lost], { min: 1 }), /verlieren beim Säubern/);
+});
+
+test('FI: doppelte amtliche Kennung bekommt -2, -3; mehr als 5 Dubletten brechen ab', () => {
+  const z = fiBuild([fiZone({ identifier: 'X' }), fiZone({ identifier: 'X', name: 'zwei' }), fiZone({ identifier: 'X', name: 'drei' })]);
+  assert.deepEqual(z.map(x => x.identifier).sort(), ['FI-X', 'FI-X-2', 'FI-X-3']);
+  assert.equal(z.find(x => x.identifier === 'FI-X').name, 'UAS zone X');
+  assert.equal(z.find(x => x.identifier === 'FI-X-2').name, 'zwei');
+  const five = Array.from({ length: 6 }, () => fiZone({ identifier: 'Y' }));
+  assert.equal(fiBuild(five).length, 6);
+  const six = Array.from({ length: 7 }, () => fiZone({ identifier: 'Y' }));
+  assert.throws(() => fiBuild(six), /fi: zu viele doppelte Kennungen/);
+});
+
+test('FI: --min unterschreiten bricht ab; CLI-Lauf schreibt Snapshot und Gruppenzeile', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'fi-'));
+  const inp = join(dir, 'in.json'), out = join(dir, 'out.json');
+  writeFileSync(inp, JSON.stringify({ features: [fiZone(), fiZone({ identifier: 'B', reason: ['AIR_TRAFFIC'] })] }));
+  assert.throws(() => execFileSync('node', [SCRIPT, 'fi', inp, out, '--min', '3'], { stdio: 'pipe' }));
+  const o = execFileSync('node', [SCRIPT, 'fi', inp, out, '--min', '1']).toString();
+  assert.match(o, /fi: 2 Zonen/);
+  assert.match(o, /fi Gruppen: fiProhibited 0, fiSensitive 1, fiAirfield 1, fiPermissive 0/);
+  assert.equal(JSON.parse(readFileSync(out, 'utf8')).length, 2);
+});
