@@ -1,13 +1,13 @@
-name: Update EU UAS zones (LU, NO, EE, SE, BE, NL, RO, FI)
+name: Update EU UAS zones (LU, NO, EE, SE, BE, NL, RO, FI, IS)
 
 # Holt die amtlichen UAS-Geozonen von Luxemburg (DAC), Norwegen (Luftfartstilsynet /
 # dronesoner.no), Estland (EANS), Schweden (LFV / DAIM, daim.lfv.se), Belgien (droneguide.be)
 # den Niederlanden (Ministerie van IenW, luchtvaartindetoekomst.nl) und Rumänien (ROMATSA,
-# flightplan.romatsa.ro) und Finnland (Traficom, eservices.traficom.fi) wandelt sie mit
+# flightplan.romatsa.ro) Finnland (Traficom, eservices.traficom.fi) und Island (Samgöngustofa, gis.natt.is) wandelt sie mit
 # scripts/build-eu-zones.mjs in das gemeinsame ED-269-Array und committet
 # nach data/uas-zones-<cc>.json — nur bei inhaltlicher Änderung. Netlify deployt anschließend
 # automatisch.
-# Zeitplan: jeden Montag, alle acht Länder. Manuell über "Run workflow" für ein Land oder alle.
+# Zeitplan: jeden Montag, alle neun Länder. Manuell über "Run workflow" für ein Land oder alle.
 # Bewusst ohne upload-artifact und ohne Cache (kein Actions-Speicherverbrauch).
 
 on:
@@ -19,7 +19,7 @@ on:
         description: 'Welches Land aktualisieren'
         type: choice
         default: all
-        options: ['all', 'lu', 'no', 'ee', 'se', 'be', 'nl', 'ro', 'fi']
+        options: ['all', 'lu', 'no', 'ee', 'se', 'be', 'nl', 'ro', 'fi', 'is']
 
 permissions:
   contents: write
@@ -47,9 +47,9 @@ jobs:
         run: |
           set -euo pipefail
           want="${{ github.event.inputs.country || 'scheduled' }}"
-          lu=false; no=false; ee=false; se=false; be=false; nl=false; ro=false; fi=false
+          lu=false; no=false; ee=false; se=false; be=false; nl=false; ro=false; fi=false; is=false
           case "$want" in
-            all) lu=true; no=true; ee=true; se=true; be=true; nl=true; ro=true; fi=true ;;
+            all) lu=true; no=true; ee=true; se=true; be=true; nl=true; ro=true; fi=true; is=true ;;
             lu)  lu=true ;;
             no)  no=true ;;
             ee)  ee=true ;;
@@ -58,7 +58,8 @@ jobs:
             nl)  nl=true ;;
             ro)  ro=true ;;
             fi)  fi=true ;;
-            scheduled) lu=true; no=true; ee=true; se=true; be=true; nl=true; ro=true; fi=true ;;
+            is)  is=true ;;
+            scheduled) lu=true; no=true; ee=true; se=true; be=true; nl=true; ro=true; fi=true; is=true ;;
             *) echo "::error::Unbekanntes Land: $want"; exit 1 ;;
           esac
           echo "lu=$lu" >> "$GITHUB_OUTPUT"
@@ -69,7 +70,8 @@ jobs:
           echo "nl=$nl" >> "$GITHUB_OUTPUT"
           echo "ro=$ro" >> "$GITHUB_OUTPUT"
           echo "fi=$fi" >> "$GITHUB_OUTPUT"
-          echo "Plan: lu=$lu no=$no ee=$ee se=$se be=$be nl=$nl ro=$ro fi=$fi (Auslöser $want)"
+          echo "is=$is" >> "$GITHUB_OUTPUT"
+          echo "Plan: lu=$lu no=$no ee=$ee se=$se be=$be nl=$nl ro=$ro fi=$fi is=$is (Auslöser $want)"
 
       - name: Luxembourg
         id: lu
@@ -187,6 +189,18 @@ jobs:
           curl -fsSL --retry 2 --max-time 120 -A "$UA" -o "$RUNNER_TEMP/fi.json" "https://eservices.traficom.fi/Ilmatilasovellus/api/uas-reservations/json?lang=fi"
           node scripts/build-eu-zones.mjs fi "$RUNNER_TEMP/fi.json" data/uas-zones-fi.json
 
+      - name: Iceland
+        id: is
+        if: steps.plan.outputs.is == 'true'
+        continue-on-error: true
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          # Eine WFS-Abfrage (GeoJSON, ca. 0,6 MB) mit allen Dauerzonen; Karte: kort.gis.is/mapview/?app=dronar.
+          # Die Adresse enthält &-Zeichen und steht deshalb in Anführungszeichen.
+          curl -fsSL --retry 2 --max-time 120 -A "$UA" -o "$RUNNER_TEMP/is.json" "https://gis.natt.is/geoserver/wfs?service=WFS&version=1.0.0&request=GetFeature&typeName=samgongustofa:dronemap_ice_geom&outputFormat=application/json&srsName=EPSG:4326"
+          node scripts/build-eu-zones.mjs is "$RUNNER_TEMP/is.json" data/uas-zones-is.json
+
       - name: Commit updated datasets
         run: |
           set -euo pipefail
@@ -199,7 +213,8 @@ jobs:
                   data/uas-zones-be.json data/uas-zones-be.version \
                   data/uas-zones-nl.json data/uas-zones-nl.version \
                   data/uas-zones-ro.json data/uas-zones-ro.version \
-                  data/uas-zones-fi.json data/uas-zones-fi.version
+                  data/uas-zones-fi.json data/uas-zones-fi.version \
+                  data/uas-zones-is.json data/uas-zones-is.version
           if git diff --cached --quiet; then
             echo "Keine inhaltliche Änderung — kein Commit."
             exit 0
@@ -209,7 +224,7 @@ jobs:
           git push
 
       - name: Fail if any country failed
-        if: steps.lu.outcome == 'failure' || steps.no.outcome == 'failure' || steps.ee.outcome == 'failure' || steps.se.outcome == 'failure' || steps.be.outcome == 'failure' || steps.nl.outcome == 'failure' || steps.ro.outcome == 'failure' || steps.fi.outcome == 'failure'
+        if: steps.lu.outcome == 'failure' || steps.no.outcome == 'failure' || steps.ee.outcome == 'failure' || steps.se.outcome == 'failure' || steps.be.outcome == 'failure' || steps.nl.outcome == 'failure' || steps.ro.outcome == 'failure' || steps.fi.outcome == 'failure' || steps.is.outcome == 'failure'
         run: |
-          echo "::error::Mindestens ein Land konnte nicht aktualisiert werden (lu=${{ steps.lu.outcome }}, no=${{ steps.no.outcome }}, ee=${{ steps.ee.outcome }}, se=${{ steps.se.outcome }}, be=${{ steps.be.outcome }}, nl=${{ steps.nl.outcome }}, ro=${{ steps.ro.outcome }}, fi=${{ steps.fi.outcome }}). Der bisherige Snapshot bleibt in Kraft."
+          echo "::error::Mindestens ein Land konnte nicht aktualisiert werden (lu=${{ steps.lu.outcome }}, no=${{ steps.no.outcome }}, ee=${{ steps.ee.outcome }}, se=${{ steps.se.outcome }}, be=${{ steps.be.outcome }}, nl=${{ steps.nl.outcome }}, ro=${{ steps.ro.outcome }}, fi=${{ steps.fi.outcome }}, is=${{ steps.is.outcome }}). Der bisherige Snapshot bleibt in Kraft."
           exit 1

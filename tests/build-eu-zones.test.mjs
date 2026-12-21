@@ -803,3 +803,62 @@ test('FI: --min unterschreiten bricht ab; CLI-Lauf schreibt Snapshot und Gruppen
   assert.match(o, /fi Gruppen: fiProhibited 0, fiSensitive 1, fiAirfield 1, fiPermissive 0/);
   assert.equal(JSON.parse(readFileSync(out, 'utf8')).length, 2);
 });
+
+// ───────────── Island (Samgöngustofa, GeoServer-WFS) ─────────────
+const isF = (over = {}, geom) => ({ type: 'Feature', geometry: geom || { type: 'MultiPolygon', coordinates: [[[[-21.9, 64.1], [-21.8, 64.1], [-21.8, 64.2], [-21.9, 64.1]]]] },
+  properties: { identifier: 'UGZ-1', country: 'ISL', name: 'Akurey', type: 'COMMON', restriction: 'REQ_AUTHORISATION', message: ' No drone flights allowed in this area. ', ...over } });
+const isBuild = (fs, opts = { min: 1 }) => buildZones('is', JSON.stringify({ type: 'FeatureCollection', features: fs }), opts);
+const isOne = (over, geom) => isBuild([isF(over, geom)])[0];
+
+test('IS: Gruppen, Kennung, Volumen, Texte', () => {
+  const a = isOne();
+  assert.equal(a.identifier, 'IS-UGZ-1');
+  assert.equal(a.country, 'ISL');
+  assert.equal(a.restriction, 'PROHIBITED');
+  assert.equal(a.extendedProperties.group, 'isArea');
+  assert.equal(a.extendedProperties.official, 'No drone flights allowed in this area.');
+  assert.equal(a.message, 'UAS geographical zone. Drone flights are not allowed here without the permission of the responsible body. Official text: No drone flights allowed in this area.');
+  assert.deepEqual(a.zoneAuthority, [{ name: 'Samgöngustofa', siteURL: 'https://island.is/dronakort' }]);
+  assert.equal(a.geometry.length, 1);
+  assert.deepEqual([a.geometry[0].uomDimensions, a.geometry[0].lowerLimit, a.geometry[0].lowerVerticalReference], ['M', 0, 'AGL']);
+  assert.ok(!('upperLimit' in a.geometry[0]));
+  const f = isOne({ name: 'Reykjavíkurflugvöllur' });
+  assert.equal(f.extendedProperties.group, 'isAirfield');
+  assert.equal(f.restriction, 'REQ_AUTHORISATION');
+  assert.match(f.message, /^UAS zone around an aerodrome\. A flight needs the permission of the aerodrome operator or air traffic services\. Official text: /);
+  assert.equal(isOne({ name: 'AKUREYRARFLUGVÖLLUR' }).extendedProperties.group, 'isAirfield');
+});
+
+test('IS: MultiPolygon → ein Volumen je Teil; Polygon erlaubt', () => {
+  const ring = [[-21.9, 64.1], [-21.8, 64.1], [-21.8, 64.2], [-21.9, 64.1]];
+  assert.equal(isOne({}, { type: 'MultiPolygon', coordinates: [[ring], [ring], [ring]] }).geometry.length, 3);
+  assert.equal(isOne({}, { type: 'Polygon', coordinates: [ring] }).geometry.length, 1);
+});
+
+test('IS: rote Zonen stehen am Ende', () => {
+  const z = isBuild([isF({ identifier: 'A' }), isF({ identifier: 'B', name: 'X flugvöllur' })]);
+  assert.deepEqual(z.map(x => x.restriction), ['REQ_AUTHORISATION', 'PROHIBITED']);
+});
+
+test('IS: Abbrüche', () => {
+  const bad = (over, g) => assert.throws(() => isOne(over, g), /is:/);
+  bad({ country: 'FIN' });
+  bad({ type: 'CUSTOMIZED' });
+  bad({ restriction: 'PROHIBITED' });
+  bad({ name: '' });
+  bad({ identifier: '' });
+  bad({}, { type: 'Point', coordinates: [1, 2] });
+  assert.throws(() => isBuild([isF()], {}), /zu wenige/);
+  const lost = isF({ identifier: 'LOST' }, { type: 'Polygon', coordinates: [[[1, 1], [1, 1]]] });
+  assert.throws(() => isBuild([isF(), lost], { min: 1 }), /verlieren beim Säubern/);
+});
+
+test('IS: CLI-Lauf schreibt Snapshot und Gruppenzeile', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'is-'));
+  const inp = join(dir, 'in.json'), out = join(dir, 'out.json');
+  writeFileSync(inp, JSON.stringify({ features: [isF(), isF({ identifier: 'B', name: 'x flugvöllur' })] }));
+  assert.throws(() => execFileSync('node', [SCRIPT, 'is', inp, out, '--min', '3'], { stdio: 'pipe' }));
+  const o = execFileSync('node', [SCRIPT, 'is', inp, out, '--min', '1']).toString();
+  assert.match(o, /is: 2 Zonen/);
+  assert.match(o, /is Gruppen: isAirfield 1, isArea 1/);
+});

@@ -11,7 +11,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const COUNTRIES = { lu: 'LU', no: 'NO', ee: 'EE', se: 'SE', be: 'BE', nl: 'NL', ro: 'RO', fi: 'FI' };
+const COUNTRIES = { lu: 'LU', no: 'NO', ee: 'EE', se: 'SE', be: 'BE', nl: 'NL', ro: 'RO', fi: 'FI', is: 'IS' };
 // Länder, deren Overlay (all=1) Volumen ab dieser Untergrenze weglässt (Niederlande: Zone 4 beginnt bei ~120 m; Finnland: Flugplatz-Zone D ab 120 m).
 const HIDE_HIGH_IN_OVERLAY = { nl: 1, fi: 1 };
 // Rumänien: Overlay zeigt nur Volumen, die am Boden beginnen (Untergrenze 0 und Bezug AGL).

@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// SkyCheck — amtliche UAS-Geozonen (LU/NO/EE/SE/BE/NL/RO/FI) → kanonisches ED-269-Array.
+// SkyCheck — amtliche UAS-Geozonen (LU/NO/EE/SE/BE/NL/RO/FI/IS) → kanonisches ED-269-Array.
 // Reine Transformation, kein Netzwerkzugriff. Aufruf:
 //   node scripts/build-eu-zones.mjs <lu|no|ee|be> <eingabedatei> <ausgabe.json> [--min N]
 //   node scripts/build-eu-zones.mjs se <eingabeverzeichnis> <ausgabe.json> [--min N]
 //   node scripts/build-eu-zones.mjs nl <eingabedatei> <ausgabe.json> [--min N]
 //   node scripts/build-eu-zones.mjs ro <eingabedatei> <ausgabe.json> [--min N]
 //   node scripts/build-eu-zones.mjs fi <eingabedatei> <ausgabe.json> [--min N]
+//   node scripts/build-eu-zones.mjs is <eingabedatei> <ausgabe.json> [--min N]
 //   node scripts/build-eu-zones.mjs nl-link <seite.html>   (gibt die Download-Adresse aus)
 // Schreibt <ausgabe.json> und daneben <ausgabe>.version (SHA-256 der Ausgabe).
 // Bei jedem Fehler: Exit-Code 1, die Ausgabedatei bleibt unverändert.
@@ -15,7 +16,7 @@ import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 
 // Schutz gegen abgeschnittene Downloads (echte Größen 2026-10: LU 43, NO 1390, EE 241, SE ~390, BE 582).
-const MIN_ZONES = { lu: 20, no: 500, ee: 100, se: 250, be: 300, nl: 500, ro: 900, fi: 500 };
+const MIN_ZONES = { lu: 20, no: 500, ee: 100, se: 250, be: 300, nl: 500, ro: 900, fi: 500, is: 100 };
 // Reine Darstellungs-/Doppelfelder der EANS-Karte, die SkyCheck nicht braucht.
 const EE_DROP = ['strokeColor', 'fillColor', 'hidden', 'metaData', 'lower', 'lowerMeters',
   'upper', 'upperMeters', 'airspacetype', 'airspaceclass'];
@@ -510,6 +511,48 @@ function buildFiZones(data, opts) {
   return [...zones.filter(z => z.restriction !== 'PROHIBITED'), ...zones.filter(z => z.restriction === 'PROHIBITED')];
 }
 
+// ───────────────────────── Island (Samgöngustofa, GeoServer-WFS) ─────────────────────────
+const IS_AUTHORITY = [{ name: 'Samgöngustofa', siteURL: 'https://island.is/dronakort' }];
+const IS_TEXT = {
+  isAirfield: 'UAS zone around an aerodrome. A flight needs the permission of the aerodrome operator or air traffic services.',
+  isArea: 'UAS geographical zone. Drone flights are not allowed here without the permission of the responsible body.',
+};
+const IS_RESTRICTION = { isAirfield: 'REQ_AUTHORISATION', isArea: 'PROHIBITED' };
+
+function isZone(f) {
+  const p = f && f.properties, g = f && f.geometry;
+  if (!p || !g) throw new Error('is: Feature ohne properties oder geometry');
+  const id = typeof p.identifier === 'string' ? p.identifier.trim() : '';
+  if (!id) throw new Error('is: Zone ohne Kennung');
+  const name = typeof p.name === 'string' ? p.name.trim() : '';
+  if (!name) throw new Error(`is: Zone ohne Namen bei ${id}`);
+  if (p.country !== 'ISL') throw new Error(`is: Land ${JSON.stringify(p.country)} statt ISL bei ${id}`);
+  if (p.type !== 'COMMON') throw new Error(`is: Typ ${JSON.stringify(p.type)} statt COMMON bei ${id}`);
+  if (p.restriction !== 'REQ_AUTHORISATION') throw new Error(`is: unbekannte Einstufung ${JSON.stringify(p.restriction)} bei ${id}`);
+  let parts;
+  if (g.type === 'Polygon') parts = [g.coordinates];
+  else if (g.type === 'MultiPolygon') parts = g.coordinates;
+  else throw new Error(`is: Geometrie ${JSON.stringify(g.type)} statt Polygon/MultiPolygon bei ${id}`);
+  if (!Array.isArray(parts) || !parts.length) throw new Error(`is: leere Geometrie bei ${id}`);
+  const group = /flugvöllur/i.test(name) ? 'isAirfield' : 'isArea';
+  const official = typeof p.message === 'string' ? p.message.replace(/\s+/g, ' ').trim() : '';
+  return {
+    identifier: `IS-${id}`, country: 'ISL', name, type: 'COMMON',
+    restriction: IS_RESTRICTION[group], zoneAuthority: IS_AUTHORITY,
+    geometry: parts.map(c => ({ uomDimensions: 'M', lowerLimit: 0, lowerVerticalReference: 'AGL',
+      horizontalProjection: { type: 'Polygon', coordinates: c } })),
+    extendedProperties: { group, official },
+    message: official ? `${IS_TEXT[group]} Official text: ${official}` : IS_TEXT[group],
+  };
+}
+
+function buildIsZones(data, opts) {
+  const features = Array.isArray(data && data.features) ? data.features : [];
+  const zones = finish('is', features.map(isZone), opts);
+  if (zones.length < features.length) throw new Error(`is: ${features.length - zones.length} Zone(n) verlieren beim Säubern ihre Geometrie`);
+  return [...zones.filter(z => z.restriction !== 'PROHIBITED'), ...zones.filter(z => z.restriction === 'PROHIBITED')];
+}
+
 // Download-Adresse der Zonendatei aus der Webseite des Ministeriums; muss genau eine sein.
 export function findNlDownloadUrl(html) {
   // Die Adresse endet vor Anführungszeichen, Backslash, Leerraum, <, >.
@@ -552,6 +595,7 @@ export function buildZones(country, rawText, opts = {}) {
   if (country === 'nl') return buildNlZones(JSON.parse(text), opts);
   if (country === 'ro') return buildRoZones(JSON.parse(text), opts);
   if (country === 'fi') return buildFiZones(JSON.parse(text), opts);
+  if (country === 'is') return buildIsZones(JSON.parse(text), opts);
   let zones = toZones(country, JSON.parse(text));
   if (country === 'no') zones = zones.filter(z => !isTemporary(z));
   return finish(country, zones, opts);
@@ -564,7 +608,7 @@ function main(argv) {
     return;
   }
   if (!country || !inFile || !outFile) {
-    console.error('Aufruf: build-eu-zones.mjs <lu|no|ee|be|se|nl|ro|fi> <eingabe> <ausgabe.json> [--min N] | nl-link <seite.html>');
+    console.error('Aufruf: build-eu-zones.mjs <lu|no|ee|be|se|nl|ro|fi|is> <eingabe> <ausgabe.json> [--min N] | nl-link <seite.html>');
     process.exit(2);
   }
   const i = rest.indexOf('--min');
@@ -586,6 +630,11 @@ function main(argv) {
     const n = {};
     for (const z of zones) n[z.extendedProperties.group] = (n[z.extendedProperties.group] || 0) + 1;
     console.log('fi Gruppen: ' + ['fiProhibited', 'fiSensitive', 'fiAirfield', 'fiPermissive'].map(k => `${k} ${n[k] || 0}`).join(', '));
+  }
+  if (country === 'is') {
+    const n = {};
+    for (const z of zones) n[z.extendedProperties.group] = (n[z.extendedProperties.group] || 0) + 1;
+    console.log('is Gruppen: ' + ['isAirfield', 'isArea'].map(k => `${k} ${n[k] || 0}`).join(', '));
   }
 }
 

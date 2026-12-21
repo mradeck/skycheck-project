@@ -60,6 +60,16 @@ before(() => {
     fiZone('FI-D50', 25.4, 'fiSensitive', 'PROHIBITED', 50, 'x'),
     fiZone('FI-OPEN', 25.6, 'fiPermissive', 'NO_RESTRICTION', 0, ''),
   ]));
+  const isZone = (id, lon, group, restriction, official) => ({
+    identifier: id, country: 'ISL', name: id, type: 'COMMON', restriction, message: `Text ${id}`,
+    zoneAuthority: [{ name: 'Samgöngustofa', siteURL: 'https://island.is/dronakort' }],
+    geometry: [{ uomDimensions: 'M', lowerLimit: 0, lowerVerticalReference: 'AGL',
+      horizontalProjection: { type: 'Polygon', coordinates: sq(lon, 64) } }],
+    extendedProperties: { group, official } });
+  writeFileSync(join(dir, 'uas-zones-is.json'), JSON.stringify([
+    isZone('IS-AREA', -21.0, 'isArea', 'PROHIBITED', 'No drone flights allowed in this area.'),
+    isZone('IS-AIR', -20.8, 'isAirfield', 'REQ_AUTHORISATION', ''),
+  ]));
   process.env.SKYCHECK_DATA_DIR = dir;
   fn = require('../netlify/functions/zones-ed269.js');
   fn._test.resetCache();
@@ -651,4 +661,21 @@ test('FI: all=1 lässt Volumen ab 120 m weg, die Punktabfrage behält sie', asyn
 test('official erscheint nur bei Ländern, die es liefern', async () => {
   const r = await call({ country: 'lu', lat: '49.875', lon: '6.165', radius: '100' });
   assert.ok(r.body.zones.every(z => !('official' in z)));
+});
+
+// ── IS ─────────────────────────────────────────────────────────────────────
+const isAt = async lon => (await call({ country: 'is', lat: '64.05', lon: String(lon), radius: '10' })).body;
+test('IS: Land, Gruppe und amtlicher Text werden durchgereicht, leerer Text entfällt', async () => {
+  const r = await isAt(-20.95);
+  assert.equal(r.country, 'IS');
+  const z = r.zones.find(x => x.name === 'IS-AREA');
+  assert.equal(z.group, 'isArea');
+  assert.equal(z.official, 'No drone flights allowed in this area.');
+  const a = (await isAt(-20.75)).zones.find(x => x.name === 'IS-AIR');
+  assert.equal(a.group, 'isAirfield');
+  assert.equal('official' in a, false);
+});
+test('IS: all=1 liefert beide Zonen (alle ab Boden)', async () => {
+  const r = await call({ country: 'is', all: '1' });
+  assert.deepEqual(r.body.zones.map(z => z.name).sort(), ['IS-AIR', 'IS-AREA']);
 });
