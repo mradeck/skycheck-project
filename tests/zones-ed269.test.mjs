@@ -48,6 +48,18 @@ before(() => {
   RO[0].extendedProperties.contact = '';
   delete RO[1].extendedProperties.contact;
   writeFileSync(join(dir, 'uas-zones-ro.json'), JSON.stringify(RO));
+  const fiZone = (id, lon, group, restriction, lowerLimit, official) => ({
+    identifier: id, country: 'FIN', name: id, type: 'COMMON', restriction, message: `Text ${id}`,
+    zoneAuthority: [{ name: 'Traficom', siteURL: 'https://www.traficom.fi/' }],
+    geometry: [{ uomDimensions: 'M', lowerLimit, lowerVerticalReference: 'AGL', upperLimit: 120, upperVerticalReference: 'AGL',
+      horizontalProjection: { type: 'Polygon', coordinates: sq(lon, 62) } }],
+    extendedProperties: { group, official } });
+  writeFileSync(join(dir, 'uas-zones-fi.json'), JSON.stringify([
+    fiZone('FI-LOW', 25.0, 'fiAirfield', 'REQ_AUTHORISATION', 0, 'Lupa tornilta'),
+    fiZone('FI-D120', 25.2, 'fiAirfield', 'REQ_AUTHORISATION', 120, ''),
+    fiZone('FI-D50', 25.4, 'fiSensitive', 'PROHIBITED', 50, 'x'),
+    fiZone('FI-OPEN', 25.6, 'fiPermissive', 'NO_RESTRICTION', 0, ''),
+  ]));
   process.env.SKYCHECK_DATA_DIR = dir;
   fn = require('../netlify/functions/zones-ed269.js');
   fn._test.resetCache();
@@ -616,4 +628,27 @@ test('RO: Punktabfrage liefert auch Zonen über Boden, obwohl sie im Overlay feh
 test('RO: NL-Overlay-Regel bleibt (Meterschwelle 120)', async () => {
   const r = await call({ country: 'nl', all: '1' });
   assert.ok(r.body.zones.every(z => z.geometry.length > 0));
+});
+
+// ── FI ─────────────────────────────────────────────────────────────────────
+const fiAt = async lon => (await call({ country: 'fi', lat: '62.05', lon: String(lon), radius: '10' })).body;
+test('FI: Land, Gruppe und amtlicher Text werden durchgereicht, leerer Text entfällt', async () => {
+  const r = await fiAt(25.05);
+  assert.equal(r.country, 'FI');
+  const z = r.zones.find(x => x.name === 'FI-LOW');
+  assert.equal(z.group, 'fiAirfield');
+  assert.equal(z.official, 'Lupa tornilta');
+  const d = (await fiAt(25.25)).zones.find(x => x.name === 'FI-D120');
+  assert.equal(d.group, 'fiAirfield');
+  assert.equal('official' in d, false, 'leerer official entfällt');
+  assert.equal((await fiAt(25.65)).zones.find(x => x.name === 'FI-OPEN').group, 'fiPermissive');
+});
+test('FI: all=1 lässt Volumen ab 120 m weg, die Punktabfrage behält sie', async () => {
+  const r = await call({ country: 'fi', all: '1' });
+  assert.deepEqual(r.body.zones.map(z => z.name).sort(), ['FI-D50', 'FI-LOW', 'FI-OPEN']);
+  assert.ok((await fiAt(25.25)).zones.some(z => z.name === 'FI-D120'));
+});
+test('official erscheint nur bei Ländern, die es liefern', async () => {
+  const r = await call({ country: 'lu', lat: '49.875', lon: '6.165', radius: '100' });
+  assert.ok(r.body.zones.every(z => !('official' in z)));
 });
