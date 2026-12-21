@@ -5,9 +5,9 @@
 
 const https = require('https');
 
-const UPSTREAM = 'https://flightplan.romatsa.ro/init/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=carto:restrictii_notam_pt_uav&outputFormat=application/json';
+const UPSTREAM = 'https://flightplan.romatsa.ro/init/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=carto:restrictii_notam_pt_uav&outputFormat=application/json&srsName=EPSG:4326';
 const CIPHERS = 'ECDHE-RSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256:AES256-GCM-SHA384:AES128-GCM-SHA256';
-const TIMEOUT_MS = 10000;
+const TIMEOUT_MS = 8000;                                // Netlify beendet synchrone Functions nach 10 s
 const SOON_MS = 24 * 60 * 60 * 1000;                    // beginnt es binnen 24 h, gilt es schon als aktiv
 const LEGAL_URL = 'https://flightplan.romatsa.ro/init/drones';
 const RED = '#ef4444';
@@ -21,6 +21,7 @@ const json = (statusCode, body, maxAge) => ({
   statusCode,
   headers: {
     'Content-Type': 'application/json',
+    // Offen wie bei den anderen NOTAM-Functions: die Daten sind öffentlich, fremde Seiten dürfen sie lesen.
     'Access-Control-Allow-Origin': '*',
     'Cache-Control': maxAge ? `public, max-age=${maxAge}` : 'no-store',
   },

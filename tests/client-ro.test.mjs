@@ -71,7 +71,7 @@ test('i18n: Schlüssel in allen fünf Sprachen, „approval“ statt Anmeldung',
   assert.equal(I18N.en.roRestricted(''), 'Restricted zone. A flight needs prior approval.');
   assert.equal(I18N.en.roCtrReason, 'Airport control zone — tower approval needed');
   assert.equal(I18N.en.roNotamReason, 'Military zone — closed only when activated by NOTAM');
-  assert.equal(I18N.en.roNotice, 'Every zone needs prior approval from the body named in it (AACR). Zone data can be up to 7 days old; ROMATSA states no reuse licence. The ROMATSA map is authoritative.');
+  assert.equal(I18N.en.roNotice, 'Zones here need prior approval from the body named in each zone (AACR); zones marked "only when activated by NOTAM" need it only while active. Zone data can be up to 7 days old; ROMATSA states no reuse licence. The ROMATSA map is authoritative.');
   for (const lang of LANGS) assert.match(I18N[lang].roCtr(CONTACT), /./);
 });
 
@@ -121,6 +121,23 @@ test('evalZoneStatus: ctr → warn mit Grund, notam → warn, restricted/noacces
   // Rot schlägt Gelb
   r = sandbox('en', `return evalZoneStatus([{ name: 'A', type: 'REQ_AUTHORISATION', group: 'ctr' }, { name: 'B', type: 'PROHIBITED', group: 'restricted' }]);`);
   assert.equal(r.lvl, 'nogo');
+});
+
+test('evalZoneStatus: gemischte Liste ctr + restricted → nogo, Rot-Grund vor Gelb-Grund', () => {
+  const r = sandbox('en', `return evalZoneStatus([
+    { name: 'A', type: 'REQ_AUTHORISATION', group: 'ctr' },
+    { name: 'B', type: 'PROHIBITED', group: 'restricted' }]);`);
+  assert.equal(r.lvl, 'nogo');
+  const red = r.reasons.findIndex(x => !x.includes('Airport control zone'));   // allgemeiner Rot-Grund
+  const yellow = r.reasons.findIndex(x => x.includes('Airport control zone'));
+  assert.ok(red >= 0 && yellow >= 0, JSON.stringify(r.reasons));
+  assert.ok(red < yellow, JSON.stringify(r.reasons));
+});
+
+test('evalZoneStatus: unbekannte group → warn, kein Absturz', () => {
+  const r = sandbox('en', `return evalZoneStatus([{ name: 'Z', type: 'REQ_AUTHORISATION', group: 'foo' }]);`);
+  assert.equal(r.lvl, 'warn');
+  assert.ok(Array.isArray(r.reasons) && r.reasons.length >= 1);
 });
 
 test('renderZones: Kontakt mit HTML-Zeichen erscheint nur maskiert; inaktiv behält gelieferten Text', () => {

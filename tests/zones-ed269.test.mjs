@@ -605,6 +605,14 @@ test('RO: all=1 behält nur Volumen ab Boden (0, AGL)', async () => {
   assert.deepEqual(names, ['RO-CTR', 'RO-NOACC', 'RO-NOTAM', 'RO-RES']);
   assert.ok(r.body.zones.every(z => !('group' in z) && z.geometry.length === 1));
 });
+test('RO: Punktabfrage liefert auch Zonen über Boden, obwohl sie im Overlay fehlen', async () => {
+  const overlay = (await call({ country: 'ro', all: '1' })).body.zones.map(z => z.name);
+  for (const [lon, name] of [[26.25, 'RO-120FT'], [25.85, 'RO-HIGH']]) {
+    assert.ok(!overlay.includes(name), `${name} nicht im Overlay`);
+    const hit = (await roAt(lon)).zones.map(z => z.name);
+    assert.ok(hit.includes(name), `${name} in der Punktantwort`);
+  }
+});
 test('RO: NL-Overlay-Regel bleibt (Meterschwelle 120)', async () => {
   const r = await call({ country: 'nl', all: '1' });
   assert.ok(r.body.zones.every(z => z.geometry.length > 0));

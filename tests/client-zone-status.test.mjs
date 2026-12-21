@@ -722,6 +722,7 @@ test('loadNotam: ruft die Function-URL des Landes ab und speichert die Zonen', a
     const urls = [];
     const api = new Function('fetch', 'urls', `
       const COUNTRY = ${JSON.stringify(country)}; ${LIVE_TABLE}
+      const NOTAM_FETCH_TIMEOUT_MS = 12000;
       const NOTAM = { zones: null, at: 0, fetchedAt: 0, loading: false, error: false };
       const S = { layers: {} }; let lastWeather = null, lastZones = [];
       const console = { warn() {} };
@@ -739,6 +740,7 @@ test('loadNotam: Land ohne Eintrag ruft nichts ab', async () => {
   let called = 0;
   const api = new Function('fetch', `
     const COUNTRY = 'lu'; ${LIVE_TABLE}
+    const NOTAM_FETCH_TIMEOUT_MS = 12000;
     const NOTAM = { zones: null, at: 0, fetchedAt: 0, loading: false, error: false };
     const renderMapStatus = () => {}; const refreshZonesAtCurrentPoint = () => {}; const drawNotamOverlay = () => {};
     let lastWeather = null, lastZones = []; const console = { warn() {} };

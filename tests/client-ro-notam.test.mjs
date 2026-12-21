@@ -42,8 +42,9 @@ function harness({ country = 'ro', fetchImpl, adapter = async () => [ZONE], stat
     ${tableSrc}
     const NOTAM_TTL_MS = 5 * 60 * 1000;
     const NOTAM_AUTO_WAIT_MS = ${waitMs};
+    const NOTAM_FETCH_TIMEOUT_MS = 12000;
     const ZONE_LOOKUP_TIMEOUT_MS = 20000;
-    const NOTAM = Object.assign({ zones: null, at: 0, fetchedAt: 0, loading: false, error: false }, state);
+    const NOTAM = Object.assign({ zones: null, at: 0, fetchedAt: 0, loading: false, error: false, pending: null, lateHooked: false }, state);
     const S = { layers: {}, map: null };
     const console = { warn() {}, info() {}, log() {} };
     const ED269_COUNTRIES = { ro: 1, no: 1, se: 1, be: 1 };
@@ -319,9 +320,10 @@ test('Kartenpanel: NOTAM-Platzhalter → grauer Eintrag mit notamUnchecked', () 
   assert.ok(run([DATA_PH]).includes('T:zoneDataUnavailable'));
 });
 
-test('Hinweis „noch nicht geladen“ und Knopf erscheinen für auto-Länder nicht', () => {
+test('Hinweis „noch nicht geladen“ erscheint für auto-Länder nicht, der Knopf schon', () => {
   const body = grab('renderMapStatus');
-  assert.match(body, /LIVE_NOTAM\[COUNTRY\] && !LIVE_NOTAM\[COUNTRY\]\.auto && !notamFresh\(\)/);
+  assert.match(body, /LIVE_NOTAM\[COUNTRY\] && !LIVE_NOTAM\[COUNTRY\]\.auto && !notamIsFresh/);
+  assert.match(body, /LIVE_NOTAM\[COUNTRY\] \? notamFresh\(\) : true/);   // auch auto-Länder bemerken das Ablaufen
   const ctl = (country) => new Function(`
     const _t = k => 'T:' + k; const escapeHtml = s => String(s); const _locale = () => 'de';
     const COUNTRY = ${JSON.stringify(country)}; ${tableSrc}
@@ -329,7 +331,9 @@ test('Hinweis „noch nicht geladen“ und Knopf erscheinen für auto-Länder ni
     const S = { layers: {} }; const NOTAM_TTL_MS = 1;
     ${grab('notamFresh')} ${grab('notamControlHtml')}
     return notamControlHtml();`)();
-  assert.equal(ctl('ro'), '');
+  const ro = ctl('ro');
+  assert.ok(ro.includes('data-notam-load'), ro);   // der Knopf bleibt auch für auto-Länder
+  assert.ok(ro.includes('T:notamLoad'));
   assert.ok(ctl('be').includes('data-notam-load'));
 });
 
@@ -343,4 +347,70 @@ test('i18n: notamUnchecked und notamUncheckedHint in allen fünf Sprachen', () =
 
 test('Karten-Aufbau: NOTAM-Ebene wird nachgezeichnet, wenn frische Daten schon vor der Karte da sind (unverändert)', () => {
   assert.match(html, /if \(LIVE_NOTAM\[COUNTRY\]\) \{ S\.layers\.notam = null; if \(notamFresh\(\)\) drawNotamOverlay\(\); \}/);
+});
+
+test('Knopf mit Abrufzeit für ro bei frischen Daten', () => {
+  const out = new Function(`
+    const _t = k => k === 'notamAsOf' ? (t => 'ASOF ' + t) : 'T:' + k; const escapeHtml = s => String(s); const _locale = () => 'de';
+    const COUNTRY = 'ro'; ${tableSrc}
+    const NOTAM = { zones: [], at: Date.now(), fetchedAt: Date.now(), loading: false, error: false };
+    const S = { layers: {} }; const NOTAM_TTL_MS = 600000;
+    ${grab('notamFresh')} ${grab('notamControlHtml')}
+    return notamControlHtml();`)();
+  assert.ok(out.includes('data-notam-load') && out.includes('ASOF '), out);
+});
+
+test('Klick auf den Knopf (ro): genau ein fetch, danach Neuaufbau ohne weitere Abfrage', async () => {
+  const { api, calls } = harness({ fetchImpl: ok([SQUARE]) });
+  await api.loadNotam();
+  assert.equal(calls.length, 1);
+  assert.equal(api.stats().refreshed, 1);
+  // der Neuaufbau (fetchZones) findet frische Daten → kein zweiter Abruf
+  await api.fetchZones(45.05, 25.05, 100);
+  assert.equal(calls.length, 1);
+});
+
+test('Klick auf den Knopf (ro) bei Fehler: genau ein fetch, kein Neuaufbau, Fehlerzustand gesetzt', async () => {
+  const { api, calls } = harness({ fetchImpl: fail });
+  await api.loadNotam();
+  assert.equal(calls.length, 1);
+  assert.equal(api.stats().refreshed, 0);
+  assert.equal(api.NOTAM.error, true);
+});
+
+test('fetchNotamData: fetch bekommt ein Abbruch-Signal; Abbruch zählt als Fehler und gibt pending frei', async () => {
+  let seen = null;
+  const { api } = harness({ fetchImpl: async (u, opts) => { seen = opts; throw Object.assign(new Error('aborted'), { name: 'TimeoutError' }); } });
+  assert.match(html, /const NOTAM_FETCH_TIMEOUT_MS = 12000;/);
+  assert.equal(await api.fetchNotamData(), false);
+  assert.ok(seen && seen.signal instanceof AbortSignal);
+  await new Promise(r => setTimeout(r, 0));
+  assert.equal(api.NOTAM.pending, null);
+  assert.equal(api.NOTAM.error, true);
+});
+
+const later = (ms, impl) => async (...a) => { await new Promise(r => setTimeout(r, ms)); return impl(...a); };
+
+test('späte erfolgreiche Antwort: genau ein refreshZonesAtCurrentPoint', async () => {
+  const { api } = harness({ fetchImpl: later(60, ok([SQUARE])), waitMs: 10 });
+  const zones = await api.fetchZones(45.05, 25.05, 100);
+  assert.equal(zones[0].kind, 'notam');            // vorerst „NOTAM nicht geprüft“
+  assert.equal(api.stats().refreshed, 0);
+  await new Promise(r => setTimeout(r, 120));
+  assert.equal(api.stats().refreshed, 1);
+});
+
+test('späte fehlgeschlagene Antwort: kein refreshZonesAtCurrentPoint', async () => {
+  const { api } = harness({ fetchImpl: later(60, fail), waitMs: 10 });
+  await api.fetchZones(45.05, 25.05, 100);
+  await new Promise(r => setTimeout(r, 120));
+  assert.equal(api.stats().refreshed, 0);
+});
+
+test('zwei fetchZones während desselben hängenden Abrufs: nur ein Nachlauf', async () => {
+  const { api, calls } = harness({ fetchImpl: later(80, ok([SQUARE])), waitMs: 10 });
+  await Promise.all([api.fetchZones(45.05, 25.05, 100), api.fetchZones(45.05, 25.05, 100)]);
+  await new Promise(r => setTimeout(r, 150));
+  assert.equal(calls.length, 1);
+  assert.equal(api.stats().refreshed, 1);
 });

@@ -3678,7 +3678,7 @@
         roRestricted: c => c ? `Beschränkungsgebiet. Ein Flug braucht vorab die Genehmigung von: ${c}` : 'Beschränkungsgebiet. Ein Flug braucht vorab eine Genehmigung.',
         roNoAccess: c => c ? `Kein Zutritt. ${c}` : 'Kein Zutritt.',
         roCtrReason: 'Flughafen-Kontrollzone — Genehmigung des Towers nötig', roNotamReason: 'Militärzone — nur bei NOTAM-Aktivierung gesperrt',
-        roNotice: 'Jede Zone braucht vorab die Genehmigung der dort genannten Stelle (AACR). Die Zonendaten können bis zu 7 Tage alt sein; ROMATSA nennt keine Nachnutzungslizenz. Maßgeblich ist die ROMATSA-Karte.',
+        roNotice: 'Für die Zonen hier braucht es vorab die Genehmigung der in der Zone genannten Stelle (AACR); bei Zonen mit „nur bei NOTAM“ nur, solange sie aktiviert sind. Die Zonendaten können bis zu 7 Tage alt sein; ROMATSA nennt keine Nachnutzungslizenz. Maßgeblich ist die ROMATSA-Karte.',
         beNotice: 'Quelle: Droneguide (skeyes, im Auftrag der BCAA). SkyCheck ist keine offizielle Anwendung der BCAA oder belgischer Behörden. Maßgeblich sind allein die amtlichen Kanäle (Droneguide, AIP/NOTAM, CIS). Die Verantwortung für die Einhaltung der Vorschriften bleibt beim Fernpiloten und beim UAS-Betreiber.',
         beNoticeShort: 'Keine offizielle Anwendung der BCAA — Hinweise unter der Zonenliste.',
         zoneDataUnavailable: 'Zonendaten nicht verfügbar — Luftraum nicht geprüft',
@@ -3892,7 +3892,7 @@
         roRestricted: c => c ? `Restricted zone. A flight needs prior approval from: ${c}` : 'Restricted zone. A flight needs prior approval.',
         roNoAccess: c => c ? `No access. ${c}` : 'No access.',
         roCtrReason: 'Airport control zone — tower approval needed', roNotamReason: 'Military zone — closed only when activated by NOTAM',
-        roNotice: 'Every zone needs prior approval from the body named in it (AACR). Zone data can be up to 7 days old; ROMATSA states no reuse licence. The ROMATSA map is authoritative.',
+        roNotice: 'Zones here need prior approval from the body named in each zone (AACR); zones marked "only when activated by NOTAM" need it only while active. Zone data can be up to 7 days old; ROMATSA states no reuse licence. The ROMATSA map is authoritative.',
         beNotice: 'Source: Droneguide (skeyes, on behalf of the BCAA). SkyCheck is not an official application of the BCAA or the Belgian authorities. Only the official channels (Droneguide, AIP/NOTAM, CIS) are authoritative. Responsibility for regulatory compliance remains with the remote pilot and the UAS operator.',
         beNoticeShort: 'Not an official BCAA application — see the notice below the zone list.',
         zoneDataUnavailable: 'Zone data unavailable — airspace not checked',
@@ -4098,7 +4098,7 @@
         roRestricted: c => c ? `Zone réglementée. Un vol exige l’autorisation préalable de : ${c}` : 'Zone réglementée. Un vol exige une autorisation préalable.',
         roNoAccess: c => c ? `Accès interdit. ${c}` : 'Accès interdit.',
         roCtrReason: 'Zone de contrôle d’aérodrome — autorisation de la tour requise', roNotamReason: 'Zone militaire — fermée uniquement lorsqu’activée par NOTAM',
-        roNotice: 'Chaque zone exige l’autorisation préalable de l’organisme qui y est nommé (AACR). Les données de zones peuvent dater de 7 jours ; ROMATSA n’indique aucune licence de réutilisation. La carte ROMATSA fait foi.',
+        roNotice: 'Les zones ici exigent l’autorisation préalable de l’organisme nommé dans chaque zone (AACR) ; pour les zones « uniquement si activées par NOTAM », seulement tant qu’elles sont actives. Les données de zones peuvent dater de 7 jours ; ROMATSA n’indique aucune licence de réutilisation. La carte ROMATSA fait foi.',
         beNotice: 'Source : Droneguide (skeyes, pour le compte de la BCAA). SkyCheck n\'est pas une application officielle de la BCAA ni des autorités belges. Seuls les canaux officiels (Droneguide, AIP/NOTAM, CIS) font foi. Le respect de la réglementation reste de la responsabilité du télépilote et de l\'exploitant d\'UAS.',
         beNoticeShort: 'Application non officielle de la BCAA — voir la mention sous la liste des zones.',
         zoneDataUnavailable: 'Données de zones indisponibles — espace aérien non vérifié',
@@ -4312,7 +4312,7 @@
         roRestricted: c => c ? `Zona restringida. Un vuelo requiere la autorización previa de: ${c}` : 'Zona restringida. Un vuelo requiere autorización previa.',
         roNoAccess: c => c ? `Acceso prohibido. ${c}` : 'Acceso prohibido.',
         roCtrReason: 'Zona de control de aeropuerto — se requiere autorización de la torre', roNotamReason: 'Zona militar — cerrada solo si está activada por NOTAM',
-        roNotice: 'Cada zona requiere la autorización previa del organismo que se indica en ella (AACR). Los datos de zonas pueden tener hasta 7 días; ROMATSA no indica ninguna licencia de reutilización. Prevalece el mapa de ROMATSA.',
+        roNotice: 'Las zonas aquí requieren la autorización previa del organismo indicado en cada zona (AACR); en las zonas «solo si se activan por NOTAM», solo mientras estén activas. Los datos de zonas pueden tener hasta 7 días; ROMATSA no indica ninguna licencia de reutilización. Prevalece el mapa de ROMATSA.',
         beNotice: 'Fuente: Droneguide (skeyes, por cuenta de la BCAA). SkyCheck no es una aplicación oficial de la BCAA ni de las autoridades belgas. Solo los canales oficiales (Droneguide, AIP/NOTAM, CIS) son vinculantes. La responsabilidad del cumplimiento normativo sigue siendo del piloto a distancia y del operador de UAS.',
         beNoticeShort: 'No es una aplicación oficial de la BCAA — véase el aviso bajo la lista de zonas.',
         zoneDataUnavailable: 'Datos de zonas no disponibles — espacio aéreo no comprobado',
@@ -4526,7 +4526,7 @@
         roRestricted: c => c ? `Strefa ograniczona. Lot wymaga uprzedniej zgody: ${c}` : 'Strefa ograniczona. Lot wymaga uprzedniej zgody.',
         roNoAccess: c => c ? `Zakaz wstępu. ${c}` : 'Zakaz wstępu.',
         roCtrReason: 'Strefa kontrolowana lotniska — wymagana zgoda wieży', roNotamReason: 'Strefa wojskowa — zamknięta tylko po aktywacji przez NOTAM',
-        roNotice: 'Każda strefa wymaga uprzedniej zgody wskazanego w niej organu (AACR). Dane stref mogą mieć do 7 dni; ROMATSA nie podaje licencji na ponowne wykorzystanie. Wiążąca jest mapa ROMATSA.',
+        roNotice: 'Strefy tutaj wymagają uprzedniej zgody organu wskazanego w każdej strefie (AACR); w strefach „tylko po aktywacji NOTAM” tylko wtedy, gdy są aktywne. Dane stref mogą mieć do 7 dni; ROMATSA nie podaje licencji na ponowne wykorzystanie. Wiążąca jest mapa ROMATSA.',
         beNotice: 'Źródło: Droneguide (skeyes, w imieniu BCAA). SkyCheck nie jest oficjalną aplikacją BCAA ani władz belgijskich. Wiążące są wyłącznie oficjalne kanały (Droneguide, AIP/NOTAM, CIS). Odpowiedzialność za zgodność z przepisami spoczywa na pilocie bezzałogowego statku powietrznego i operatorze UAS.',
         beNoticeShort: 'Nieoficjalna aplikacja BCAA — zob. informację pod listą stref.',
         zoneDataUnavailable: 'Dane stref niedostępne — przestrzeń nie została sprawdzona',
@@ -7047,7 +7047,7 @@
        FR → Netlify-Function zones-fr (räumliche ED-269-Kacheln aus data/fr-zones-tiles)
        AT → Netlify-Function zones-at (data/uas-zones-at.json, Austro Control ED-269;
             monatliches Auto-Update via .github/workflows/update-at-zones.yml)
-       LU/NO/EE/SE/BE/NL → Netlify-Function zones-ed269 (data/uas-zones-<cc>.json; Auto-Update via
+       LU/NO/EE/SE/BE/NL/RO → Netlify-Function zones-ed269 (data/uas-zones-<cc>.json; Auto-Update via
             .github/workflows/update-eu-zones.yml)
     ================================================================ */
     // Platzhalter für einen fehlgeschlagenen Zonenabruf. Läuft wie eine Zone durch Liste,
@@ -7101,11 +7101,16 @@
       } finally {
         clearTimeout(timer);
       }
-      // Norwegen/Schweden/Belgien: geladene NOTAM-Treffer voranstellen (auch vor dem Platzhalter).
+      // Norwegen/Schweden/Belgien/Rumänien: geladene NOTAM-Treffer voranstellen (auch vor dem Platzhalter).
       if (!LIVE_NOTAM[COUNTRY]) return zones;
       let notam = [], notamMissing = false;
       try {
         if (notamWait) { try { await notamWait; } finally { clearTimeout(notamTimer); } }
+        // Kam die Antwort erst nach dem Warten: einmal je laufendem Abruf nachträglich neu auswerten.
+        if (LIVE_NOTAM[COUNTRY].auto && !notamFresh() && NOTAM.pending && !NOTAM.lateHooked) {
+          NOTAM.lateHooked = true;
+          NOTAM.pending.then(ok => { if (ok) refreshZonesAtCurrentPoint(); });
+        }
         // Auto-Land ohne frische NOTAM-Daten (Abruf gescheitert oder zu langsam): nie wie „keine NOTAMs“ aussehen.
         if (LIVE_NOTAM[COUNTRY].auto && !notamFresh()) notamMissing = true;
         notam = notamHits(lat, lon, radiusM);
@@ -7847,7 +7852,7 @@
       drawZoneOverlay(pointZones, S.layers.dipul);
     }
 
-    // Befristete NOTAM-Sperrgebiete (NO/SE/BE), live über die Function des Landes — nur auf
+    // Befristete NOTAM-Sperrgebiete (NO/SE/BE/RO), live über die Function des Landes — nur auf
     // Nutzerklick. Ein Codepfad für alle Länder, die Tabelle LIVE_NOTAM nennt Function-URL und
     // Quellen-Link. Geladene Daten gelten NOTAM_TTL_MS; danach zählen sie nicht mehr für die
     // Ampel, das Overlay wird geleert und der Knopf bietet Neuladen an. Das Land ändert sich
@@ -7862,7 +7867,9 @@
     const NOTAM_TTL_MS = 5 * 60 * 1000;
     // Höchstens so lange wartet fetchZones in auto-Ländern auf den NOTAM-Abruf; der Abruf läuft danach weiter.
     const NOTAM_AUTO_WAIT_MS = 8000;
-    const NOTAM = { zones: null, at: 0, fetchedAt: 0, loading: false, error: false, pending: null };
+    // Zeitlimit des NOTAM-Abrufs im Browser; ein Abbruch zählt als Fehler.
+    const NOTAM_FETCH_TIMEOUT_MS = 12000;
+    const NOTAM = { zones: null, at: 0, fetchedAt: 0, loading: false, error: false, pending: null, lateHooked: false };
 
     function notamFresh() {
       if (NOTAM.zones && Date.now() - NOTAM.at > NOTAM_TTL_MS) {
@@ -8121,7 +8128,7 @@
 
     function notamControlHtml() {
       const live = LIVE_NOTAM[COUNTRY];
-      if (!live || live.auto) return '';   // auto-Länder laden selbst, ein Knopf entfällt
+      if (!live) return '';
       const fresh = notamFresh();
       const label = NOTAM.loading
         ? _t('notamLoading')
@@ -8147,7 +8154,7 @@
       NOTAM.error = false;
       const run = (async () => {
         try {
-          const response = await fetch(live.url);
+          const response = await fetch(live.url, { signal: AbortSignal.timeout(NOTAM_FETCH_TIMEOUT_MS) });
           if (!response.ok) throw new Error(`NOTAM HTTP ${response.status}`);
           const data = await response.json();
           if (!Array.isArray(data.zones)) throw new Error('NOTAM payload without zones');
@@ -8166,7 +8173,7 @@
         }
       })();
       NOTAM.pending = run;
-      run.then(() => { if (NOTAM.pending === run) NOTAM.pending = null; });
+      run.then(() => { if (NOTAM.pending === run) { NOTAM.pending = null; NOTAM.lateHooked = false; } });
       return run;
     }
 
@@ -8176,12 +8183,14 @@
       NOTAM.loading = true;
       NOTAM.error = false;
       renderMapStatus(lastWeather, lastZones);
+      let ok = false;
       try {
-        await fetchNotamData();
+        ok = await fetchNotamData();
       } finally {
         NOTAM.loading = false;
         renderMapStatus(lastWeather, lastZones);
-        refreshZonesAtCurrentPoint();
+        // auto-Länder: ohne frische Daten würde fetchZones sofort erneut abrufen → nur bei Erfolg neu laden.
+        if (ok || !live.auto) refreshZonesAtCurrentPoint();
       }
     }
 
@@ -8190,7 +8199,7 @@
     });
 
     // Zonen am aktuellen Standort neu holen und alles Abhängige neu rendern (Liste, Overlay,
-    // Ampel, Kartenstatus). Genutzt vom Radius-Umschalter und vom NOTAM-Knopf (NO/SE/BE).
+    // Ampel, Kartenstatus). Genutzt vom Radius-Umschalter und vom NOTAM-Knopf (NO/SE/BE/RO).
     function refreshZonesAtCurrentPoint() {
       if (!S.lat || !S.lon) return;
       fetchZones(S.lat, S.lon, S.searchRadius).then(zones => {
@@ -9620,7 +9629,9 @@
       }
 
       const expanded = wasExpanded === true;
-      const notamHintHtml = (LIVE_NOTAM[COUNTRY] && !LIVE_NOTAM[COUNTRY].auto && !notamFresh())
+      // notamFresh() läuft für jedes Live-Land (auch auto), damit abgelaufene Daten verworfen werden.
+      const notamIsFresh = LIVE_NOTAM[COUNTRY] ? notamFresh() : true;
+      const notamHintHtml = (LIVE_NOTAM[COUNTRY] && !LIVE_NOTAM[COUNTRY].auto && !notamIsFresh)
         ? `<div class="ms-notam-hint">${escapeHtml(_t('notamHint'))}</div>` : '';
       const eeHintHtml = COUNTRY === 'ee'
         ? `<div class="ms-notam-hint">${escapeHtml(_t('eeStaleHint'))}</div>` : '';

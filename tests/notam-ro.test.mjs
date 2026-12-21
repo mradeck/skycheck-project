@@ -95,7 +95,7 @@ test('Abruf bekommt UPSTREAM, CIPHERS und Zeitlimit; Liste ohne reines DHE', asy
   assert.equal(r.calls.length, 1);
   assert.equal(r.calls[0].url, fn.UPSTREAM);
   assert.equal(r.calls[0].o.ciphers, fn.CIPHERS);
-  assert.equal(r.calls[0].o.timeoutMs, 10000);
+  assert.equal(r.calls[0].o.timeoutMs, 8000);
   assert.equal(fn.CIPHERS, 'ECDHE-RSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256:AES256-GCM-SHA384:AES128-GCM-SHA256');
   assert.ok(fn.CIPHERS.split(':').every(c => !/(^|-)DHE-/.test(c) || /ECDHE-/.test(c)));
   assert.ok(fn.UPSTREAM.startsWith('https://flightplan.romatsa.ro/init/geoserver/ows?'));

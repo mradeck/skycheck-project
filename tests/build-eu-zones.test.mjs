@@ -643,6 +643,18 @@ test('RO: Kennung, Name, Behörde, Kontakt-Leerraum, leerer Kontakt', () => {
   assert.equal(n.message, 'Restricted zone. A flight needs prior approval.');
 });
 
+test('RO: gemischte Einheiten (m unten, ft oben) → Volumen in FT, Texte amtlich', () => {
+  const z = roOne({ lower_lim: '120m AGL', upper_lim: '2500FT AMSL' });
+  const g = z.geometry[0];
+  assert.equal(g.uomDimensions, 'FT');
+  assert.equal(g.lowerLimit, 394);
+  assert.equal(g.lowerVerticalReference, 'AGL');
+  assert.equal(g.upperLimit, 2500);
+  assert.equal(g.upperVerticalReference, 'AMSL');
+  assert.equal(z.extendedProperties.lowerText, '120m AGL');
+  assert.equal(z.extendedProperties.upperText, '2500FT AMSL');
+});
+
 test('RO: Höhentabelle', () => {
   const up = u => roOne({ upper_lim: u }).geometry[0];
   const lo = l => roOne({ lower_lim: l }).geometry[0];
