@@ -372,15 +372,17 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 
 ---
 
-## 8. Luftraumzonen Luxemburg, Norwegen, Estland, Schweden, Belgien, Niederlande — `zones-ed269` (SkyCheck-Netlify-Function)
+## 8. Luftraumzonen Luxemburg, Norwegen, Estland, Schweden, Belgien, Niederlande, Rumänien — `zones-ed269` (SkyCheck-Netlify-Function)
 
-**Zweck:** Amtliche UAS-Geozonen (EU-Format ED-269) für **Luxemburg** (`lu`), **Norwegen** (`no`), **Estland** (`ee`), **Schweden** (`se`), **Belgien** (`be`) und die **Niederlande** (`nl`). Die Function liest die Snapshots `data/uas-zones-<cc>.json`, die wöchentlich per GitHub Action aktualisiert werden (Quellen: DAC Luxemburg CC0, Luftfartstilsynet / dronesoner.no NLOD 2.0, EANS, LFV / Transportstyrelsen CC BY 4.0, BCAA / skeyes Droneguide ohne vom Herausgeber angegebene Lizenz, Ministerie van Infrastructuur en Waterstaat CC0). Snapshot-Größen: LU 43, NO 1390, EE 241, SE 390, BE 582 (Stand 2026-10-09), NL 761 (Stand 2026-11-26) Zonen. Die Client-App nennt die Quelle des jeweiligen Landes in der Leaflet-Attribution der Haupt- und der Alarmkarte (`ZONE_ATTRIBUTION`); bei Schweden mit Link auf CC BY 4.0 und dem Vermerk „adapted“.
+**Zweck:** Amtliche UAS-Geozonen (EU-Format ED-269) für **Luxemburg** (`lu`), **Norwegen** (`no`), **Estland** (`ee`), **Schweden** (`se`), **Belgien** (`be`) die **Niederlande** (`nl`) und **Rumänien** (`ro`). Die Function liest die Snapshots `data/uas-zones-<cc>.json`, die wöchentlich per GitHub Action aktualisiert werden (Quellen: DAC Luxemburg CC0, Luftfartstilsynet / dronesoner.no NLOD 2.0, EANS, LFV / Transportstyrelsen CC BY 4.0, BCAA / skeyes Droneguide ohne vom Herausgeber angegebene Lizenz, Ministerie van Infrastructuur en Waterstaat CC0). Snapshot-Größen: LU 43, NO 1390, EE 241, SE 390, BE 582 (Stand 2026-10-09), NL 761 (Stand 2026-11-26), RO 1272 (Datei Stand 2026-12-09) Zonen. Die Client-App nennt die Quelle des jeweiligen Landes in der Leaflet-Attribution der Haupt- und der Alarmkarte (`ZONE_ATTRIBUTION`); bei Schweden mit Link auf CC BY 4.0 und dem Vermerk „adapted“.
 
 **Schweden:** sieben LFV-WFS-Layer (`mais:RSTA`, `DAIM_TOPO:RWY5K`, `mais:CTR`, `mais:ATZ`, `mais:TIZ`, `DAIM_TOPO:HKP1K`, `mais:DNGA`) plus die ED-318-Zonendatei der Transportstyrelsen (68 UAS-Zonen mit ihren Gültigkeitsfenstern). Einstufung: Restriktionsgebiete (ab Boden) = `PROHIBITED`, außer denen, die eine Genehmigung nur bei Bekanntgabe per NOTAM oder AIP SUP verlangen (14) = `REQ_AUTHORISATION`; 5-km-Flughafenbereiche = `REQ_AUTHORISATION`; Kontrollzonen, Verkehrs(informations)zonen, 1-km-Heliport-Bereiche und Gefahrengebiete = `CONDITIONAL`; die UAS-Zonen wie in der Datei angegeben.
 
 **Belgien:** Droneguide-WFS (skeyes, im Auftrag der BCAA). Der Snapshot enthält weder Welt-Zeitzonen-Polygone noch NOTAM- und temporäre Flugverbotszonen (die kommen live über `notam-be`) und lässt Zonen weg, deren Untergrenze über 120 m AGL liegt (wie die Standardansicht der amtlichen Karte). Fehlt der Text der Quelle, dient der lesbare Zonenart-Code (z. B. `CIV HELISTRIP`) als Beschreibung. Die Weiterverwendung stützt sich auf die dokumentierte Auskunft der BCAA (Az. G26-187 vom 2026-09-16, wiedergegeben in github.com/CallMarcus/dji-drone-metadata-embedder/issues/562); die BCAA empfiehlt vier Hinweise, die die App dauerhaft unter der Zonenliste zeigt.
 
 **Niederlande:** amtliche Zonendatei des Ministerie van Infrastructuur en Waterstaat (ED-318-GeoJSON, CC0, Stand 2026-11-26; Seite https://www.luchtvaartindetoekomst.nl/onderwerpen/o/onbemande-luchtvaart), erzeugt mit `scripts/build-eu-zones.mjs nl <in> <out>` (`nl-link <seite.html>` findet den Download-Link und verlangt genau eine Adresse). 761 Zonen, davon 674 rot (`PROHIBITED`). Ampel-Regel nur für NL: amtlich gesperrt = rot; Untergrenze ab 120 m = amtliche Einstufung; Zonen unter 120 m, die die offene Kategorie ausschließen (Bedingungsformen SPEC_AUTH/SPEC), = rot mit Hinweissatz zur Umstufung (664 Zonen); sonst amtliche Einstufung (CTR Zone 1, 2A, 2B rot; Zone 3 und 4 gelb). Widersprüchliche amtliche Zone-3-Texte werden durch feste Sätze ersetzt (5 von 6). Gedenktag-Gebiete („Dodenherdenking 4 mei“) sind nur vom 3. Mai 22:00 UTC bis 4. Mai 22:00 UTC aktiv. Unbekannte Bedingungsform, Typ, Höhenbezug oder Einheit, fehlende Metadaten und Geometrieverlust brechen den Bau ab (der alte Snapshot bleibt). `?all=1` lässt für NL Lufträume mit Untergrenze ab 120 m weg (14 Zonen; 747 gezeichnet); die Punktabfrage behält sie.
+
+**Rumänien:** amtliche Zonendatei der Flugsicherung ROMATSA (`https://flightplan.romatsa.ro/init/drones`, Datei `zone_restrictionate_uav.json`, „Valid from 2026-04-30“, Stand der Datei 2026-12-09), erzeugt mit `scripts/build-eu-zones.mjs ro <in> <out>`. 1272 Zonen. Die Ampel richtet sich nach der Gruppe, die sich aus dem Kontaktfeld ergibt: Kontakt mit `@romatsa.ro` = Flughafen-Kontrollzone (36 Zonen, `REQ_AUTHORISATION`, gelb); Kontakt mit `activated by notam` = Militärzone nur bei NOTAM-Aktivierung (90 Zonen, `CONDITIONAL`, gelb); sonst Sperrzone (1146 Zonen, davon 1 „NO ACCESS“, `PROHIBITED`, rot). Höhen werden aus den amtlichen Schreibweisen gelesen (`GND`, `m AGL`, `FT`, `FL`, `BY NOTAM`); jede andere Schreibweise bricht den Bau ab. Im Kartenausschnitt werden nur Zonen mit Untergrenze 0 m AGL gezeichnet (`GROUND_ONLY_IN_OVERLAY`); die Punktabfrage nennt alle. ROMATSA nennt keine Nachnutzungslizenz; die Kartenattribution lautet „© ROMATSA“.
 
 **Basis-URL:** `/.netlify/functions/zones-ed269` (Same-Origin; Antwort mit `Access-Control-Allow-Origin: *` bei HTTP 200)
 
@@ -645,7 +647,27 @@ GET /.netlify/functions/notam-be
 
 ---
 
-## 12. Webcams — Windy Webcams API (über `webcams`, SkyCheck-Netlify-Function)
+## 12. Rumänische NOTAM-Gebiete — `notam-ro` (SkyCheck-Netlify-Function)
+
+**Zweck:** Befristete Gebiete für Rumänien als Live-Proxy für den WFS-Dienst des ROMATSA-GeoServers. Anders als in Norwegen, Schweden und Belgien wird die Function **bei jeder Zonenabfrage in Rumänien automatisch** aufgerufen, weil NOTAMs große Flächen sperren (Grenze zur Ukraine). Diese Gebiete sind nicht im Snapshot enthalten.
+
+**Upstream:** `https://flightplan.romatsa.ro/init/geoserver/ows`, WFS-Ebene `carto:restrictii_notam_pt_uav` (GeoJSON, `srsName=EPSG:4326`). Die Verbindung nutzt eine feste Chiffrenliste ohne DHE, weil der Server einen zu schwachen DH-Schlüssel anbietet; die Zertifikatsprüfung bleibt an.
+
+**Basis-URL:** `/.netlify/functions/notam-ro` (Same-Origin)
+
+**Kein API-Key erforderlich**
+
+**Keine Parameter.** Der Upstream-Abruf hat einen Timeout von 8 s. Erfolgreiche Antworten werden 300 s gecacht (`Cache-Control: public, max-age=300`).
+
+**Antwort (gekürzt):** `{ "country": "RO", "fetchedAt": …, "zones": [ … ] }`. Je Gebiet: Name „NOTAM <serie>“, Beschreibung aus Gültigkeit und E)-Abschnitt (höchstens 400 Zeichen).
+
+**Ampel (in der App):** Ein NOTAM-Gebiet ist rot, solange sein Zeitfenster läuft; ein Start in mehr als 24 Stunden macht es inaktiv, abgelaufene entfallen. Scheitert der Abruf und liegen keine Daten jünger als 5 Minuten vor, zeigt die App mindestens Gelb („NOTAM-Sperrgebiete nicht prüfbar“) statt Grün.
+
+**Fehlercodes:** Fehler kommen als **HTTP 502** mit `Cache-Control: no-store` und JSON `{ "error": "…" }`.
+
+---
+
+## 13. Webcams — Windy Webcams API (über `webcams`, SkyCheck-Netlify-Function)
 
 **Zweck:** Webcams im Umkreis des Prüfpunkts, um aktuelles Wetter und Sicht vor Ort zu sehen (seit v26.12.121.0). Wird nur auf Knopfdruck („Cams“) abgefragt, nie beim Start.
 
@@ -685,7 +707,7 @@ Die Function liefert nur diese reduzierten, typgeprüften Felder (höchstens 50 
 
 | HTTP | `error`                | Bedeutung |
 |------|------------------------|-----------|
-| 403  | –                      | `Origin` nicht in der Herkunftsliste (vierzehn `skycheck-<cc>.netlify.app`, Alt-Adresse, localhost); Windy wird nicht gefragt |
+| 403  | –                      | `Origin` nicht in der Herkunftsliste (fünfzehn `skycheck-<cc>.netlify.app`, Alt-Adresse, localhost); Windy wird nicht gefragt |
 | 429  | `rate_limited`         | Windy meldet Überschreitung der Abfragegrenze |
 | 502  | `upstream_unavailable` | Windy nicht erreichbar, Zeitüberschreitung (8 s) oder unbrauchbare Antwort |
 | 503  | `not_configured`       | `WINDY_WEBCAMS_KEY` fehlt auf dieser Netlify-Seite |
@@ -715,10 +737,12 @@ Die Function liefert nur diese reduzierten, typgeprüften Felder (höchstens 50 
 | Open-Meteo Höhe | `api.open-meteo.com/v1/elevation`      | ✅   | –    | kostenlos |
 | Terrain-Kacheln (AWS) | `s3.amazonaws.com/elevation-tiles-prod/terrarium` | ✅   | –    | kostenlos |
 | DiPUL WFS       | `uas-betrieb.de/geoservices/dipul/wfs` | ✅   | –    | kostenlos |
-| zones-ed269 (LU/NO/EE/SE/BE/NL) | `/.netlify/functions/zones-ed269` | ✅   | –    | eigene Function |
+| zones-ed269 (LU/NO/EE/SE/BE/NL/RO) | `/.netlify/functions/zones-ed269` | ✅   | –    | eigene Function |
 | notam-no (NO)  | `/.netlify/functions/notam-no`         | ✅   | –    | eigene Function, nur auf Klick |
 | notam-se (SE)  | `/.netlify/functions/notam-se`         | ✅   | –    | eigene Function, nur auf Klick |
 | notam-be (BE)  | `/.netlify/functions/notam-be`         | ✅   | –    | eigene Function, nur auf Klick |
+| notam-ro (RO)  | `/.netlify/functions/notam-ro`         | ✅   | –    | eigene Function, bei jeder Zonenabfrage in Rumänien automatisch |
+| ROMATSA (RO)   | `flightplan.romatsa.ro/init/drones` (Zonendatei, nur Workflow) und `flightplan.romatsa.ro/init/geoserver/ows` (WFS, nur über `notam-ro`) | – | – | keine Nachnutzungslizenz genannt |
 | LFV GeoServer (SE) | `daim.lfv.se/geoserver/wfs` (nur über `notam-se` und den Wochen-Workflow), Zonendatei `dronechart.lfv.se/data/uas_zones_ED318.json` (nur Workflow) | ❌ | – | CC BY 4.0; Referenzkarte `dronechart.lfv.se` |
 | Droneguide (BE) | `map.droneguide.be/ows` (WFS; nur über `notam-be` und den Wochen-Workflow) | ❌ | – | Lizenz vom Herausgeber nicht angegeben; immer mit `cql_filter` |
 | geo.admin.ch (CH) | `api3.geo.admin.ch/rest/services/all/MapServer/identify` (Punktabfrage), `wms.geo.admin.ch` (Karten-Overlay) | ✅ | – | kostenlos |

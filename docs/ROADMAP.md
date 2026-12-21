@@ -58,7 +58,7 @@ Offene Ideen und geplante Verbesserungen. Kein festes Datum; Priorität nach Bed
       Anlass: web.hoverpoint.info bindet 13 Länder an (DE, CH/LI, LU, NL, BE, FR, ES, DK, SE, NO,
       EE, IE; FI gelistet, aber inaktiv), jeweils direkt bei der nationalen Stelle (Quellenliste
       auf `web.hoverpoint.info/status`; die Abfragen laufen dort serverseitig, die konkreten URLs
-      sind nicht einsehbar). SkyCheck hat 9 (DE, FR, AT, CH, ES, DK, IE, NL, PT) (Stand vor v26.10.117.0; seitdem hat SkyCheck zwölf, mit v26.10.118.0 vierzehn; NL liest seit v26.12.120.0 die amtliche Datei statt des EASA-Repositorys). Das EASA Common
+      sind nicht einsehbar). SkyCheck hat 9 (DE, FR, AT, CH, ES, DK, IE, NL, PT) (Stand vor v26.10.117.0; seitdem hat SkyCheck zwölf, mit v26.10.118.0 vierzehn und mit v26.12.123.0 fünfzehn; NL liest seit v26.12.120.0 die amtliche Datei statt des EASA-Repositorys). Das EASA Common
       Repository (`services-eu1.arcgis.com/71Lfb7umh2boMcWI`) enthält nur PT, NL, DK, IE, ES —
       für die fünf Lücken hilft es nicht. Stand je Land (Endpunkte per HTTP-Abruf geprüft):
   - [x] **Luxemburg (skycheck-lu).** Direction de l'Aviation Civile, Datensatz „UAS Geographical
@@ -103,3 +103,10 @@ Offene Ideen und geplante Verbesserungen. Kein festes Datum; Priorität nach Bed
 - [ ] **Niederlande-Regelseite: Kartenbilder der fünf Flughäfen mit den Zonen (Weg B).** Zu Schiphol, Rotterdam, Lelystad, Maastricht und Groningen Eelde je ein Kartenbild mit den Zonen 1, 2A, 2B, 3 und 4, damit Piloten sehen, wo die Grenzen verlaufen. Bisher zeigt die Seite nur eine Querschnitts-Grafik.
 - [ ] **Niederlande-Regelseite: Übersetzungen prüfen lassen.** Die Fassungen fr, es, it, nl und pl von `nl-ctr-drone-rules.html` sind nicht von Muttersprachlern geprüft.
 - [ ] **Niederlande-Regelseite: amtliche Zonenkarten (bijlage 1a) auswerten.** Die Entfernungen der Zonen (etwa 2 km, etwa 5 km) stammen aus der Begründung und stehen als „ungefähr“ da; die amtlichen Zonenkarten (bijlage 1a) auswerten und die Angaben ersetzen.
+
+## Rumänien (v26.12.123.0)
+
+- [ ] **Rumänien: die 90 „nur bei NOTAM“-Zonen mit den aktiven NOTAMs verknüpfen.** Eine aktivierte Militärzone erscheint bisher nur dann rot, wenn ROMATSA sie als eigenes NOTAM-Gebiet liefert.
+- [ ] **Rumänien: Tageszeiten und Höhen aus dem NOTAM-Text auswerten.** Bisher gelten NOTAM-Gebiete für ihr ganzes Zeitfenster (eher zu streng).
+- [ ] **Rumänien: rumänische Oberflächensprache.** Die Oberfläche ist für Rumänien bisher nur in den bestehenden Sprachen verfügbar.
+- [ ] **Rumänien: Regelseite.** Eine Erklärseite für Rumänien nach dem Muster der Niederlande-Regelseite fehlt noch.
