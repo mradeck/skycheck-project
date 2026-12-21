@@ -251,6 +251,7 @@ function normalize(f, lang) {
   if (ext.group) z.group = String(ext.group);
   if (ext.contact) z.contact = String(ext.contact);
   if (ext.official) z.official = String(ext.official);
+  if (ext.pointGeometry === true) z.pointGeometry = true;
   return z;
 }
 

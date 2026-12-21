@@ -162,7 +162,8 @@ GeoServer-WFS `https://uas.caa.bg/geoserver/caa-uas/wfs` (GeoJSON, lon/lat):
 | Gruppe | Bedingung | Anzahl | `restriction` im Snapshot | Ampel |
 |---|---|---|---|---|
 | `bgProhibited` | `PROHIBITED` | 224 | `PROHIBITED` | rot |
-| `bgAuth` | `REQ_AUTHORISATION` | 582 | `PROHIBITED` | rot („nur mit Genehmigung der Luftfahrtbehörde“) |
+| `bgAuth` | `REQ_AUTHORISATION`, Untergrenze 0 m | 551 | `PROHIBITED` | rot („nur mit Genehmigung der Luftfahrtbehörde“) |
+| `bgAuthHigh` | `REQ_AUTHORISATION`, `vertical_min_agl` > 0 (heute 31, alle 50 m) | 31 | `REQ_AUTHORISATION` | gelb („Genehmigungspflichtig erst ab <Untergrenze>“); `PROHIBITED`/`CONDITIONAL` mit Untergrenze > 0 gibt es heute nicht und blieben in ihren Gruppen |
 | `bgNotify` | `CONDITIONAL` | 84 | `CONDITIONAL` | gelb („Kontaktstelle vorab informieren“) |
 | `bgAtc` | BULATSA-Zone, nicht gelöscht, Untergrenze `GND` | heute ≤ 4 | `CONDITIONAL` | gelb, solange das Fenster läuft |
 
@@ -194,7 +195,7 @@ GeoServer-WFS `https://uas.caa.bg/geoserver/caa-uas/wfs` (GeoJSON, lon/lat):
   It can be activated at short notice; check the official map and NOTAMs before flying.“
 - Flächenlose CAA-Zonen (nach dem Säubern auf 5 Stellen weniger als 4 verschiedene Punkte, also Punkt oder Linie; heute 11) werden als Kreis ausgegeben: Mittelpunkt der verschiedenen Punkte, Radius = größter Abstand (m, aufgerundet) + 25 m, `extendedProperties.pointGeometry = true`, an die `message` der Satz „The official geometry is a point or line; shown as a small circle.“; mehr als 30 solche Zonen brechen den Bau ab. (`buffer_wkt` ist bei allen 11 leer und wird ignoriert.)
 - Reihenfolge: erst nicht-`PROHIBITED`, dann `PROHIBITED`. Konsole:
-  `bg Gruppen: bgProhibited n, bgAuth n, bgNotify n, bgAtc n`.
+  `bg Gruppen: bgProhibited n, bgAuth n, bgAuthHigh n, bgNotify n, bgAtc n`.
 
 **Auslieferung.** `zones-ed269.js`: `bg: 'BG'`. `netlify.toml`, `webcams.js` um `bg`.
 Workflow: Schritt „Bulgaria“ (`id: bg`): beide Ebenen per `curl` in ein Verzeichnis
@@ -205,13 +206,13 @@ auf 48 Minuten.
 Bounding-Box `22.3,41.2,28.7,44.3`; Ländercode `BG`; Namen de Bulgarien, en Bulgaria, fr
 Bulgarie, es Bulgaria, pl Bułgaria; Quellen-Chip „CAA Bulgaria“ (Link `https://uas.caa.bg/`);
 Kachel 🇧🇬; `ZONE_ATTRIBUTION.bg = '© CAA Bulgaria'`; `ED269_COUNTRIES`, `OVERLAY_ALL`.
-`bgZoneText(zone)`; `evalZoneStatus`: `bgAuth` rot mit Grund `bgAuthReason`, `bgNotify` und
+`bgZoneText(zone)`; `evalZoneStatus`: `bgAuth` rot mit Grund `bgAuthReason`, `bgAuthHigh` gelb mit Grund `bgAuthHighReason(<Untergrenze>)` (maskiert), `bgNotify` und
 `bgAtc` gelb mit Grund `bgNotifyReason` bzw. `bgAtcReason` (ohne Namen), `bgProhibited` über den
 vorhandenen Zweig (rot, `zoneNoFly`); inaktive Zonen wie bisher. Fester Hinweis `bgNotice`,
 deutsch: „Quelle: bulgarische Zivilluftfahrtbehörde (keine Nachnutzungslizenz genannt); Stand bis
 zu 7 Tage alt. Amtliche Texte nur auf Bulgarisch; die Kontaktstelle einer Zone steht in der
 amtlichen Karte unter uas.caa.bg. NOTAMs sind nicht enthalten.“ i18n-Keys: `bgProhibited`,
-`bgAuth`, `bgNotify`, `bgAtc`, `bgOfficial`, `bgAuthReason`, `bgNotifyReason`, `bgAtcReason`,
+`bgAuth`, `bgAuthHigh`, `bgNotify`, `bgAtc`, `bgPoint` (Kreis-Hinweis, über `pointGeometry` durchgereicht), `bgOfficial`, `bgAuthReason`, `bgAuthHighReason`, `bgNotifyReason`, `bgAtcReason`,
 `bgNotice`.
 
 **Tests.** wie Island sinngemäß: Bau (Gruppen, Verzeichnis-Eingabe, gelöschte entfallen, BULATSA

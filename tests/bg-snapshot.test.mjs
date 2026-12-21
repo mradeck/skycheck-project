@@ -9,17 +9,17 @@ const RAW = readFileSync(path, 'utf8');
 const ZONES = JSON.parse(RAW);
 const grp = z => z.extendedProperties.group;
 
-test('Gruppen: Summe = Zonenzahl ≥ 500, alle vier Gruppen belegt, bgAtc ≤ 4', () => {
+test('Gruppen: Summe = Zonenzahl ≥ 500, alle fünf Gruppen belegt, bgAtc ≤ 4', () => {
   const n = {};
   for (const z of ZONES) n[grp(z)] = (n[grp(z)] || 0) + 1;
   assert.ok(ZONES.length >= 500);
   assert.equal(Object.values(n).reduce((a, b) => a + b, 0), ZONES.length);
-  assert.deepEqual(Object.keys(n).sort(), ['bgAtc', 'bgAuth', 'bgNotify', 'bgProhibited']);
+  assert.deepEqual(Object.keys(n).sort(), ['bgAtc', 'bgAuth', 'bgAuthHigh', 'bgNotify', 'bgProhibited']);
   assert.ok(n.bgAtc >= 1 && n.bgAtc <= 4);
 });
 
 test('Ampel: restriction je Gruppe; Kennungen eindeutig mit Präfix; Volumen in Metern AGL', () => {
-  const want = { bgProhibited: 'PROHIBITED', bgAuth: 'PROHIBITED', bgNotify: 'CONDITIONAL', bgAtc: 'CONDITIONAL' };
+  const want = { bgProhibited: 'PROHIBITED', bgAuth: 'PROHIBITED', bgAuthHigh: 'REQ_AUTHORISATION', bgNotify: 'CONDITIONAL', bgAtc: 'CONDITIONAL' };
   const ids = ZONES.map(z => z.identifier);
   assert.equal(new Set(ids).size, ids.length);
   for (const z of ZONES) {
@@ -57,4 +57,13 @@ test('Flächenlose Zonen: 11 Kreise mit pointGeometry, Radius ≥ 25 m, Satz in 
     assert.ok(z.message.includes('The official geometry is a point or line; shown as a small circle.'));
   }
   assert.equal(ZONES.filter(z => z.geometry.some(v => v.horizontalProjection.type === 'Circle')).length, 11);
+});
+
+test('bgAuthHigh: genau die REQ_AUTHORISATION-Zonen mit Untergrenze > 0 (31), bgAuth nur ab Boden', () => {
+  const low = z => z.geometry[0].lowerLimit;
+  const high = ZONES.filter(z => grp(z) === 'bgAuthHigh');
+  assert.equal(high.length, 31);
+  assert.ok(high.every(z => low(z) > 0));
+  assert.ok(ZONES.filter(z => grp(z) === 'bgAuth').every(z => low(z) === 0));
+  assert.ok(ZONES.filter(z => grp(z) === 'bgProhibited' || grp(z) === 'bgNotify').every(z => low(z) === 0), 'heute keine PROHIBITED/CONDITIONAL mit Untergrenze');
 });

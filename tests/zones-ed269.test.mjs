@@ -705,5 +705,8 @@ test('BG: Kreis-Zone wird bei 50 m Abstand und 100 m Suchradius getroffen, bei 5
   fn._test.resetCache();
   const at = async dLat => (await call({ country: 'bg', lat: String(43.0 + dLat), lon: '24.5', radius: '100' })).body.zones.map(z => z.name);
   assert.ok((await at(50 / 111320)).includes('BG-CIRCLE'));
+  const hit = (await call({ country: 'bg', lat: String(43.0 + 50 / 111320), lon: '24.5', radius: '100' })).body.zones.find(z => z.name === 'BG-CIRCLE');
+  assert.equal(hit.pointGeometry, true);
+  assert.equal('pointGeometry' in (await call({ country: 'bg', lat: '42.05', lon: '23.05', radius: '10' })).body.zones[0], false);
   assert.ok(!(await at(500 / 111320)).includes('BG-CIRCLE'));
 });

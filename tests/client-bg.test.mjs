@@ -31,7 +31,7 @@ const I18N = (() => {
   }
 })();
 const LANGS = ['de', 'en', 'fr', 'es', 'pl'];
-const KEYS = ['bgProhibited', 'bgAuth', 'bgNotify', 'bgAtc', 'bgOfficial', 'bgAuthReason', 'bgNotifyReason', 'bgAtcReason', 'bgNotice'];
+const KEYS = ['bgProhibited', 'bgAuth', 'bgAuthHigh', 'bgPoint', 'bgNotify', 'bgAtc', 'bgOfficial', 'bgAuthReason', 'bgNotifyReason', 'bgAtcReason', 'bgNotice'];
 
 test('Ländertabellen enthalten bg', () => {
   assert.equal(table('COUNTRY_DEFAULT_LANG').bg, 'en');
@@ -68,6 +68,12 @@ test('i18n: alle Schlüssel in fünf Sprachen, Wortlaut en/de', () => {
   assert.equal(I18N.en.bgNotify, "UAS zone with a notification duty. Inform the zone's contact in advance; the contact is shown on the official map at uas.caa.bg.");
   assert.equal(I18N.en.bgAtc, 'Air traffic services zone. It can be activated at short notice; check the official map and NOTAMs before flying.');
   assert.equal(I18N.en.bgOfficial, 'Official text (Bulgarian):');
+  assert.equal(I18N.en.bgAuthHigh, 'UAS zone requiring authorisation above its lower limit. Below that height the zone does not restrict flights; above it a flight needs the prior permission of the Bulgarian Civil Aviation Administration.');
+  assert.equal(I18N.en.bgPoint, 'The official geometry is a point or line; shown as a small circle.');
+  assert.equal(I18N.de.bgPoint, 'Die amtliche Geometrie ist ein Punkt oder eine Linie; gezeigt wird ein kleiner Kreis.');
+  for (const lang of LANGS) assert.ok(String(I18N[lang].bgAuthHighReason('50 m AGL')).includes('50 m AGL'), lang);
+  assert.equal(I18N.en.bgAuthHighReason('50 m AGL'), 'Authorisation needed only above 50 m AGL');
+  assert.equal(I18N.de.bgAuthHighReason('50 m AGL'), 'Genehmigungspflichtig erst ab 50 m AGL');
   assert.equal(I18N.de.bgNotice, 'Quelle: bulgarische Zivilluftfahrtbehörde (keine Nachnutzungslizenz genannt); Stand bis zu 7 Tage alt. Amtliche Texte nur auf Bulgarisch; die Kontaktstelle einer Zone steht in der amtlichen Karte unter uas.caa.bg. NOTAMs sind nicht enthalten.');
   for (const lang of LANGS) assert.ok(I18N[lang].bgNotice.includes('uas.caa.bg'), lang);
 });
@@ -85,7 +91,7 @@ function sandbox(lang, body) {
 }
 
 test('bgZoneText: je Gruppe Satz, mit/ohne amtlichen Text, unbekannte Gruppe leer', () => {
-  for (const lang of LANGS) for (const g of ['bgProhibited', 'bgAuth', 'bgNotify', 'bgAtc']) {
+  for (const lang of LANGS) for (const g of ['bgProhibited', 'bgAuth', 'bgAuthHigh', 'bgNotify', 'bgAtc']) {
     const a = sandbox(lang, `return bgZoneText({ group: '${g}', official: 'Само след разрешение.' });`);
     assert.equal(a.desc, `${I18N[lang][g]} ${I18N[lang].bgOfficial} Само след разрешение.`, `${lang}/${g}`);
     assert.equal(sandbox(lang, `return bgZoneText({ group: '${g}' }).desc;`), I18N[lang][g]);
@@ -95,6 +101,13 @@ test('bgZoneText: je Gruppe Satz, mit/ohne amtlichen Text, unbekannte Gruppe lee
   assert.equal(sandbox('en', `return bgZoneText({ group: 'bgNotify' }).reason;`), I18N.en.bgNotifyReason);
   assert.equal(sandbox('en', `return bgZoneText({ group: 'bgAtc' }).reason;`), I18N.en.bgAtcReason);
   assert.equal(sandbox('en', `return bgZoneText({ group: 'bgProhibited' }).reason;`), '');
+  assert.equal(sandbox('en', `return bgZoneText({ group: 'bgAuthHigh', lower: '50 m AGL' }).reason;`), 'Authorisation needed only above 50 m AGL');
+  assert.ok(!sandbox('en', `return bgZoneText({ group: 'bgAuthHigh', lower: '<b>50</b>' }).reason;`).includes('<b>'));
+  // Kreis-Hinweis nach dem Gruppensatz, vor dem amtlichen Text
+  assert.equal(sandbox('en', `return bgZoneText({ group: 'bgAuth', pointGeometry: true, official: 'X' }).desc;`),
+    `${I18N.en.bgAuth} ${I18N.en.bgPoint} ${I18N.en.bgOfficial} X`);
+  assert.equal(sandbox('de', `return bgZoneText({ group: 'bgAuth', pointGeometry: true }).desc;`), `${I18N.de.bgAuth} ${I18N.de.bgPoint}`);
+  assert.equal(sandbox('en', `return bgZoneText({ group: 'bgAuth', pointGeometry: false }).desc;`), I18N.en.bgAuth);
   assert.deepEqual(sandbox('en', `return bgZoneText({ group: 'ctr' });`), { desc: '', reason: '' });
   assert.deepEqual(sandbox('en', `return bgZoneText({});`), { desc: '', reason: '' });
 });
@@ -109,6 +122,11 @@ test('evalZoneStatus: bgAuth rot, bgProhibited rot (zoneNoFly), bgNotify/bgAtc g
   r = sandbox('en', `return evalZoneStatus([{ name: 'N1', type: 'CONDITIONAL', group: 'bgNotify' }, { name: 'N2', type: 'CONDITIONAL', group: 'bgNotify' }]);`);
   assert.equal(r.lvl, 'warn');
   assert.deepEqual(r.reasons, [I18N.en.bgNotifyReason]);
+  r = sandbox('en', `return evalZoneStatus([{ name: 'H1', type: 'REQ_AUTHORISATION', group: 'bgAuthHigh', lower: '50 m AGL' }, { name: 'H2', type: 'REQ_AUTHORISATION', group: 'bgAuthHigh', lower: '50 m AGL' }]);`);
+  assert.equal(r.lvl, 'warn');
+  assert.deepEqual(r.reasons, ['Authorisation needed only above 50 m AGL']);
+  r = sandbox('en', `return evalZoneStatus([{ name: 'H', type: 'REQ_AUTHORISATION', group: 'bgAuthHigh', lower: '<i>x</i>' }]);`);
+  assert.ok(!r.reasons[0].includes('<i>'));
   r = sandbox('en', `return evalZoneStatus([{ name: 'ATC', type: 'CONDITIONAL', group: 'bgAtc' }]);`);
   assert.equal(r.lvl, 'warn');
   assert.deepEqual(r.reasons, [I18N.en.bgAtcReason]);
@@ -173,4 +191,11 @@ test('Lokaler Fallback: upperText (BULATSA-Obergrenze) ersetzt die Obergrenze nu
 test('bgNotice erscheint nur bei COUNTRY bg', () => {
   assert.ok(/COUNTRY === 'bg'\s*\n?\s*\? `<div class="ms-notam-hint">\$\{escapeHtml\(_t\('bgNotice'\)\)\}<\/div>`/.test(html));
   assert.ok(/\$\{isNoticeHtml\}\$\{bgNoticeHtml\}/.test(html));
+});
+
+test('Lokaler Fallback und renderZones reichen pointGeometry durch', () => {
+  assert.ok(/if \(ext\.pointGeometry === true\) zone\.pointGeometry = true;/.test(html));
+  const base = { name: 'BG-1', type: 'PROHIBITED', lower: 'GND', upper: '120 m AGL', legal: 'CAA', legalUrl: '', desc: 'GELIEFERT', group: 'bgAuth' };
+  assert.ok(renderZonesHtml([{ ...base, pointGeometry: true }]).includes(I18N.en.bgPoint));
+  assert.ok(!renderZonesHtml([base]).includes(I18N.en.bgPoint));
 });

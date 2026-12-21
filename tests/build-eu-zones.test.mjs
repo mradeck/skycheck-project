@@ -868,8 +868,8 @@ const bgRing = [[23.3, 42.6], [23.4, 42.6], [23.4, 42.7], [23.3, 42.6]];
 const bgCaa = (over = {}, geom) => ({ type: 'Feature', geometry: geom || { type: 'Polygon', coordinates: [bgRing] },
   properties: { id: 1, zone_id: 10, name: 'AEC-0000010', zone_type: 'Географска зона', restriction_code: 'REQ_AUTHORISATION',
     is_deleted: false, region: 'BGR', purpose: 'AUTHORIZATION', is_permanent: true,
-    contact_name: 'Ivan Ivanov', contact_email: 'ivan@example.bg', contact_phone: '00359 2 937 1007',
-    information: 'Identifier: 0000010', applicant: 'ГД ГВА',
+    contact_name: 'Ivan Ivanov', contact_email: 'ivan@example.bg', contact_phone: '00359 2 000 0000',
+    information: 'Identifier: TEST', applicant: 'ГД ГВА',
     message: ' Полети  само след разрешение. ', restriction_conditions: null,
     vertical_min_agl: 0, vertical_max_agl: 120, immediate_period_start: '2025-12-31T22:00:00Z', immediate_period_end: null, ...over } });
 const bgAtc = (over = {}, geom) => ({ type: 'Feature', geometry: geom || { type: 'Polygon', coordinates: [bgRing] },
@@ -910,6 +910,12 @@ test('BG: Gruppen, Kennung, Volumen, Fenster, Behörde', () => {
   assert.match(n.message, /^UAS zone with a notification duty\. Inform the zone's contact in advance; the contact is shown on the official map at uas\.caa\.bg\./);
   assert.equal(bgOne({ immediate_period_end: '2030-01-01T00:00:00Z' }).applicability[0].endDateTime, '2030-01-01T00:00:00Z');
   assert.equal(bgOne({ vertical_min_agl: 50 }).geometry[0].lowerLimit, 50);
+  const h = bgOne({ vertical_min_agl: 50 });
+  assert.equal(h.extendedProperties.group, 'bgAuthHigh');
+  assert.equal(h.restriction, 'REQ_AUTHORISATION');
+  assert.match(h.message, /^UAS zone requiring authorisation above its lower limit\. Below that height the zone does not restrict flights; above it a flight needs the prior permission of the Bulgarian Civil Aviation Administration\. Official text/);
+  assert.equal(bgOne({ vertical_min_agl: 50, restriction_code: 'PROHIBITED' }).extendedProperties.group, 'bgProhibited');
+  assert.equal(bgOne({ vertical_min_agl: 50, restriction_code: 'CONDITIONAL' }).extendedProperties.group, 'bgNotify');
 });
 
 test('BG: official = message + restriction_conditions (ohne Doppelung), keine Kontaktfelder', () => {
@@ -972,7 +978,7 @@ test('BG: CLI-Lauf schreibt Snapshot und Gruppenzeile; fehlende Datei lässt Zie
   assert.throws(() => execFileSync('node', [SCRIPT, 'bg', dir, out, '--min', '9'], { stdio: 'pipe' }));
   const o = execFileSync('node', [SCRIPT, 'bg', dir, out, '--min', '1']).toString();
   assert.match(o, /bg: 4 Zonen/);
-  assert.match(o, /bg Gruppen: bgProhibited 1, bgAuth 1, bgNotify 1, bgAtc 1/);
+  assert.match(o, /bg Gruppen: bgProhibited 1, bgAuth 1, bgAuthHigh 0, bgNotify 1, bgAtc 1/);
   assert.equal(JSON.parse(readFileSync(out, 'utf8')).length, 4);
   const empty = mkdtempSync(join(tmpdir(), 'bg-none-'));
   assert.throws(() => execFileSync('node', [SCRIPT, 'bg', empty, out, '--min', '1'], { stdio: 'pipe' }));

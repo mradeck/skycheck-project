@@ -567,11 +567,12 @@ const BG_AUTHORITY = [{ name: 'CAA Bulgaria (ГД ГВА)', siteURL: 'https://ua
 const BG_TEXT = {
   bgProhibited: 'Prohibited UAS zone. Drone flights are not allowed.',
   bgAuth: 'UAS zone requiring authorisation. A flight needs the prior permission of the Bulgarian Civil Aviation Administration; apply several working days ahead.',
+  bgAuthHigh: 'UAS zone requiring authorisation above its lower limit. Below that height the zone does not restrict flights; above it a flight needs the prior permission of the Bulgarian Civil Aviation Administration.',
   bgNotify: "UAS zone with a notification duty. Inform the zone's contact in advance; the contact is shown on the official map at uas.caa.bg.",
   bgAtc: 'Air traffic services zone. It can be activated at short notice; check the official map and NOTAMs before flying.',
 };
 const BG_GROUP = { PROHIBITED: 'bgProhibited', REQ_AUTHORISATION: 'bgAuth', CONDITIONAL: 'bgNotify' };
-const BG_RESTRICTION = { bgProhibited: 'PROHIBITED', bgAuth: 'PROHIBITED', bgNotify: 'CONDITIONAL', bgAtc: 'CONDITIONAL' };
+const BG_RESTRICTION = { bgProhibited: 'PROHIBITED', bgAuth: 'PROHIBITED', bgAuthHigh: 'REQ_AUTHORISATION', bgNotify: 'CONDITIONAL', bgAtc: 'CONDITIONAL' };
 
 function bgPolygon(g, id) {
   if (!g || g.type !== 'Polygon' || !Array.isArray(g.coordinates) || !g.coordinates.length) {
@@ -624,13 +625,15 @@ function bgCaaZone(f) {
   const p = f && f.properties;
   if (!p || !f.geometry) throw new Error('bg: Feature ohne properties oder geometry');
   const c = bgCommon(p, 'BG-');
-  const group = BG_GROUP[p.restriction_code];
+  let group = BG_GROUP[p.restriction_code];
   if (!group) throw new Error(`bg: unbekannter restriction_code ${JSON.stringify(p.restriction_code)} bei ${c.name}`);
   const parts = bgPolygon(f.geometry, c.name);
   const circle = bgCircleOf(parts[0], c.name);
   for (const k of ['vertical_min_agl', 'vertical_max_agl']) {
     if (typeof p[k] !== 'number' || !Number.isFinite(p[k])) throw new Error(`bg: ${k} nicht numerisch bei ${c.name}`);
   }
+  // Genehmigungspflicht erst oberhalb der Untergrenze: unterhalb gilt keine Einschränkung → gelb statt rot.
+  if (group === 'bgAuth' && p.vertical_min_agl > 0) group = 'bgAuthHigh';
   const msg = bgClean(p.message), cond = bgClean(p.restriction_conditions);
   const official = cond && cond !== msg ? (msg ? `${msg} ${cond}` : cond) : msg;
   const applicability = { permanent: 'YES', startDateTime: c.start };
@@ -771,7 +774,7 @@ function main(argv) {
   if (country === 'bg') {
     const n = {};
     for (const z of zones) n[z.extendedProperties.group] = (n[z.extendedProperties.group] || 0) + 1;
-    console.log('bg Gruppen: ' + ['bgProhibited', 'bgAuth', 'bgNotify', 'bgAtc'].map(k => `${k} ${n[k] || 0}`).join(', '));
+    console.log('bg Gruppen: ' + ['bgProhibited', 'bgAuth', 'bgAuthHigh', 'bgNotify', 'bgAtc'].map(k => `${k} ${n[k] || 0}`).join(', '));
     console.log(`bg flächenlose Zonen als Kreis: ${zones.filter(z => z.extendedProperties.pointGeometry).length}`);
   }
 }

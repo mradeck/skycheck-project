@@ -3706,6 +3706,9 @@
         bgNotifyReason: 'Meldepflichtige Zone — Kontaktstelle vorab informieren',
         bgAtcReason: 'Zone der Flugsicherung — kann kurzfristig aktiviert werden',
         bgNotice: 'Quelle: bulgarische Zivilluftfahrtbehörde (keine Nachnutzungslizenz genannt); Stand bis zu 7 Tage alt. Amtliche Texte nur auf Bulgarisch; die Kontaktstelle einer Zone steht in der amtlichen Karte unter uas.caa.bg. NOTAMs sind nicht enthalten.',
+        bgAuthHigh: 'UAS-Zone mit Genehmigungspflicht oberhalb ihrer Untergrenze. Unterhalb dieser Höhe schränkt die Zone Flüge nicht ein; darüber braucht ein Flug die vorherige Erlaubnis der bulgarischen Zivilluftfahrtbehörde.',
+        bgPoint: 'Die amtliche Geometrie ist ein Punkt oder eine Linie; gezeigt wird ein kleiner Kreis.',
+        bgAuthHighReason: l => `Genehmigungspflichtig erst ab ${l}`,
         beNotice: 'Quelle: Droneguide (skeyes, im Auftrag der BCAA). SkyCheck ist keine offizielle Anwendung der BCAA oder belgischer Behörden. Maßgeblich sind allein die amtlichen Kanäle (Droneguide, AIP/NOTAM, CIS). Die Verantwortung für die Einhaltung der Vorschriften bleibt beim Fernpiloten und beim UAS-Betreiber.',
         beNoticeShort: 'Keine offizielle Anwendung der BCAA — Hinweise unter der Zonenliste.',
         zoneDataUnavailable: 'Zonendaten nicht verfügbar — Luftraum nicht geprüft',
@@ -3943,6 +3946,9 @@
         bgNotifyReason: 'Notification zone — inform the zone contact in advance',
         bgAtcReason: 'Air traffic services zone — can be activated at short notice',
         bgNotice: "Source: Bulgarian Civil Aviation Administration (no reuse licence stated); data can be up to 7 days old. Official texts are in Bulgarian only; a zone's contact is shown on the official map at uas.caa.bg. NOTAMs are not included.",
+        bgAuthHigh: 'UAS zone requiring authorisation above its lower limit. Below that height the zone does not restrict flights; above it a flight needs the prior permission of the Bulgarian Civil Aviation Administration.',
+        bgPoint: 'The official geometry is a point or line; shown as a small circle.',
+        bgAuthHighReason: l => `Authorisation needed only above ${l}`,
         beNotice: 'Source: Droneguide (skeyes, on behalf of the BCAA). SkyCheck is not an official application of the BCAA or the Belgian authorities. Only the official channels (Droneguide, AIP/NOTAM, CIS) are authoritative. Responsibility for regulatory compliance remains with the remote pilot and the UAS operator.',
         beNoticeShort: 'Not an official BCAA application — see the notice below the zone list.',
         zoneDataUnavailable: 'Zone data unavailable — airspace not checked',
@@ -4172,6 +4178,9 @@
         bgNotifyReason: 'Zone à obligation d’information — informer le contact de la zone à l’avance',
         bgAtcReason: 'Zone des services de la circulation aérienne — peut être activée à court terme',
         bgNotice: 'Source : Administration bulgare de l’aviation civile (aucune licence de réutilisation indiquée) ; données jusqu’à 7 jours d’âge. Les textes officiels sont uniquement en bulgare ; le contact d’une zone figure sur la carte officielle à l’adresse uas.caa.bg. Les NOTAM ne sont pas inclus.',
+        bgAuthHigh: 'Zone UAS soumise à autorisation au-dessus de sa limite inférieure. En dessous de cette hauteur, la zone ne restreint pas les vols ; au-dessus, un vol exige l’autorisation préalable de l’Administration bulgare de l’aviation civile.',
+        bgPoint: 'La géométrie officielle est un point ou une ligne ; un petit cercle est affiché.',
+        bgAuthHighReason: l => `Autorisation requise uniquement au-dessus de ${l}`,
         beNotice: 'Source : Droneguide (skeyes, pour le compte de la BCAA). SkyCheck n\'est pas une application officielle de la BCAA ni des autorités belges. Seuls les canaux officiels (Droneguide, AIP/NOTAM, CIS) font foi. Le respect de la réglementation reste de la responsabilité du télépilote et de l\'exploitant d\'UAS.',
         beNoticeShort: 'Application non officielle de la BCAA — voir la mention sous la liste des zones.',
         zoneDataUnavailable: 'Données de zones indisponibles — espace aérien non vérifié',
@@ -4409,6 +4418,9 @@
         bgNotifyReason: 'Zona con obligación de notificación — informar antes al contacto de la zona',
         bgAtcReason: 'Zona de los servicios de tránsito aéreo — puede activarse con poca antelación',
         bgNotice: 'Fuente: Administración de Aviación Civil de Bulgaria (sin licencia de reutilización indicada); datos de hasta 7 días de antigüedad. Los textos oficiales solo están en búlgaro; el contacto de una zona figura en el mapa oficial en uas.caa.bg. Los NOTAM no están incluidos.',
+        bgAuthHigh: 'Zona UAS que requiere autorización por encima de su límite inferior. Por debajo de esa altura la zona no restringe los vuelos; por encima, un vuelo necesita el permiso previo de la Administración de Aviación Civil de Bulgaria.',
+        bgPoint: 'La geometría oficial es un punto o una línea; se muestra un círculo pequeño.',
+        bgAuthHighReason: l => `Autorización necesaria solo por encima de ${l}`,
         beNotice: 'Fuente: Droneguide (skeyes, por cuenta de la BCAA). SkyCheck no es una aplicación oficial de la BCAA ni de las autoridades belgas. Solo los canales oficiales (Droneguide, AIP/NOTAM, CIS) son vinculantes. La responsabilidad del cumplimiento normativo sigue siendo del piloto a distancia y del operador de UAS.',
         beNoticeShort: 'No es una aplicación oficial de la BCAA — véase el aviso bajo la lista de zonas.',
         zoneDataUnavailable: 'Datos de zonas no disponibles — espacio aéreo no comprobado',
@@ -4646,6 +4658,9 @@
         bgNotifyReason: 'Strefa z obowiązkiem powiadomienia — wcześniej poinformuj kontakt strefy',
         bgAtcReason: 'Strefa służb ruchu lotniczego — może zostać aktywowana w krótkim czasie',
         bgNotice: 'Źródło: bułgarski Urząd Lotnictwa Cywilnego (brak podanej licencji na ponowne wykorzystanie); dane mogą mieć do 7 dni. Teksty urzędowe są tylko po bułgarsku; kontakt strefy jest na oficjalnej mapie pod adresem uas.caa.bg. NOTAM nie są uwzględnione.',
+        bgAuthHigh: 'Strefa UAS wymagająca zezwolenia powyżej swojej dolnej granicy. Poniżej tej wysokości strefa nie ogranicza lotów; powyżej lot wymaga uprzedniej zgody bułgarskiego Urzędu Lotnictwa Cywilnego.',
+        bgPoint: 'Oficjalna geometria to punkt lub linia; pokazano mały okrąg.',
+        bgAuthHighReason: l => `Zezwolenie wymagane dopiero powyżej ${l}`,
         beNotice: 'Źródło: Droneguide (skeyes, w imieniu BCAA). SkyCheck nie jest oficjalną aplikacją BCAA ani władz belgijskich. Wiążące są wyłącznie oficjalne kanały (Droneguide, AIP/NOTAM, CIS). Odpowiedzialność za zgodność z przepisami spoczywa na pilocie bezzałogowego statku powietrznego i operatorze UAS.',
         beNoticeShort: 'Nieoficjalna aplikacja BCAA — zob. informację pod listą stref.',
         zoneDataUnavailable: 'Dane stref niedostępne — przestrzeń nie została sprawdzona',
@@ -7854,6 +7869,7 @@
       if (ext.group) zone.group = String(ext.group);
       if (ext.contact) zone.contact = String(ext.contact);
       if (ext.official) zone.official = String(ext.official);
+      if (ext.pointGeometry === true) zone.pointGeometry = true;
       if (ext.group === 'bgAtc' && ext.upperText) zone.upper = String(ext.upperText);   // BULATSA-Obergrenze im amtlichen Wortlaut
       zone.legal = authority.name || '—';
       zone.legalUrl = /^https?:\/\//i.test(authority.siteURL || '') ? authority.siteURL : '';
@@ -8716,12 +8732,14 @@
     // Bulgarien: Text je Zonengruppe aus i18n; reiner Text, unmaskiert. Amtlicher (bulgarischer) Text nur, wenn vorhanden.
     function bgZoneText(zone) {
       const g = zone && zone.group;
-      if (!['bgProhibited', 'bgAuth', 'bgNotify', 'bgAtc'].includes(g)) return { desc: '', reason: '' };
+      if (!['bgProhibited', 'bgAuth', 'bgAuthHigh', 'bgNotify', 'bgAtc'].includes(g)) return { desc: '', reason: '' };
       const official = String(zone.official || '').trim();
       const reasonKey = { bgAuth: 'bgAuthReason', bgNotify: 'bgNotifyReason', bgAtc: 'bgAtcReason' }[g];
+      // bgAuthHigh: Grund nennt die Untergrenze (Fremddaten, landet in innerHTML) → maskiert.
+      const reason = g === 'bgAuthHigh' ? _t('bgAuthHighReason')(escapeHtml(zone.lower || '')) : (reasonKey ? _t(reasonKey) : '');
       return {
-        desc: _t(g) + (official ? ' ' + _t('bgOfficial') + ' ' + official : ''),
-        reason: reasonKey ? _t(reasonKey) : ''
+        desc: _t(g) + (zone.pointGeometry === true ? ' ' + _t('bgPoint') : '') + (official ? ' ' + _t('bgOfficial') + ' ' + official : ''),
+        reason
       };
     }
 
@@ -8765,8 +8783,8 @@
         } else if (z.group === 'isAirfield' || z.group === 'isArea') {
           // Island: Flugplatz-Zone gelb, Gebiet rot; feste Gründe ohne Zonennamen (ein Grund je Gruppe).
           zLvl = z.group === 'isArea' ? 'nogo' : 'warn'; msg = isZoneText(z).reason;
-        } else if (z.group === 'bgAuth' || z.group === 'bgNotify' || z.group === 'bgAtc') {
-          // Bulgarien: genehmigungspflichtig rot, Meldepflicht und Flugsicherungszone gelb; feste Gründe ohne Zonennamen
+        } else if (z.group === 'bgAuth' || z.group === 'bgAuthHigh' || z.group === 'bgNotify' || z.group === 'bgAtc') {
+          // Bulgarien: genehmigungspflichtig rot, Genehmigungspflicht erst ab Untergrenze, Meldepflicht und Flugsicherungszone gelb; feste Gründe ohne Zonennamen
           // (bgProhibited läuft über den PROHIBITED-Zweig und behält zoneNoFly).
           zLvl = z.group === 'bgAuth' ? 'nogo' : 'warn'; msg = bgZoneText(z).reason;
         } else if (isCtrZone(z)) {
