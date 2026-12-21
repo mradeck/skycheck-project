@@ -78,13 +78,14 @@ function dispatcher(country, adapters, extra = '') {
     ${extra || 'const notamHits = () => [];'}
     ${stubs}
     ${grab('zoneDataUnavailable')}
+    ${grab('usesSwissZones')}
     ${grab('fetchZones')}
     return fetchZones(60, 10, 100);
   `)();
 }
 
 for (const [country, adapter] of [['de', 'fetchZonesDE'], ['fr', 'fetchZonesFR'], ['at', 'fetchZonesAT'],
-  ['ch', 'fetchZonesCH'], ['es', 'fetchZonesESEasa'], ['dk', 'fetchZonesDK'], ['ie', 'fetchZonesIE'],
+  ['ch', 'fetchZonesCH'], ['li', 'fetchZonesCH'], ['es', 'fetchZonesESEasa'], ['dk', 'fetchZonesDK'], ['ie', 'fetchZonesIE'],
   ['nl', 'fetchZonesEd269'], ['pt', 'fetchZonesPT'], ['lu', 'fetchZonesEd269'], ['ee', 'fetchZonesEd269'], ['no', 'fetchZonesEd269'],
   ['se', 'fetchZonesEd269'], ['be', 'fetchZonesEd269']]) {
   test(`Verteiler ${country}: werfender Adapter → [Platzhalter], kein Wurf nach außen`, async () => {
@@ -96,6 +97,7 @@ for (const [country, adapter] of [['de', 'fetchZonesDE'], ['fr', 'fetchZonesFR']
           const fetchZonesESEasa = async () => { throw new Error('HTTP 500'); };
           const fetchZonesES = async () => { throw new Error('nicht erwartet'); };
           ${grab('zoneDataUnavailable')}
+          ${grab('usesSwissZones')}
           ${grab('fetchZones')}
           return fetchZones(40, -3, 100);`)()
       : await dispatcher(country, adapters);
@@ -481,6 +483,7 @@ function dispatcherTimed(country, adapterSrc, timeoutMs, notamSrc = '() => []') 
     const fetchZonesAT = ${adapterSrc};
     const fetchZonesEd269 = ${adapterSrc};
     ${grab('zoneDataUnavailable')}
+    ${grab('usesSwissZones')}
     ${grab('fetchZones')}
     return fetchZones(60, 10, 100).then(zones => ({ zones, openTimers: open.size }));
   `)();

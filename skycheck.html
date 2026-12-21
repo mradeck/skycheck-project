@@ -3534,6 +3534,7 @@
         if (host.includes('skycheck-be') || host.endsWith('skycheck.be')) return 'be';
         if (host.includes('skycheck-ro') || host.endsWith('skycheck.ro')) return 'ro';
         if (host.includes('skycheck-fi') || host.endsWith('skycheck.fi')) return 'fi';
+        if (host.includes('skycheck-li') || host.endsWith('skycheck.li')) return 'li';
         return 'de';
       } catch (_) { return 'de'; }
     })();
@@ -4658,7 +4659,7 @@
       }
     };
     // Standard-UI-Sprache pro Land (nur beim Erstbesuch; eine gespeicherte Wahl hat Vorrang).
-    const COUNTRY_DEFAULT_LANG = { de: 'de', fr: 'fr', at: 'de', ch: 'de', es: 'es', dk: 'en', ie: 'en', nl: 'en', pt: 'en', lu: 'en', no: 'en', ee: 'en', se: 'en', be: 'en', ro: 'en', fi: 'en' };
+    const COUNTRY_DEFAULT_LANG = { de: 'de', fr: 'fr', at: 'de', ch: 'de', es: 'es', dk: 'en', ie: 'en', nl: 'en', pt: 'en', lu: 'en', no: 'en', ee: 'en', se: 'en', be: 'en', ro: 'en', fi: 'en', li: 'de' };
     // Adressvorschlag: bekanntes Wahrzeichen der jeweiligen Hauptstadt (sprachneutrale Eigennamen).
     const COUNTRY_LANDMARK = {
       de: 'Brandenburger Tor, Berlin',
@@ -4677,6 +4678,7 @@
       be: 'Grand-Place, Bruxelles',
       ro: 'Palatul Parlamentului, București',
       fi: 'Senaatintori, Helsinki',
+      li: 'Regierungsgebäude, Vaduz',
     };
     // Sprachabhängiges „z. B."-Präfix für den Platzhalter.
     const SEARCH_PREFIX = { de: 'z. B. ', en: 'e.g. ', fr: 'ex. ', es: 'p. ej. ', pl: 'np. ' };
@@ -4699,12 +4701,13 @@
       be: '2.5,49.4,6.5,51.6',
       ro: '20.2,43.5,29.8,48.3',
       fi: '19.0,59.4,31.7,70.2',
+      li: '9.47,47.04,9.64,47.28',
     };
     // Photon unterstützt nur de/en/fr/it — sonst Fallback auf en.
     const _photonLang = () => (({ de: 'de', en: 'en', fr: 'fr', it: 'it' })[LANG] || 'en');
     // ISO-Ländercode pro Land — für exakten Photon-`countrycode`-Filter (die Bbox überlappt
     // an Grenzen leicht mit Nachbarländern; der Code entfernt diese Fremdtreffer).
-    const COUNTRY_CC = { de: 'DE', fr: 'FR', at: 'AT', ch: 'CH', es: 'ES', dk: 'DK', ie: 'IE', nl: 'NL', pt: 'PT', lu: 'LU', no: 'NO', ee: 'EE', se: 'SE', be: 'BE', ro: 'RO', fi: 'FI' };
+    const COUNTRY_CC = { de: 'DE', fr: 'FR', at: 'AT', ch: 'CH', es: 'ES', dk: 'DK', ie: 'IE', nl: 'NL', pt: 'PT', lu: 'LU', no: 'NO', ee: 'EE', se: 'SE', be: 'BE', ro: 'RO', fi: 'FI', li: 'LI' };
     function searchPlaceholder() {
       return (SEARCH_PREFIX[LANG] || SEARCH_PREFIX.de) + (COUNTRY_LANDMARK[COUNTRY] || COUNTRY_LANDMARK.de);
     }
@@ -4733,6 +4736,7 @@
       be: { de: 'Belgien',     en: 'Belgium',     fr: 'Belgique', es: 'Bélgica',  pl: 'Belgia' },
       ro: { de: 'Rumänien',    en: 'Romania',     fr: 'Roumanie', es: 'Rumanía',  pl: 'Rumunia' },
       fi: { de: 'Finnland',    en: 'Finland',     fr: 'Finlande', es: 'Finlandia', pl: 'Finlandia' },
+      li: { de: 'Liechtenstein', en: 'Liechtenstein', fr: 'Liechtenstein', es: 'Liechtenstein', pl: 'Liechtenstein' },
     };
     function _country() {
       const t = COUNTRY_NAMES[COUNTRY] || COUNTRY_NAMES.de;
@@ -4761,6 +4765,7 @@
       be: [{ label: 'BCAA / skeyes Droneguide', url: 'https://map.droneguide.be/' }],
       ro: [{ label: 'ROMATSA', url: 'https://flightplan.romatsa.ro/init/drones' }],
       fi: [{ label: 'Traficom', url: 'https://www.traficom.fi/fi/miehittamaton-ilmailu/uas-ilmatilavyohykkeet-koneluettavassa-muodossa' }],
+      li: [{ label: 'BAZL / geo.admin.ch', url: 'https://www.bazl.admin.ch/de/geografische-uas-gebiete' }],
     };
     // Reihenfolge der Länder-Varianten in der Landing-Kachel „SkyCheck in anderen Ländern".
     const COUNTRY_VARIANTS = [
@@ -4768,7 +4773,7 @@
       { c: 'ch', flag: '🇨🇭' }, { c: 'es', flag: '🇪🇸' }, { c: 'dk', flag: '🇩🇰' }, { c: 'ie', flag: '🇮🇪' },
       { c: 'nl', flag: '🇳🇱' }, { c: 'pt', flag: '🇵🇹' },
       { c: 'lu', flag: '🇱🇺' }, { c: 'no', flag: '🇳🇴' }, { c: 'ee', flag: '🇪🇪' },
-      { c: 'se', flag: '🇸🇪' }, { c: 'be', flag: '🇧🇪' }, { c: 'ro', flag: '🇷🇴' }, { c: 'fi', flag: '🇫🇮' },
+      { c: 'se', flag: '🇸🇪' }, { c: 'be', flag: '🇧🇪' }, { c: 'ro', flag: '🇷🇴' }, { c: 'fi', flag: '🇫🇮' }, { c: 'li', flag: '🇱🇮' },
     ];
     // Quellenangabe in der Leaflet-Attribution der Karten (feste, vertrauenswürdige Texte — keine Remote-Daten).
     const ZONE_ATTRIBUTION = { lu: '© DAC Luxembourg (CC0)', no: 'Kilde: Luftfartstilsynet / dronesoner.no (NLOD)', ee: '© EANS', se: '© LFV / Transportstyrelsen, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted', be: '© BCAA / skeyes (Droneguide)', nl: '© Ministerie van Infrastructuur en Waterstaat (CC0)', ro: '© ROMATSA', fi: '© Traficom' };
@@ -7104,10 +7109,12 @@
     // Zeitlimit für den Zonenabruf: ein hängender Dienst wird nach dieser Zeit wie ein Ausfall behandelt
     // (Platzhalter), damit das Banner nicht endlos auf „Luftraum wird geprüft …" stehen bleibt.
     const ZONE_LOOKUP_TIMEOUT_MS = 20000;
+    // Liechtenstein wird vom Schweizer BAZL mitgeführt (gleicher WMS-Layer, gleiche Identify-Abfrage).
+    function usesSwissZones() { return COUNTRY === 'ch' || COUNTRY === 'li'; }
     async function fetchZones(lat, lon, radiusM = 100) {
       // Länderauswahl; jeder Adapter WIRFT bei fehlgeschlagenem Abruf (nie [] als Fehlerersatz).
       const adapter = async () => {
-        if (COUNTRY === 'ch') return fetchZonesCH(lat, lon, radiusM);
+        if (usesSwissZones()) return fetchZonesCH(lat, lon, radiusM);
         if (COUNTRY === 'es') return esEasa() ? fetchZonesESEasa(lat, lon, radiusM) : fetchZonesES(lat, lon, radiusM);
         if (COUNTRY === 'at') return fetchZonesAT(lat, lon, radiusM);
         if (COUNTRY === 'dk') return fetchZonesDK(lat, lon, radiusM);
@@ -7888,7 +7895,7 @@
     // Karten-Overlay aktualisieren: WMS-Länder rendern selbst; AT/DK/IE zeichnen alle Zonen
     // flächig (einmal, bleibt); ES-EASA zeichnet den Kartenausschnitt; FR/übrige die Punktzonen.
     function updateZoneOverlay(pointZones) {
-      if (COUNTRY === 'de' || COUNTRY === 'ch' || (COUNTRY === 'es' && !esEasa())) return; // WMS-Kachel-Layer rendert selbst
+      if (COUNTRY === 'de' || usesSwissZones() || (COUNTRY === 'es' && !esEasa())) return; // WMS-Kachel-Layer rendert selbst
       if (esEasa()) { drawEsEasaViewport(); return; }
       if (OVERLAY_ALL[COUNTRY]) {
         if (S.layers.dipul && S.layers.dipul.getLayers && S.layers.dipul.getLayers().length === 0)
@@ -9831,7 +9838,7 @@
             opacity: 0.55,
             attribution: 'DiPUL / DFS',
           });
-        } else if (COUNTRY === 'ch') {
+        } else if (usesSwissZones()) {
           S.layers.dipul = L.tileLayer.wms(GEOADMIN_WMS_URL, {
             layers: CH_ZONE_LAYER,
             format: 'image/png',
@@ -9876,7 +9883,7 @@
           drawAllOverlay(S.layers.dipul);   // AT/DK/IE: alle Zonen flächig zeichnen
         } else if (esEasa()) {
           drawEsEasaViewport();   // ES-EASA: aktuellen Kartenausschnitt zeichnen
-        } else if (COUNTRY !== 'de' && COUNTRY !== 'ch' && COUNTRY !== 'es' && Array.isArray(lastZones) && lastZones.length > 0) {
+        } else if (COUNTRY !== 'de' && !usesSwissZones() && COUNTRY !== 'es' && Array.isArray(lastZones) && lastZones.length > 0) {
           drawZoneOverlay(lastZones, S.layers.dipul);
         }
 
