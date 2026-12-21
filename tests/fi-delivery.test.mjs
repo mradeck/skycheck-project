@@ -15,6 +15,7 @@ test('Workflow: Schritt Finland mit curl auf die Traficom-Datei, dann Bau', () =
   assert.match(step[0], /id: fi/);
   assert.match(step[0], /steps\.plan\.outputs\.fi == 'true'/);
   assert.match(step[0], /continue-on-error: true/);
+  assert.match(step[0], /timeout-minutes: 4\b/);
   assert.match(step[0], /https:\/\/eservices\.traficom\.fi\/Ilmatilasovellus\/api\/uas-reservations\/json\?lang=fi/);
   assert.match(step[0], /build-eu-zones\.mjs fi "\$RUNNER_TEMP\/fi\.json" data\/uas-zones-fi\.json/);
   assert.doesNotMatch(step[0], /\s-k\s|--insecure/);
@@ -36,4 +37,9 @@ test('Workflow bleibt ohne Artefakte und ohne Cache', () => {
   const uses = wf.split('\n').filter(l => /^\s*(- )?uses:/.test(l)).join('\n');
   assert.doesNotMatch(uses, /upload-artifact|cache/);
   assert.doesNotMatch(wf, /^\s*(- )?(name: )?actions\/cache/m);
+});
+
+test('Workflow: Job-Zeitlimit reicht für acht Länder à 4 Minuten', () => {
+  const m = wf.match(/\n    timeout-minutes: (\d+)/);
+  assert.ok(m && Number(m[1]) >= 36, 'Job-Limit >= 36');
 });

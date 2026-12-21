@@ -97,9 +97,27 @@ test('evalZoneStatus: erlaubende Zone ändert nichts (auch inaktiv)', () => {
 test('evalZoneStatus: Flugplatz gelb mit Grund und Name, Sensitiv/Verboten rot', () => {
   let r = sandbox('en', `return evalZoneStatus([{ name: 'EFHK C', type: 'REQ_AUTHORISATION', group: 'fiAirfield' }]);`);
   assert.equal(r.lvl, 'warn');
-  assert.deepEqual(r.reasons, [`${I18N.en.fiAirfieldReason} · EFHK C`]);
+  assert.deepEqual(r.reasons, [I18N.en.fiAirfieldReason]);
+  r = sandbox('en', `return evalZoneStatus([{ name: 'A1', type: 'REQ_AUTHORISATION', group: 'fiAirfield' }, { name: 'A2', type: 'REQ_AUTHORISATION', group: 'fiAirfield' }]);`);
+  assert.equal(r.lvl, 'warn');
+  assert.deepEqual(r.reasons, [I18N.en.fiAirfieldReason]);
+  r = sandbox('en', `return evalZoneStatus([{ name: 'EFHK C', type: 'REQ_AUTHORISATION', group: 'fiAirfield' }]);`);
   r = sandbox('en', `return evalZoneStatus([{ name: '<b>x</b>', type: 'REQ_AUTHORISATION', group: 'fiAirfield' }]);`);
   assert.ok(!r.reasons[0].includes('<b>'));
+  r = sandbox('en', `return evalZoneStatus([{ name: 'S', type: 'REQ_AUTHORISATION', group: 'fiSensitive' }]);`);
+  assert.equal(r.lvl, 'nogo');
+  assert.deepEqual(r.reasons, [I18N.en.fiSensitiveReason]);
+  r = sandbox('en', `return evalZoneStatus([{ name: 'P', type: 'PROHIBITED', group: 'fiProhibited' }]);`);
+  assert.deepEqual(r.reasons, [I18N.en.zoneNoFly]);
+  r = sandbox('en', `return evalZoneStatus([{ name: 'S', type: 'TEMPORARY_INACTIVE', group: 'fiSensitive', inactive: true }]);`);
+  assert.equal(r.lvl, 'warn');
+  assert.deepEqual(r.reasons, ['S · ' + I18N.en.zoneInactive]);
+  r = sandbox('en', `return evalZoneStatus([{ name: 'A', type: 'REQ_AUTHORISATION', group: 'fiAirfield' }, { name: 'S', type: 'REQ_AUTHORISATION', group: 'fiSensitive' }]);`);
+  assert.equal(r.lvl, 'nogo');
+  assert.deepEqual(r.reasons, [I18N.en.fiSensitiveReason, I18N.en.fiAirfieldReason]);
+  for (const lang of LANGS) assert.ok(I18N[lang].fiSensitiveReason && I18N[lang].fiSensitiveReason.length > 8, lang);
+  assert.equal(I18N.de.fiSensitiveReason, 'Beschränkte Zone — nur mit Zustimmung der genannten Stelle');
+  assert.equal(I18N.en.fiSensitiveReason, 'Restricted zone — only with the consent of the named body');
   for (const g of ['fiSensitive', 'fiProhibited']) assert.equal(sandbox('en', `return evalZoneStatus([{ name: 'S', type: 'PROHIBITED', group: '${g}' }]);`).lvl, 'nogo');
   r = sandbox('en', `return evalZoneStatus([{ name: 'M', type: 'NO_RESTRICTION', group: 'fiPermissive' }, { name: 'S', type: 'PROHIBITED', group: 'fiSensitive' }]);`);
   assert.equal(r.lvl, 'nogo');
@@ -160,4 +178,11 @@ test('normalizeLocalEd269Zone reicht official durch', () => {
 test('fiNotice erscheint nur bei COUNTRY fi', () => {
   assert.ok(/COUNTRY === 'fi'\s*\n?\s*\? `<div class="ms-notam-hint">\$\{escapeHtml\(_t\('fiNotice'\)\)\}<\/div>`/.test(html));
   assert.ok(/\$\{roNoticeHtml\}\$\{fiNoticeHtml\}/.test(html));
+});
+
+test('Kartenpanel: fiPermissive bekommt den blauen Punkt, Rückfallfarbe bleibt sonst', () => {
+  // renderMapStatus ist zu groß für eine Sandbox (Karte, Wetter, DOM); daher Quelltext-Prüfung der Rückfallzeile.
+  const body = grab('renderMapStatus');
+  assert.ok(/color: z\?\.group === 'fiPermissive' \? '#3b82f6' : '#6688aa' \};/.test(body));
+  assert.equal((body.match(/#6688aa/g) || []).length, 1);
 });

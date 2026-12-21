@@ -107,15 +107,17 @@ Jede andere Kombination aus `restriction` und `reason` bricht den Bau ab.
   (Finnisch):“ und dem Originaltext; `reason` nur für `fiAirfield`. Die Zonenliste nutzt für
   Zonen mit `group` den passenden Textbauer (Rumänien unverändert).
 - `evalZoneStatus`: `fiPermissive` beeinflusst weder Stufe noch Gründe (auch nicht, wenn
-  inaktiv); `fiAirfield` gelb mit `fiAirfieldReason · <Name>`; `fiProhibited` und `fiSensitive`
-  laufen über den vorhandenen Zweig (Typ `PROHIBITED` → rot). Inaktive Zonen (Fenster noch
+  inaktiv); `fiAirfield` gelb mit dem festen Grund `fiAirfieldReason` ohne Zonennamen (mehrere
+  Flugplatz-Zonen am Punkt ergeben einen einzigen Grund); `fiSensitive` rot mit eigenem Grund
+  `fiSensitiveReason` statt „Flugverbot“; `fiProhibited` läuft über den vorhandenen Zweig
+  (Typ `PROHIBITED` → rot, `zoneNoFly`). Inaktive Zonen (Fenster noch
   nicht begonnen oder abgelaufen) wie bisher gelb „derzeit inaktiv“.
 - Fester Hinweis `fiNotice` in der Infotafel (wie `roNotice`), fünf Sprachen. Deutsch:
   „Quelle: Traficom (keine Nachnutzungslizenz genannt); Stand bis zu 7 Tage alt. Nicht enthalten:
   militärische Sperr- und Beschränkungsgebiete, Luftbild-Verbotszonen und NOTAMs — vor dem Flug
   bei ais.fi prüfen. In beschränkenden Zonen ist die Zustimmung der genannten Stelle nötig.“
 - Neue i18n-Keys (de, en, fr, es, pl): `fiProhibited`, `fiSensitive`, `fiAirfield`,
-  `fiPermissive`, `fiOfficial` (Einleitung), `fiAirfieldReason`, `fiNotice`.
+  `fiPermissive`, `fiOfficial` (Einleitung), `fiAirfieldReason`, `fiSensitiveReason`, `fiNotice`.
 - Fremdtext (`official`, Name) wird wie bisher maskiert ausgegeben.
 
 ## Bekannte Grenzen

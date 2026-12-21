@@ -778,8 +778,8 @@ test('FI: Abbrüche', () => {
   bad({ country: 'SWE' });
   bad({ type: 'CUSTOMIZED' });
   assert.throws(() => fiBuild([fiZone(), fiZone({ identifier: 'B' })], {}), /zu wenige/);
-  const lost = fiZone({ geometry: [fiGeom({ horizontalProjection: { type: 'Polygon', coordinates: [[[1, 1], [1, 1]]] } })] });
-  assert.throws(() => fiBuild([lost]), /fi/);
+  const lost = fiZone({ identifier: 'LOST', geometry: [fiGeom({ horizontalProjection: { type: 'Polygon', coordinates: [[[1, 1], [1, 1]]] } })] });
+  assert.throws(() => fiBuild([fiZone(), lost], { min: 1 }), /verlieren beim Säubern/);
 });
 
 test('FI: doppelte amtliche Kennung bekommt -2, -3; mehr als 5 Dubletten brechen ab', () => {
