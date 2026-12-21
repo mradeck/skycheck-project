@@ -53,6 +53,7 @@ Höhen-Parser `roLimit(text, which)` → `{ value, ref, uom }` (Vergleich ohne G
 | `<n> FT AGL` | `n, AGL, FT` |
 | `<n> FT AMSL` | `n, AMSL, FT` |
 | `<n> FT STD` | `n, AMSL, FT` |
+| `<n> FT QNH` | `n, AMSL, FT` |
 | `FL<n>` | `n*100, AMSL, FT` |
 | `<n>ft` (ohne Bezug) | `n, AMSL, FT` |
 | `BY NOTAM` (nur `which === 'upper'`) | `value` weggelassen (Felder `upperLimit`/`upperVerticalReference` fehlen) |
