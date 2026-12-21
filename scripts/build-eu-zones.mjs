@@ -812,16 +812,19 @@ export function buildSiZones(files, opts = {}) {
 // nutzt ein ungebundenes xsi:-Präfix). Kontaktdaten nimmt die Datei nicht auf; E-Mail-Adressen würden trotzdem entfernt.
 const SK_PAGE = 'https://letectvo.nsat.sk/bezpilotne-letectvo/zemepisne-oblasti-uas/';
 const SK_AUTHORITY = [{ name: 'Dopravný úrad SR', siteURL: SK_PAGE }];
-const SK_RESTRICTION = { skProhibited: 'PROHIBITED', skSpecific: 'PROHIBITED', skHigh: 'CONDITIONAL', skConditional: 'CONDITIONAL' };
+const SK_RESTRICTION = { skProhibited: 'PROHIBITED', skSpecific: 'PROHIBITED', skAuth: 'PROHIBITED', skHigh: 'CONDITIONAL', skConditional: 'CONDITIONAL' };
 const SK_TEXT = {
   skProhibited: 'Prohibited UAS zone. Civil UAS flights are not allowed.',
   skSpecific: 'Zone for the specific category only. Open category flights are not allowed.',
+  skAuth: 'Zone requiring prior consent. A flight is allowed only with the prior approval of the body named in the official text.',
   skHigh: 'Conditional UAS zone. It applies only from the lower limit shown.',
   skConditional: 'Conditional UAS zone. The conditions are given in the official text.',
 };
 const SK_MAX_SKIPPED = 20;
 const SK_MAX_DUPES = 5;
 // Eng: nur der amtliche englische Satz, der die offene Kategorie eindeutig ausschließt; alles andere bleibt bedingt.
+// Flug nur mit vorheriger Zustimmung/Genehmigung einer Stelle → rot (Entscheidung des Auftraggebers, wie fiSensitive/bgAuth).
+const SK_AUTH = /permitted only (?:with|on) the prior (?:authori[sz]ation|approval) of/i;
 const SK_SPECIFIC = /^civil uas operations are permitted only in the specific category(?: of uas)?\.?$/i;
 
 const skDecode = s => String(s)
@@ -924,7 +927,7 @@ export function buildSkZones(kmlText, opts = {}) {
     const win = skWindow(vt);
     if (win) applicability = [{ permanent: 'NO', startDateTime: win.start, endDateTime: win.end }];
     else if (!/^(stála|permanent)\b/i.test(vt) && !/^počas prevádzkových hodín/i.test(vt)) unreadable++;
-    const group = prohibited ? 'skProhibited' : h.lo > 0 ? 'skHigh' : SK_SPECIFIC.test(en) ? 'skSpecific' : 'skConditional';
+    const group = prohibited ? 'skProhibited' : h.lo > 0 ? 'skHigh' : SK_SPECIFIC.test(en) ? 'skSpecific' : SK_AUTH.test(en) ? 'skAuth' : 'skConditional';
     let id = skOne(skText(rows.id || '')) || name;
     const n = (seen.get(id) || 0) + 1;
     seen.set(id, n);
@@ -1056,7 +1059,7 @@ function main(argv) {
   if (country === 'sk') {
     const n = {};
     for (const z of zones) n[z.extendedProperties.group] = (n[z.extendedProperties.group] || 0) + 1;
-    console.log('sk Gruppen: ' + ['skProhibited', 'skSpecific', 'skHigh', 'skConditional'].map(k => `${k} ${n[k] || 0}`).join(', '));
+    console.log('sk Gruppen: ' + ['skProhibited', 'skSpecific', 'skAuth', 'skHigh', 'skConditional'].map(k => `${k} ${n[k] || 0}`).join(', '));
   }
   if (country === 'si') {
     const n = {};

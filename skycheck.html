@@ -3791,6 +3791,8 @@
         siNotice: 'Quelle: slowenische Zivilluftfahrtbehörde (keine Nachnutzungslizenz genannt); Stand bis zu 7 Tage alt. Die Daten nennen keine Höhen. Nicht enthalten: bebautes Gebiet (dort ist die offene Kategorie grundsätzlich nicht erlaubt, mit Ausnahmen) und NOTAMs. Maßgeblich ist die amtliche Karte.',
         skProhibited: 'Verbotene UAS-Zone. Zivile Drohnenflüge sind verboten.',
         skSpecific: 'Zone nur für die spezielle Kategorie. Die offene Kategorie ist hier nicht erlaubt.',
+        skAuth: 'Zone mit vorheriger Zustimmung. Ein Flug ist nur mit vorheriger Zustimmung der im amtlichen Text genannten Stelle erlaubt.',
+        skAuthReason: 'Zone nur mit vorheriger Zustimmung der im amtlichen Text genannten Stelle',
         skHigh: 'Bedingte UAS-Zone. Sie gilt erst ab der angegebenen Untergrenze.',
         skConditional: 'Bedingte UAS-Zone. Flüge sind nur unter den Bedingungen des amtlichen Textes erlaubt (meist mit vorheriger Zustimmung der genannten Stelle).',
         skOfficial: 'Amtlicher Text:',
@@ -4052,6 +4054,8 @@
         siNotice: 'Source: Slovenian Civil Aviation Agency (no reuse licence stated); data can be up to 7 days old. The data state no heights. Not included: built-up areas (the open category is generally not allowed there, with exceptions) and NOTAMs. The official map is authoritative.',
         skProhibited: 'Prohibited UAS zone. Civil drone flights are forbidden.',
         skSpecific: 'Zone for the specific category only. The open category is not allowed here.',
+        skAuth: 'Zone requiring prior consent. A flight is allowed only with the prior approval of the body named in the official text.',
+        skAuthReason: 'Zone only with the prior approval of the body named in the official text',
         skHigh: 'Conditional UAS zone. It applies only from the lower limit shown.',
         skConditional: 'Conditional UAS zone. Flights are allowed only under the conditions of the official text (usually with the prior approval of the body named).',
         skOfficial: 'Official text:',
@@ -4305,6 +4309,8 @@
         siNotice: 'Source : Agence slovène de l’aviation civile (aucune licence de réutilisation indiquée) ; données jusqu’à 7 jours d’âge. Les données n’indiquent pas de hauteurs. Non inclus : zones bâties (la catégorie ouverte y est en principe interdite, avec des exceptions) et NOTAM. La carte officielle fait foi.',
         skProhibited: 'Zone UAS interdite. Les vols civils de drones sont interdits.',
         skSpecific: 'Zone réservée à la catégorie spécifique. La catégorie ouverte n’y est pas autorisée.',
+        skAuth: 'Zone soumise à accord préalable. Un vol n’est autorisé qu’avec l’accord préalable de l’organisme cité dans le texte officiel.',
+        skAuthReason: 'Zone uniquement avec l’accord préalable de l’organisme cité dans le texte officiel',
         skHigh: 'Zone UAS conditionnelle. Elle ne s’applique qu’à partir de la limite inférieure indiquée.',
         skConditional: 'Zone UAS conditionnelle. Les vols ne sont autorisés que selon les conditions du texte officiel (en général avec l’accord préalable de l’organisme cité).',
         skOfficial: 'Texte officiel :',
@@ -4566,6 +4572,8 @@
         siNotice: 'Fuente: Agencia eslovena de Aviación Civil (sin licencia de reutilización indicada); datos de hasta 7 días de antigüedad. Los datos no indican alturas. No incluido: zonas edificadas (allí la categoría abierta no está permitida en general, con excepciones) y NOTAM. El mapa oficial es el vinculante.',
         skProhibited: 'Zona UAS prohibida. Los vuelos civiles de drones están prohibidos.',
         skSpecific: 'Zona solo para la categoría específica. La categoría abierta no está permitida aquí.',
+        skAuth: 'Zona sujeta a consentimiento previo. Un vuelo solo se permite con la aprobación previa del organismo citado en el texto oficial.',
+        skAuthReason: 'Zona solo con la aprobación previa del organismo citado en el texto oficial',
         skHigh: 'Zona UAS condicionada. Solo se aplica a partir del límite inferior indicado.',
         skConditional: 'Zona UAS condicionada. Los vuelos solo se permiten bajo las condiciones del texto oficial (normalmente con la aprobación previa del organismo citado).',
         skOfficial: 'Texto oficial:',
@@ -4827,6 +4835,8 @@
         siNotice: 'Źródło: słoweński Urząd Lotnictwa Cywilnego (brak podanej licencji na ponowne wykorzystanie); dane mogą mieć do 7 dni. Dane nie podają wysokości. Nie uwzględniono: terenów zabudowanych (kategoria otwarta jest tam co do zasady zabroniona, z wyjątkami) i NOTAM. Wiążąca jest oficjalna mapa.',
         skProhibited: 'Zakazana strefa UAS. Cywilne loty dronów są zabronione.',
         skSpecific: 'Strefa tylko dla kategorii szczególnej. Kategoria otwarta nie jest tu dozwolona.',
+        skAuth: 'Strefa wymagająca uprzedniej zgody. Lot jest dozwolony tylko za uprzednią zgodą podmiotu wskazanego w tekście urzędowym.',
+        skAuthReason: 'Strefa tylko za uprzednią zgodą podmiotu wskazanego w tekście urzędowym',
         skHigh: 'Strefa UAS z warunkami. Obowiązuje dopiero od podanej dolnej granicy.',
         skConditional: 'Strefa UAS z warunkami. Loty są dozwolone tylko na warunkach z tekstu urzędowego (zwykle za uprzednią zgodą wskazanego podmiotu).',
         skOfficial: 'Tekst urzędowy:',
@@ -9140,10 +9150,10 @@ function hitDisplayName(hit) {
     // Slowakei: Satz je Zonengruppe aus i18n plus amtlicher (englischer, sonst slowakischer) Text; skHigh nennt die Untergrenze (Fremddaten → maskiert).
     function skZoneText(zone) {
       const g = zone && zone.group;
-      if (!['skProhibited', 'skSpecific', 'skHigh', 'skConditional'].includes(g)) return { desc: '', reason: '' };
+      if (!['skProhibited', 'skSpecific', 'skAuth', 'skHigh', 'skConditional'].includes(g)) return { desc: '', reason: '' };
       const official = String(zone.official || '').trim();
       const reason = g === 'skHigh' ? _t('skHighReason')(escapeHtml(zone.lower || ''))
-        : g === 'skSpecific' ? _t('skSpecificReason') : g === 'skConditional' ? _t('skConditionalReason') : '';
+        : g === 'skSpecific' ? _t('skSpecificReason') : g === 'skAuth' ? _t('skAuthReason') : g === 'skConditional' ? _t('skConditionalReason') : '';
       return { desc: _t(g) + (official ? ' ' + _t('skOfficial') + ' ' + official : ''), reason };
     }
 
@@ -9191,10 +9201,10 @@ function hitDisplayName(hit) {
           // Bulgarien: genehmigungspflichtig rot, Genehmigungspflicht erst ab Untergrenze, Meldepflicht und Flugsicherungszone gelb; feste Gründe ohne Zonennamen
           // (bgProhibited läuft über den PROHIBITED-Zweig und behält zoneNoFly).
           zLvl = z.group === 'bgAuth' ? 'nogo' : 'warn'; msg = bgZoneText(z).reason;
-        } else if (z.group === 'skSpecific' || z.group === 'skHigh' || z.group === 'skConditional') {
-          // Slowakei: spezielle Kategorie rot, Untergrenze und Bedingungen gelb; feste Gründe je Gruppe ohne Zonennamen
+        } else if (z.group === 'skSpecific' || z.group === 'skAuth' || z.group === 'skHigh' || z.group === 'skConditional') {
+          // Slowakei: spezielle Kategorie und Zustimmungs-Zonen rot, Untergrenze und Bedingungen gelb; feste Gründe je Gruppe ohne Zonennamen
           // (skProhibited läuft über den PROHIBITED-Zweig und behält zoneNoFly).
-          zLvl = z.group === 'skSpecific' ? 'nogo' : 'warn'; msg = skZoneText(z).reason;
+          zLvl = (z.group === 'skSpecific' || z.group === 'skAuth') ? 'nogo' : 'warn'; msg = skZoneText(z).reason;
         } else if (z.group === 'siCtr' || z.group === 'siAirfield' || z.group === 'siNotam' || z.group === 'siModel') {
           // Slowenien: Kontrollzone, Flugplatz-Zone, NOTAM-Gebiet und Modellflug-Zone gelb mit festem Grund ohne Zonennamen
           // (siProhibited läuft über den PROHIBITED-Zweig und behält zoneNoFly).

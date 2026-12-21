@@ -31,8 +31,8 @@ const I18N = (() => {
   }
 })();
 const LANGS = ['de', 'en', 'fr', 'es', 'pl'];
-const GROUPS = ['skProhibited', 'skSpecific', 'skHigh', 'skConditional'];
-const KEYS = [...GROUPS, 'skOfficial', 'skSpecificReason', 'skConditionalReason', 'skNotice'];
+const GROUPS = ['skProhibited', 'skSpecific', 'skAuth', 'skHigh', 'skConditional'];
+const KEYS = [...GROUPS, 'skOfficial', 'skSpecificReason', 'skAuthReason', 'skConditionalReason', 'skNotice'];
 
 test('Ländertabellen enthalten sk', () => {
   assert.equal(table('COUNTRY_DEFAULT_LANG').sk, 'en');
@@ -66,6 +66,8 @@ test('i18n: alle Schlüssel in fünf Sprachen, Wortlaut de/en, skHighReason ist 
     assert.ok(I18N[lang].skHighReason('30 m AGL').includes('30 m AGL'), lang);
   }
   assert.equal(I18N.de.skSpecificReason, 'Zone nur für die spezielle Kategorie — offene Kategorie nicht erlaubt');
+  assert.equal(I18N.de.skAuthReason, 'Zone nur mit vorheriger Zustimmung der im amtlichen Text genannten Stelle');
+  assert.equal(I18N.en.skAuth, 'Zone requiring prior consent. A flight is allowed only with the prior approval of the body named in the official text.');
   assert.equal(I18N.de.skHighReason('30 m AGL'), 'Zone gilt erst ab 30 m AGL');
   assert.equal(I18N.de.skConditionalReason, 'Bedingte Zone — Bedingungen im amtlichen Text');
   assert.equal(I18N.de.skOfficial, 'Amtlicher Text:');
@@ -93,6 +95,7 @@ test('skZoneText: je Gruppe Satz, mit/ohne amtlichen Text; Untergrenze maskiert;
     assert.equal(sandbox(lang, `return skZoneText({ group: '${g}' }).desc;`), I18N[lang][g]);
   }
   assert.equal(sandbox('en', `return skZoneText({ group: 'skSpecific' }).reason;`), I18N.en.skSpecificReason);
+  assert.equal(sandbox('en', `return skZoneText({ group: 'skAuth' }).reason;`), I18N.en.skAuthReason);
   assert.equal(sandbox('en', `return skZoneText({ group: 'skConditional' }).reason;`), I18N.en.skConditionalReason);
   assert.equal(sandbox('en', `return skZoneText({ group: 'skProhibited' }).reason;`), '');
   assert.equal(sandbox('en', `return skZoneText({ group: 'skHigh', lower: '30 m AGL' }).reason;`), I18N.en.skHighReason('30 m AGL'));
@@ -108,6 +111,9 @@ test('evalZoneStatus: skProhibited rot (zoneNoFly), skSpecific rot mit eigenem G
   r = sandbox('en', `return evalZoneStatus([{ name: 'A <b>1</b>', type: 'PROHIBITED', group: 'skSpecific' }, { name: 'B', type: 'PROHIBITED', group: 'skSpecific' }]);`);
   assert.equal(r.lvl, 'nogo');
   assert.deepEqual(r.reasons, [I18N.en.skSpecificReason]);
+  r = sandbox('en', `return evalZoneStatus([{ name: 'A <b>1</b>', type: 'PROHIBITED', group: 'skAuth' }, { name: 'B', type: 'PROHIBITED', group: 'skAuth' }]);`);
+  assert.equal(r.lvl, 'nogo');
+  assert.deepEqual(r.reasons, [I18N.en.skAuthReason]);
   r = sandbox('en', `return evalZoneStatus([{ name: 'C', type: 'CONDITIONAL', group: 'skHigh', lower: '30 m AGL' }, { name: 'D', type: 'CONDITIONAL', group: 'skHigh', lower: '30 m AGL' }]);`);
   assert.equal(r.lvl, 'warn');
   assert.deepEqual(r.reasons, [I18N.en.skHighReason('30 m AGL')]);

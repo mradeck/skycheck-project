@@ -1211,7 +1211,7 @@ test('SK: Gruppen, restriction, Kennung, Name, Länderkürzel', () => {
   const zs = skBuild();
   assert.equal(zs.length, 6);
   const g = Object.fromEntries(zs.map(z => [z.identifier, z.extendedProperties.group]));
-  assert.equal(g.RUAS002M, 'skConditional'); assert.equal(g.PUAS0166M, 'skProhibited');
+  assert.equal(g.RUAS002M, 'skAuth'); assert.equal(g.PUAS0166M, 'skProhibited');
   assert.equal(g.RUAS001M, 'skConditional');
   assert.equal(g['RUAS003-D'], 'skSpecific');
   assert.equal(g['RUAS003-CTR-D'], 'skHigh');
@@ -1300,6 +1300,23 @@ test('SK: skSpecific nur bei Untergrenze 0 und eindeutigem englischem Text; sons
   assert.deepEqual(g, { A: 'skSpecific', B: 'skSpecific', C: 'skConditional', D: 'skHigh', E: 'skConditional' });
 });
 
+test('SK: skAuth — „permitted only with/on the prior authorization/approval of“ ab Boden rot; Reihenfolge verboten → High → Specific → Auth → Conditional', () => {
+  const mk = (id, restr, height = 'GND - 120m AGL', head) => skPm(id, skDesc({ id, restr, height, ...(head ? { head, headEn: 'PROHIBITED UAS OPERATION' } : {}) }), skPoly(17, 48));
+  const zs = skBuild(skKml([['Stále', [
+    mk('A', 'x / Flight permitted only with the prior authorization of the critical entity.'),
+    mk('B', 'x / UAS Flights permitted only on the prior approval of the Ministry of Defence.'),
+    mk('C', 'x / UAS flight permitted only with the Prior Authorisation of the operator'),
+    mk('D', 'x / Flight permitted only with the prior authorization of the critical entity.', '30 - 120m AGL'),
+    mk('E', 'x / Flight permitted with prior approval of the operator.'),
+    mk('F', 'x / Flight permitted only with the prior approval of the operator.', 'GND - 120m AGL', 'ZAKÁZANÁ PREVÁDZKA UAS'),
+    mk('G', 'x / Civil UAS operations are permitted only in the specific category of UAS.'),
+  ]]]));
+  const g = Object.fromEntries(zs.map(z => [z.identifier, z.extendedProperties.group]));
+  assert.deepEqual(g, { A: 'skAuth', B: 'skAuth', C: 'skAuth', D: 'skHigh', E: 'skConditional', F: 'skProhibited', G: 'skSpecific' });
+  for (const z of zs) assert.equal(z.restriction, ['skAuth', 'skSpecific', 'skProhibited'].includes(g[z.identifier]) ? 'PROHIBITED' : 'CONDITIONAL');
+  assert.match(skBy(zs, 'A').message, /^Zone requiring prior consent\. A flight is allowed only with the prior approval of the body named in the official text\. Official text: /);
+});
+
 test('SK: Dubletten bekommen -2, -3; mehr als 5 Dubletten → Abbruch; Kennung ohne amtliche Kennung = Name', () => {
   const dup = n => skKml([['Stále', Array.from({ length: n }, (_, i) => skPm('Z', skDesc({ id: 'DUP', restr: 'a / b' }), skPoly(17 + i * 0.2, 48)))]]);
   assert.deepEqual(skBuild(dup(3)).map(z => z.identifier).sort(), ['DUP', 'DUP-2', 'DUP-3']);
@@ -1358,7 +1375,7 @@ test('SK: CLI sk-link und sk (KML-Datei) mit Konsolenzeilen', () => {
   writeFileSync(kml, SK_ONE);
   const log = execFileSync('node', [SCRIPT, 'sk', kml, out, '--min', '1']).toString();
   assert.match(log, /sk: 6 Zonen → /);
-  assert.match(log, /sk Gruppen: skProhibited 2, skSpecific 1, skHigh 1, skConditional 2/);
+  assert.match(log, /sk Gruppen: skProhibited 2, skSpecific 1, skAuth 1, skHigh 1, skConditional 1/);
   assert.equal(JSON.parse(readFileSync(out, 'utf8')).length, 6);
   assert.equal(readFileSync(out.replace(/\.json$/, '') + '.version', 'utf8').trim(), createHash('sha256').update(readFileSync(out)).digest('hex'));
 });

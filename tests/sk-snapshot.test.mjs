@@ -8,17 +8,17 @@ const RAW = readFileSync(fileURLToPath(new URL('../data/uas-zones-sk.json', impo
 const ZONES = JSON.parse(RAW);
 const grp = z => z.extendedProperties.group;
 
-test('Gruppen: Summe = Zonenzahl ≥ 150, alle vier Gruppen belegt', () => {
+test('Gruppen: Summe = Zonenzahl ≥ 150, alle fünf Gruppen belegt', () => {
   const n = {};
   for (const z of ZONES) n[grp(z)] = (n[grp(z)] || 0) + 1;
   assert.ok(ZONES.length >= 150);
   assert.equal(Object.values(n).reduce((a, b) => a + b, 0), ZONES.length);
-  assert.deepEqual(Object.keys(n).sort(), ['skConditional', 'skHigh', 'skProhibited', 'skSpecific']);
-  assert.ok(n.skProhibited >= 1 && n.skSpecific >= 1 && n.skHigh >= 1 && n.skConditional >= 100);
+  assert.deepEqual(Object.keys(n).sort(), ['skAuth', 'skConditional', 'skHigh', 'skProhibited', 'skSpecific']);
+  assert.ok(n.skProhibited >= 1 && n.skSpecific >= 1 && n.skHigh >= 1 && n.skAuth >= 100 && n.skConditional >= 1);
 });
 
-test('Ampel: restriction je Gruppe; skSpecific/skProhibited rot, skHigh/skConditional gelb', () => {
-  const want = { skProhibited: 'PROHIBITED', skSpecific: 'PROHIBITED', skHigh: 'CONDITIONAL', skConditional: 'CONDITIONAL' };
+test('Ampel: restriction je Gruppe; skSpecific/skAuth/skProhibited rot, skHigh/skConditional gelb', () => {
+  const want = { skProhibited: 'PROHIBITED', skSpecific: 'PROHIBITED', skAuth: 'PROHIBITED', skHigh: 'CONDITIONAL', skConditional: 'CONDITIONAL' };
   for (const z of ZONES) assert.equal(z.restriction, want[grp(z)], z.identifier);
 });
 
@@ -67,6 +67,8 @@ test('Texte: skSpecific nennt „specific category“, skProhibited verbietet, o
     assert.ok(off.length <= 600);
     if (grp(z) === 'skSpecific') assert.match(off, /specific category/i);
     if (grp(z) === 'skProhibited') assert.match(off, /prohibited/i);
+    if (grp(z) === 'skAuth') assert.match(off, /permitted only (with|on) the prior (authori[sz]ation|approval) of/i);
+    if (grp(z) === 'skConditional') assert.doesNotMatch(off, /permitted only (with|on) the prior (authori[sz]ation|approval) of/i);
   }
   assert.ok(!RAW.includes('@'));
 });
