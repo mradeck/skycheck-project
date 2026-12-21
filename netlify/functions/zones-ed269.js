@@ -1,4 +1,4 @@
-// SkyCheck — generischer ED-269-Zonenprovider für Luxemburg, Norwegen, Estland, Schweden, Belgien, Niederlande.
+// SkyCheck — generischer ED-269-Zonenprovider für Luxemburg, Norwegen, Estland, Schweden, Belgien, Niederlande, Rumänien.
 // Liest data/uas-zones-<cc>.json (reines Array, erzeugt von scripts/build-eu-zones.mjs)
 // einmal pro warmer Instanz und liefert dieselbe Zonenform wie zones-at.js:
 //   { name, type, lower, upper, legal, legalUrl, color, desc, geometry }
@@ -6,14 +6,16 @@
 // Flächentest statt reinem Bounding-Box-Filter; NO_RESTRICTION ist eine gewöhnliche (blaue) Zone,
 // weil z. B. Estland den Wert auch für genehmigungspflichtige Gebiete verwendet.
 // Quellen: LU Direction de l'Aviation Civile (CC0) · NO Luftfartstilsynet/dronesoner.no
-// (NLOD 2.0) · EE EANS · SE LFV/Transportstyrelsen (CC BY 4.0) · BE BCAA/skeyes (Droneguide) · NL Ministerie van Infrastructuur en Waterstaat (CC0). Auto-Update: .github/workflows/update-eu-zones.yml
+// (NLOD 2.0) · EE EANS · SE LFV/Transportstyrelsen (CC BY 4.0) · BE BCAA/skeyes (Droneguide) · NL Ministerie van Infrastructuur en Waterstaat (CC0) · RO ROMATSA. Auto-Update: .github/workflows/update-eu-zones.yml
 
 const fs = require('fs');
 const path = require('path');
 
-const COUNTRIES = { lu: 'LU', no: 'NO', ee: 'EE', se: 'SE', be: 'BE', nl: 'NL' };
+const COUNTRIES = { lu: 'LU', no: 'NO', ee: 'EE', se: 'SE', be: 'BE', nl: 'NL', ro: 'RO' };
 // Länder, deren Overlay (all=1) Volumen ab dieser Untergrenze weglässt (Niederlande: Zone 4 beginnt bei ~120 m).
 const HIDE_HIGH_IN_OVERLAY = { nl: 1 };
+// Rumänien: Overlay zeigt nur Volumen, die am Boden beginnen (Untergrenze 0 und Bezug AGL).
+const GROUND_ONLY_IN_OVERLAY = { ro: 1 };
 const HIDE_FROM_M = 120;
 const M_PER_DEG = 111320;
 const cache = {};
@@ -141,8 +143,14 @@ function lowerLimitM(volume) {
   return Math.round(v * (volume.uomDimensions === 'FT' ? 0.3048 : 1));
 }
 
-function geometryOf(f, hideHigh = false) {
-  return (f.geometry || []).filter(g => !(hideHigh && lowerLimitM(g) >= HIDE_FROM_M)).map(g => {
+function notGround(volume) {
+  return !(Number(volume && volume.lowerLimit) === 0 && (volume && volume.lowerVerticalReference) === 'AGL');
+}
+
+// hide: false | true (Meterschwelle, NL) | 'ground' (nur Bodenvolumen, RO)
+function geometryOf(f, hide = false) {
+  const drop = g => hide === 'ground' ? notGround(g) : (hide && lowerLimitM(g) >= HIDE_FROM_M);
+  return (f.geometry || []).filter(g => !drop(g)).map(g => {
     const hp = g.horizontalProjection;
     if (!hp) return null;
     if (hp.type === 'Polygon') return { type: 'Polygon', coordinates: hp.coordinates };
@@ -187,13 +195,13 @@ function inactivity(f) {
   return { endedAt, startsAt };
 }
 
-function normalizeLight(f, state = inactivity(f), hideHigh = false) {
+function normalizeLight(f, state = inactivity(f), hide = false) {
   const restriction = f.restriction || '';
   const z = {
     name: f.name || f.identifier || '—',
     type: restriction || 'UAS_ZONE',
     color: zoneColor(restriction),
-    geometry: geometryOf(f, hideHigh),
+    geometry: geometryOf(f, hide),
   };
   if (state) {
     z.inactive = true;
@@ -226,12 +234,13 @@ function normalize(f, lang) {
   const state = inactivity(f);                           // einmal pro Zone: eine Uhrablesung
   const light = normalizeLight(f, state);
   const g0 = (f.geometry && f.geometry[0]) || {};
+  const ext = f.extendedProperties || {};
   const auth = (Array.isArray(f.zoneAuthority) && f.zoneAuthority[0]) || {};
   const z = {
     name: light.name,
     type: light.type,
-    lower: formatAlt(g0.lowerLimit, g0.lowerVerticalReference, g0.uomDimensions),
-    upper: formatAlt(g0.upperLimit, g0.upperVerticalReference, g0.uomDimensions),
+    lower: (ext.lowerText && String(ext.lowerText)) || formatAlt(g0.lowerLimit, g0.lowerVerticalReference, g0.uomDimensions),
+    upper: (ext.upperText && String(ext.upperText)) || formatAlt(g0.upperLimit, g0.upperVerticalReference, g0.uomDimensions),
     legal: auth.name || '—',
     legalUrl: /^https?:\/\//i.test(auth.siteURL || '') ? auth.siteURL : '',
     desc: describe(f, state, lang),
@@ -239,6 +248,8 @@ function normalize(f, lang) {
     geometry: light.geometry,
   };
   if (light.inactive) z.inactive = true;
+  if (ext.group) z.group = String(ext.group);
+  if (ext.contact) z.contact = String(ext.contact);
   return z;
 }
 
@@ -262,9 +273,9 @@ exports.handler = async (event) => {
   catch (e) { return { statusCode: 500, body: 'Data file unavailable' }; }
 
   if (qs.all === '1' || qs.all === 'true') {
-    const hideHigh = !!HIDE_HIGH_IN_OVERLAY[cc];
-    let light = zones.map(z => normalizeLight(z.f, undefined, hideHigh));
-    if (hideHigh) light = light.filter(z => z.geometry.length);   // Zone ohne verbleibendes Volumen fehlt ganz
+    const hide = GROUND_ONLY_IN_OVERLAY[cc] ? 'ground' : !!HIDE_HIGH_IN_OVERLAY[cc];
+    let light = zones.map(z => normalizeLight(z.f, undefined, hide));
+    if (hide) light = light.filter(z => z.geometry.length);   // Zone ohne verbleibendes Volumen fehlt ganz
     return json(200, { country: COUNTRIES[cc], all: true, zones: light }, 3600);
   }
 

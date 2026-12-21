@@ -176,6 +176,14 @@ test('erlaubte Herkunft wird genau gespiegelt (Origin und origin)', async () => 
   }
 });
 
+test('Rumänien-Variante skycheck-ro ist als Herkunft erlaubt', async () => {
+  globalThis.fetch = windy([RAW]);
+  const o = 'https://skycheck-ro.netlify.app';
+  const r = await call(undefined, { origin: o });
+  assert.equal(r.status, 200);
+  assert.equal(r.headers['Access-Control-Allow-Origin'], o);
+});
+
 test('fremde Herkunft → 403 forbidden_origin, Windy wird nicht gefragt', async () => {
   let n = 0;
   globalThis.fetch = async () => { n++; return windy([RAW])(); };

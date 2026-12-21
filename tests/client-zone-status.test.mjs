@@ -641,11 +641,12 @@ const LIVE_TABLE = `const LIVE_NOTAM = {
   no: { url: '/.netlify/functions/notam-no', source: 'https://dronesoner.no/' },
   se: { url: '/.netlify/functions/notam-se', source: 'https://dronechart.lfv.se/' },
   be: { url: '/.netlify/functions/notam-be', source: 'https://map.droneguide.be/' } };`;
-test('LIVE_NOTAM: Tabelle im Quelltext wie vereinbart (genau no, se, be)', () => {
+test('LIVE_NOTAM: Tabelle im Quelltext wie vereinbart (no, se, be nur auf Knopf; ro automatisch)', () => {
   const m = html.match(/const LIVE_NOTAM = \{[\s\S]*?\n\s*\};/);
   assert.ok(m, 'LIVE_NOTAM nicht gefunden');
   const table = new Function(`${m[0]}; return LIVE_NOTAM;`)();
-  assert.deepEqual(Object.keys(table), ['no', 'se', 'be']);
+  assert.deepEqual(Object.keys(table), ['no', 'se', 'be', 'ro']);
+  assert.deepEqual(table.ro, { url: '/.netlify/functions/notam-ro', source: 'https://flightplan.romatsa.ro/init/drones', auto: true });
   assert.equal(table.no.url, '/.netlify/functions/notam-no');
   assert.equal(table.no.source, 'https://dronesoner.no/');
   assert.equal(table.se.url, '/.netlify/functions/notam-se');
@@ -721,10 +722,12 @@ test('loadNotam: ruft die Function-URL des Landes ab und speichert die Zonen', a
     const urls = [];
     const api = new Function('fetch', 'urls', `
       const COUNTRY = ${JSON.stringify(country)}; ${LIVE_TABLE}
+      const NOTAM_FETCH_TIMEOUT_MS = 12000;
       const NOTAM = { zones: null, at: 0, fetchedAt: 0, loading: false, error: false };
       const S = { layers: {} }; let lastWeather = null, lastZones = [];
       const console = { warn() {} };
       const renderMapStatus = () => {}; const refreshZonesAtCurrentPoint = () => {}; const drawNotamOverlay = () => {};
+      ${grab('fetchNotamData')}
       ${grab('loadNotam')}
       return { loadNotam, NOTAM };`)(async u => { urls.push(u); return { ok: true, status: 200, json: async () => ({ fetchedAt: '2026-10-09T10:00:00Z', zones: [{ name: 'A', notam: true }] }) }; }, urls);
     await api.loadNotam();
@@ -737,9 +740,11 @@ test('loadNotam: Land ohne Eintrag ruft nichts ab', async () => {
   let called = 0;
   const api = new Function('fetch', `
     const COUNTRY = 'lu'; ${LIVE_TABLE}
+    const NOTAM_FETCH_TIMEOUT_MS = 12000;
     const NOTAM = { zones: null, at: 0, fetchedAt: 0, loading: false, error: false };
     const renderMapStatus = () => {}; const refreshZonesAtCurrentPoint = () => {}; const drawNotamOverlay = () => {};
     let lastWeather = null, lastZones = []; const console = { warn() {} };
+    ${grab('fetchNotamData')}
     ${grab('loadNotam')}
     return { loadNotam };`)(async () => { called++; });
   await api.loadNotam();
@@ -1000,11 +1005,11 @@ for (const country of ['no', 'se', 'be']) {
 }
 
 // ── Fix-Welle: Quellenangabe auf der Karte ────────────────────────────────────
-test('ZONE_ATTRIBUTION: genau die sechs Snapshot-Länder; se nennt Lizenz-URL und „adapted"', () => {
+test('ZONE_ATTRIBUTION: genau die sieben Snapshot-Länder; se nennt Lizenz-URL und „adapted"', () => {
   const m = html.match(/const ZONE_ATTRIBUTION = \{[^\n]*\};/);
   assert.ok(m, 'ZONE_ATTRIBUTION nicht gefunden');
   const table = new Function(`${m[0]}; return ZONE_ATTRIBUTION;`)();
-  assert.deepEqual(Object.keys(table).sort(), ['be', 'ee', 'lu', 'nl', 'no', 'se']);
+  assert.deepEqual(Object.keys(table).sort(), ['be', 'ee', 'lu', 'nl', 'no', 'ro', 'se']);
   assert.ok(table.se.includes('https://creativecommons.org/licenses/by/4.0/'));
   assert.ok(table.se.includes('adapted'));
 });

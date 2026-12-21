@@ -3507,7 +3507,7 @@
   <script>
     'use strict';
 
-    const APP_VER = '26.12.122.0';
+    const APP_VER = '26.12.123.0';
     const APP_VERSION_CODE = 'v' + APP_VER;
 
     // [COUNTRY] Adapter-Layer für länderspezifische Datenquellen (Geozonen etc.)
@@ -3532,6 +3532,7 @@
         if (host.includes('skycheck-ee') || host.endsWith('skycheck.ee')) return 'ee';
         if (host.includes('skycheck-se') || host.endsWith('skycheck.se')) return 'se';
         if (host.includes('skycheck-be') || host.endsWith('skycheck.be')) return 'be';
+        if (host.includes('skycheck-ro') || host.endsWith('skycheck.ro')) return 'ro';
         return 'de';
       } catch (_) { return 'de'; }
     })();
@@ -3668,10 +3669,16 @@
         msNature: 'Naturschutz', msResidential: 'Siedlung', msMilitary: 'Militär',
         msIndustry: 'Industrie/Energie', msHospital: 'Krankenhaus',
         msGroundMsl: 'Geländehöhe', msOpenDipul: 'Punkt in DiPUL öffnen',
-        notamLoad: 'NOTAM-Sperrgebiete laden', notamLoading: 'NOTAM werden geladen …', notamAsOf: t => `NOTAM · Stand ${t}`, notamError: 'NOTAM-Daten nicht verfügbar', notamHint: 'Befristete NOTAM-Sperrgebiete sind erst nach dem Laden sichtbar.', notamBadge: 'NOTAM',
+        notamLoad: 'NOTAM-Sperrgebiete laden', notamLoading: 'NOTAM werden geladen …', notamAsOf: t => `NOTAM · Stand ${t}`, notamError: 'NOTAM-Daten nicht verfügbar', notamHint: 'Befristete NOTAM-Sperrgebiete sind erst nach dem Laden sichtbar.', notamBadge: 'NOTAM', notamUnchecked: 'NOTAM-Einschränkungen konnten nicht geprüft werden', notamUncheckedHint: 'Befristete Einschränkungen (NOTAM) konnten nicht geladen werden. Vor dem Flug die amtliche Karte prüfen.',
         zoneInactive: 'derzeit inaktiv',
         nfzStarts: t => `Beginnt erst ${t}. Zeitangaben in UTC.`, nfzEnded: t => `Endete ${t}. Zeitangaben in UTC.`, nfzUntil: t => `Gilt bis ${t}. Zeitangaben in UTC.`,
         eeStaleHint: 'Kurzzeitige Sperrgebiete können bis zu 7 Tage alt sein — aktuelle Lage auf utm.eans.ee prüfen.',
+        roCtr: c => c ? `Flughafen-Kontrollzone. Ein Flug braucht vorab die Genehmigung des Towers: ${c}` : 'Flughafen-Kontrollzone. Ein Flug braucht vorab die Genehmigung des Towers.',
+        roNotam: c => c ? `Militärzone. Eine Genehmigung ist nur nötig, solange die Zone per NOTAM aktiviert ist. Kontakt: ${c}` : 'Militärzone. Eine Genehmigung ist nur nötig, solange die Zone per NOTAM aktiviert ist.',
+        roRestricted: c => c ? `Beschränkungsgebiet. Ein Flug braucht vorab die Genehmigung von: ${c}` : 'Beschränkungsgebiet. Ein Flug braucht vorab eine Genehmigung.',
+        roNoAccess: c => c ? `Kein Zutritt. ${c}` : 'Kein Zutritt.',
+        roCtrReason: 'Flughafen-Kontrollzone — Genehmigung des Towers nötig', roNotamReason: 'Militärzone — nur bei NOTAM-Aktivierung gesperrt',
+        roNotice: 'Für die Zonen hier braucht es vorab die Genehmigung der in der Zone genannten Stelle (AACR); bei Zonen mit „nur bei NOTAM“ nur, solange sie aktiviert sind. Die Zonendaten können bis zu 7 Tage alt sein; ROMATSA nennt keine Nachnutzungslizenz. Maßgeblich ist die ROMATSA-Karte.',
         beNotice: 'Quelle: Droneguide (skeyes, im Auftrag der BCAA). SkyCheck ist keine offizielle Anwendung der BCAA oder belgischer Behörden. Maßgeblich sind allein die amtlichen Kanäle (Droneguide, AIP/NOTAM, CIS). Die Verantwortung für die Einhaltung der Vorschriften bleibt beim Fernpiloten und beim UAS-Betreiber.',
         beNoticeShort: 'Keine offizielle Anwendung der BCAA — Hinweise unter der Zonenliste.',
         zoneDataUnavailable: 'Zonendaten nicht verfügbar — Luftraum nicht geprüft',
@@ -3876,10 +3883,16 @@
         msNature: 'Nature Reserve', msResidential: 'Residential', msMilitary: 'Military',
         msIndustry: 'Industry/Energy', msHospital: 'Hospital',
         msGroundMsl: 'Ground elevation', msOpenDipul: 'Open point in DiPUL',
-        notamLoad: 'Load NOTAM restrictions', notamLoading: 'Loading NOTAM …', notamAsOf: t => `NOTAM · as of ${t}`, notamError: 'NOTAM data unavailable', notamHint: 'Temporary NOTAM restrictions are only shown after loading.', notamBadge: 'NOTAM',
+        notamLoad: 'Load NOTAM restrictions', notamLoading: 'Loading NOTAM …', notamAsOf: t => `NOTAM · as of ${t}`, notamError: 'NOTAM data unavailable', notamHint: 'Temporary NOTAM restrictions are only shown after loading.', notamBadge: 'NOTAM', notamUnchecked: 'NOTAM restrictions could not be checked', notamUncheckedHint: 'Temporary restrictions (NOTAM) could not be loaded. Check the official map before flying.',
         zoneInactive: 'currently inactive',
         nfzStarts: t => `Not yet active — starts ${t}. Times in UTC.`, nfzEnded: t => `Ended ${t}. Times in UTC.`, nfzUntil: t => `Active until ${t}. Times in UTC.`,
         eeStaleHint: 'Short-term restricted areas may be up to 7 days old — check utm.eans.ee for the current situation.',
+        roCtr: c => c ? `Airport control zone. A flight needs prior approval from the tower: ${c}` : 'Airport control zone. A flight needs prior approval from the tower.',
+        roNotam: c => c ? `Military zone. Approval is needed only while the zone is activated by NOTAM. Contact: ${c}` : 'Military zone. Approval is needed only while the zone is activated by NOTAM.',
+        roRestricted: c => c ? `Restricted zone. A flight needs prior approval from: ${c}` : 'Restricted zone. A flight needs prior approval.',
+        roNoAccess: c => c ? `No access. ${c}` : 'No access.',
+        roCtrReason: 'Airport control zone — tower approval needed', roNotamReason: 'Military zone — closed only when activated by NOTAM',
+        roNotice: 'Zones here need prior approval from the body named in each zone (AACR); zones marked "only when activated by NOTAM" need it only while active. Zone data can be up to 7 days old; ROMATSA states no reuse licence. The ROMATSA map is authoritative.',
         beNotice: 'Source: Droneguide (skeyes, on behalf of the BCAA). SkyCheck is not an official application of the BCAA or the Belgian authorities. Only the official channels (Droneguide, AIP/NOTAM, CIS) are authoritative. Responsibility for regulatory compliance remains with the remote pilot and the UAS operator.',
         beNoticeShort: 'Not an official BCAA application — see the notice below the zone list.',
         zoneDataUnavailable: 'Zone data unavailable — airspace not checked',
@@ -4076,10 +4089,16 @@
         msNature: 'Réserve naturelle', msResidential: 'Zone résidentielle', msMilitary: 'Militaire',
         msIndustry: 'Industrie/Énergie', msHospital: 'Hôpital',
         msGroundMsl: 'Altitude du terrain', msOpenDipul: 'Ouvrir le point dans DiPUL',
-        notamLoad: 'Charger les restrictions NOTAM', notamLoading: 'Chargement des NOTAM …', notamAsOf: t => `NOTAM · état ${t}`, notamError: 'Données NOTAM indisponibles', notamHint: 'Les restrictions NOTAM temporaires ne sont visibles qu’après chargement.', notamBadge: 'NOTAM',
+        notamLoad: 'Charger les restrictions NOTAM', notamLoading: 'Chargement des NOTAM …', notamAsOf: t => `NOTAM · état ${t}`, notamError: 'Données NOTAM indisponibles', notamHint: 'Les restrictions NOTAM temporaires ne sont visibles qu’après chargement.', notamBadge: 'NOTAM', notamUnchecked: 'Les restrictions NOTAM n’ont pas pu être vérifiées', notamUncheckedHint: 'Les restrictions temporaires (NOTAM) n’ont pas pu être chargées. Consultez la carte officielle avant de voler.',
         zoneInactive: 'actuellement inactive',
         nfzStarts: t => `Pas encore active — débute ${t}. Heures en UTC.`, nfzEnded: t => `Terminée le ${t}. Heures en UTC.`, nfzUntil: t => `Active jusqu'au ${t}. Heures en UTC.`,
         eeStaleHint: 'Les zones temporaires peuvent dater de 7 jours — vérifiez la situation actuelle sur utm.eans.ee.',
+        roCtr: c => c ? `Zone de contrôle d’aérodrome. Un vol exige l’autorisation préalable de la tour : ${c}` : 'Zone de contrôle d’aérodrome. Un vol exige l’autorisation préalable de la tour.',
+        roNotam: c => c ? `Zone militaire. Une autorisation n’est requise que lorsque la zone est activée par NOTAM. Contact : ${c}` : 'Zone militaire. Une autorisation n’est requise que lorsque la zone est activée par NOTAM.',
+        roRestricted: c => c ? `Zone réglementée. Un vol exige l’autorisation préalable de : ${c}` : 'Zone réglementée. Un vol exige une autorisation préalable.',
+        roNoAccess: c => c ? `Accès interdit. ${c}` : 'Accès interdit.',
+        roCtrReason: 'Zone de contrôle d’aérodrome — autorisation de la tour requise', roNotamReason: 'Zone militaire — fermée uniquement lorsqu’activée par NOTAM',
+        roNotice: 'Les zones ici exigent l’autorisation préalable de l’organisme nommé dans chaque zone (AACR) ; pour les zones « uniquement si activées par NOTAM », seulement tant qu’elles sont actives. Les données de zones peuvent dater de 7 jours ; ROMATSA n’indique aucune licence de réutilisation. La carte ROMATSA fait foi.',
         beNotice: 'Source : Droneguide (skeyes, pour le compte de la BCAA). SkyCheck n\'est pas une application officielle de la BCAA ni des autorités belges. Seuls les canaux officiels (Droneguide, AIP/NOTAM, CIS) font foi. Le respect de la réglementation reste de la responsabilité du télépilote et de l\'exploitant d\'UAS.',
         beNoticeShort: 'Application non officielle de la BCAA — voir la mention sous la liste des zones.',
         zoneDataUnavailable: 'Données de zones indisponibles — espace aérien non vérifié',
@@ -4284,10 +4303,16 @@
         msNature: 'Reserva natural', msResidential: 'Zona residencial', msMilitary: 'Militar',
         msIndustry: 'Industria/Energía', msHospital: 'Hospital',
         msGroundMsl: 'Altitud del terreno', msOpenDipul: 'Abrir punto en DiPUL',
-        notamLoad: 'Cargar restricciones NOTAM', notamLoading: 'Cargando NOTAM …', notamAsOf: t => `NOTAM · a las ${t}`, notamError: 'Datos NOTAM no disponibles', notamHint: 'Las restricciones NOTAM temporales solo se muestran tras cargarlas.', notamBadge: 'NOTAM',
+        notamLoad: 'Cargar restricciones NOTAM', notamLoading: 'Cargando NOTAM …', notamAsOf: t => `NOTAM · a las ${t}`, notamError: 'Datos NOTAM no disponibles', notamHint: 'Las restricciones NOTAM temporales solo se muestran tras cargarlas.', notamBadge: 'NOTAM', notamUnchecked: 'No se pudieron comprobar las restricciones NOTAM', notamUncheckedHint: 'No se pudieron cargar las restricciones temporales (NOTAM). Consulte el mapa oficial antes de volar.',
         zoneInactive: 'actualmente inactiva',
         nfzStarts: t => `Aún no activa — comienza ${t}. Horas en UTC.`, nfzEnded: t => `Finalizó el ${t}. Horas en UTC.`, nfzUntil: t => `Activa hasta ${t}. Horas en UTC.`,
         eeStaleHint: 'Las zonas temporales pueden tener hasta 7 días — consulte la situación actual en utm.eans.ee.',
+        roCtr: c => c ? `Zona de control de aeropuerto. Un vuelo requiere la autorización previa de la torre: ${c}` : 'Zona de control de aeropuerto. Un vuelo requiere la autorización previa de la torre.',
+        roNotam: c => c ? `Zona militar. Solo se necesita autorización mientras la zona esté activada por NOTAM. Contacto: ${c}` : 'Zona militar. Solo se necesita autorización mientras la zona esté activada por NOTAM.',
+        roRestricted: c => c ? `Zona restringida. Un vuelo requiere la autorización previa de: ${c}` : 'Zona restringida. Un vuelo requiere autorización previa.',
+        roNoAccess: c => c ? `Acceso prohibido. ${c}` : 'Acceso prohibido.',
+        roCtrReason: 'Zona de control de aeropuerto — se requiere autorización de la torre', roNotamReason: 'Zona militar — cerrada solo si está activada por NOTAM',
+        roNotice: 'Las zonas aquí requieren la autorización previa del organismo indicado en cada zona (AACR); en las zonas «solo si se activan por NOTAM», solo mientras estén activas. Los datos de zonas pueden tener hasta 7 días; ROMATSA no indica ninguna licencia de reutilización. Prevalece el mapa de ROMATSA.',
         beNotice: 'Fuente: Droneguide (skeyes, por cuenta de la BCAA). SkyCheck no es una aplicación oficial de la BCAA ni de las autoridades belgas. Solo los canales oficiales (Droneguide, AIP/NOTAM, CIS) son vinculantes. La responsabilidad del cumplimiento normativo sigue siendo del piloto a distancia y del operador de UAS.',
         beNoticeShort: 'No es una aplicación oficial de la BCAA — véase el aviso bajo la lista de zonas.',
         zoneDataUnavailable: 'Datos de zonas no disponibles — espacio aéreo no comprobado',
@@ -4492,10 +4517,16 @@
         msNature: 'Rezerwat przyrody', msResidential: 'Strefa mieszkalna', msMilitary: 'Wojskowy',
         msIndustry: 'Przemysł/Energetyka', msHospital: 'Szpital',
         msGroundMsl: 'Wysokość terenu', msOpenDipul: 'Otwórz punkt w DiPUL',
-        notamLoad: 'Wczytaj ograniczenia NOTAM', notamLoading: 'Wczytywanie NOTAM …', notamAsOf: t => `NOTAM · stan ${t}`, notamError: 'Dane NOTAM niedostępne', notamHint: 'Tymczasowe ograniczenia NOTAM są widoczne dopiero po wczytaniu.', notamBadge: 'NOTAM',
+        notamLoad: 'Wczytaj ograniczenia NOTAM', notamLoading: 'Wczytywanie NOTAM …', notamAsOf: t => `NOTAM · stan ${t}`, notamError: 'Dane NOTAM niedostępne', notamHint: 'Tymczasowe ograniczenia NOTAM są widoczne dopiero po wczytaniu.', notamBadge: 'NOTAM', notamUnchecked: 'Nie można było sprawdzić ograniczeń NOTAM', notamUncheckedHint: 'Nie udało się wczytać ograniczeń tymczasowych (NOTAM). Przed lotem sprawdź oficjalną mapę.',
         zoneInactive: 'obecnie nieaktywna',
         nfzStarts: t => `Jeszcze nieaktywna — start ${t}. Czas w UTC.`, nfzEnded: t => `Zakończona ${t}. Czas w UTC.`, nfzUntil: t => `Aktywna do ${t}. Czas w UTC.`,
         eeStaleHint: 'Strefy tymczasowe mogą mieć do 7 dni — sprawdź aktualną sytuację na utm.eans.ee.',
+        roCtr: c => c ? `Strefa kontrolowana lotniska. Lot wymaga uprzedniej zgody wieży: ${c}` : 'Strefa kontrolowana lotniska. Lot wymaga uprzedniej zgody wieży.',
+        roNotam: c => c ? `Strefa wojskowa. Zgoda jest potrzebna tylko wtedy, gdy strefa jest aktywowana przez NOTAM. Kontakt: ${c}` : 'Strefa wojskowa. Zgoda jest potrzebna tylko wtedy, gdy strefa jest aktywowana przez NOTAM.',
+        roRestricted: c => c ? `Strefa ograniczona. Lot wymaga uprzedniej zgody: ${c}` : 'Strefa ograniczona. Lot wymaga uprzedniej zgody.',
+        roNoAccess: c => c ? `Zakaz wstępu. ${c}` : 'Zakaz wstępu.',
+        roCtrReason: 'Strefa kontrolowana lotniska — wymagana zgoda wieży', roNotamReason: 'Strefa wojskowa — zamknięta tylko po aktywacji przez NOTAM',
+        roNotice: 'Strefy tutaj wymagają uprzedniej zgody organu wskazanego w każdej strefie (AACR); w strefach „tylko po aktywacji NOTAM” tylko wtedy, gdy są aktywne. Dane stref mogą mieć do 7 dni; ROMATSA nie podaje licencji na ponowne wykorzystanie. Wiążąca jest mapa ROMATSA.',
         beNotice: 'Źródło: Droneguide (skeyes, w imieniu BCAA). SkyCheck nie jest oficjalną aplikacją BCAA ani władz belgijskich. Wiążące są wyłącznie oficjalne kanały (Droneguide, AIP/NOTAM, CIS). Odpowiedzialność za zgodność z przepisami spoczywa na pilocie bezzałogowego statku powietrznego i operatorze UAS.',
         beNoticeShort: 'Nieoficjalna aplikacja BCAA — zob. informację pod listą stref.',
         zoneDataUnavailable: 'Dane stref niedostępne — przestrzeń nie została sprawdzona',
@@ -4586,7 +4617,7 @@
       }
     };
     // Standard-UI-Sprache pro Land (nur beim Erstbesuch; eine gespeicherte Wahl hat Vorrang).
-    const COUNTRY_DEFAULT_LANG = { de: 'de', fr: 'fr', at: 'de', ch: 'de', es: 'es', dk: 'en', ie: 'en', nl: 'en', pt: 'en', lu: 'en', no: 'en', ee: 'en', se: 'en', be: 'en' };
+    const COUNTRY_DEFAULT_LANG = { de: 'de', fr: 'fr', at: 'de', ch: 'de', es: 'es', dk: 'en', ie: 'en', nl: 'en', pt: 'en', lu: 'en', no: 'en', ee: 'en', se: 'en', be: 'en', ro: 'en' };
     // Adressvorschlag: bekanntes Wahrzeichen der jeweiligen Hauptstadt (sprachneutrale Eigennamen).
     const COUNTRY_LANDMARK = {
       de: 'Brandenburger Tor, Berlin',
@@ -4603,6 +4634,7 @@
       ee: 'Raekoja plats, Tallinn',
       se: 'Stadshuset, Stockholm',
       be: 'Grand-Place, Bruxelles',
+      ro: 'Palatul Parlamentului, București',
     };
     // Sprachabhängiges „z. B."-Präfix für den Platzhalter.
     const SEARCH_PREFIX = { de: 'z. B. ', en: 'e.g. ', fr: 'ex. ', es: 'p. ej. ', pl: 'np. ' };
@@ -4623,12 +4655,13 @@
       ee: '21.5,57.4,28.3,59.8',
       se: '10.5,55.2,24.3,69.1',
       be: '2.5,49.4,6.5,51.6',
+      ro: '20.2,43.5,29.8,48.3',
     };
     // Photon unterstützt nur de/en/fr/it — sonst Fallback auf en.
     const _photonLang = () => (({ de: 'de', en: 'en', fr: 'fr', it: 'it' })[LANG] || 'en');
     // ISO-Ländercode pro Land — für exakten Photon-`countrycode`-Filter (die Bbox überlappt
     // an Grenzen leicht mit Nachbarländern; der Code entfernt diese Fremdtreffer).
-    const COUNTRY_CC = { de: 'DE', fr: 'FR', at: 'AT', ch: 'CH', es: 'ES', dk: 'DK', ie: 'IE', nl: 'NL', pt: 'PT', lu: 'LU', no: 'NO', ee: 'EE', se: 'SE', be: 'BE' };
+    const COUNTRY_CC = { de: 'DE', fr: 'FR', at: 'AT', ch: 'CH', es: 'ES', dk: 'DK', ie: 'IE', nl: 'NL', pt: 'PT', lu: 'LU', no: 'NO', ee: 'EE', se: 'SE', be: 'BE', ro: 'RO' };
     function searchPlaceholder() {
       return (SEARCH_PREFIX[LANG] || SEARCH_PREFIX.de) + (COUNTRY_LANDMARK[COUNTRY] || COUNTRY_LANDMARK.de);
     }
@@ -4655,6 +4688,7 @@
       ee: { de: 'Estland',     en: 'Estonia',     fr: 'Estonie',  es: 'Estonia',  pl: 'Estonia' },
       se: { de: 'Schweden',    en: 'Sweden',      fr: 'Suède',    es: 'Suecia',   pl: 'Szwecja' },
       be: { de: 'Belgien',     en: 'Belgium',     fr: 'Belgique', es: 'Bélgica',  pl: 'Belgia' },
+      ro: { de: 'Rumänien',    en: 'Romania',     fr: 'Roumanie', es: 'Rumanía',  pl: 'Rumunia' },
     };
     function _country() {
       const t = COUNTRY_NAMES[COUNTRY] || COUNTRY_NAMES.de;
@@ -4681,6 +4715,7 @@
       ee: [{ label: 'EANS', url: 'https://utm.eans.ee/' }],
       se: [{ label: 'LFV / Transportstyrelsen (CC BY 4.0)', url: 'https://dronechart.lfv.se/' }, { label: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' }],
       be: [{ label: 'BCAA / skeyes Droneguide', url: 'https://map.droneguide.be/' }],
+      ro: [{ label: 'ROMATSA', url: 'https://flightplan.romatsa.ro/init/drones' }],
     };
     // Reihenfolge der Länder-Varianten in der Landing-Kachel „SkyCheck in anderen Ländern".
     const COUNTRY_VARIANTS = [
@@ -4688,10 +4723,10 @@
       { c: 'ch', flag: '🇨🇭' }, { c: 'es', flag: '🇪🇸' }, { c: 'dk', flag: '🇩🇰' }, { c: 'ie', flag: '🇮🇪' },
       { c: 'nl', flag: '🇳🇱' }, { c: 'pt', flag: '🇵🇹' },
       { c: 'lu', flag: '🇱🇺' }, { c: 'no', flag: '🇳🇴' }, { c: 'ee', flag: '🇪🇪' },
-      { c: 'se', flag: '🇸🇪' }, { c: 'be', flag: '🇧🇪' },
+      { c: 'se', flag: '🇸🇪' }, { c: 'be', flag: '🇧🇪' }, { c: 'ro', flag: '🇷🇴' },
     ];
     // Quellenangabe in der Leaflet-Attribution der Karten (feste, vertrauenswürdige Texte — keine Remote-Daten).
-    const ZONE_ATTRIBUTION = { lu: '© DAC Luxembourg (CC0)', no: 'Kilde: Luftfartstilsynet / dronesoner.no (NLOD)', ee: '© EANS', se: '© LFV / Transportstyrelsen, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted', be: '© BCAA / skeyes (Droneguide)', nl: '© Ministerie van Infrastructuur en Waterstaat (CC0)' };
+    const ZONE_ATTRIBUTION = { lu: '© DAC Luxembourg (CC0)', no: 'Kilde: Luftfartstilsynet / dronesoner.no (NLOD)', ee: '© EANS', se: '© LFV / Transportstyrelsen, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted', be: '© BCAA / skeyes (Droneguide)', nl: '© Ministerie van Infrastructuur en Waterstaat (CC0)', ro: '© ROMATSA' };
     function renderZoneSources() {
       const links = (COUNTRY_ZONE_SOURCES[COUNTRY] || COUNTRY_ZONE_SOURCES.de)
         .map(s => `<a href="${s.url}" target="_blank" rel="noopener" class="l-src">${escapeHtml(s.label)}</a>`).join('');
@@ -7012,7 +7047,7 @@
        FR → Netlify-Function zones-fr (räumliche ED-269-Kacheln aus data/fr-zones-tiles)
        AT → Netlify-Function zones-at (data/uas-zones-at.json, Austro Control ED-269;
             monatliches Auto-Update via .github/workflows/update-at-zones.yml)
-       LU/NO/EE/SE/BE/NL → Netlify-Function zones-ed269 (data/uas-zones-<cc>.json; Auto-Update via
+       LU/NO/EE/SE/BE/NL/RO → Netlify-Function zones-ed269 (data/uas-zones-<cc>.json; Auto-Update via
             .github/workflows/update-eu-zones.yml)
     ================================================================ */
     // Platzhalter für einen fehlgeschlagenen Zonenabruf. Läuft wie eine Zone durch Liste,
@@ -7037,6 +7072,19 @@
         if (ED269_COUNTRIES[COUNTRY]) return fetchZonesEd269(lat, lon, radiusM);
         return fetchZonesDE(lat, lon, radiusM);
       };
+      // Auto-Länder (Rumänien): den NOTAM-Abruf parallel zum Adapter starten, wenn kein frischer Speicher
+      // vorliegt; höchstens NOTAM_AUTO_WAIT_MS darauf warten (der Abruf läuft danach weiter).
+      let notamWait = null, notamTimer;
+      if (LIVE_NOTAM[COUNTRY] && LIVE_NOTAM[COUNTRY].auto) {
+        try {
+          if (!notamFresh()) {
+            notamWait = Promise.race([
+              fetchNotamData(),
+              new Promise(resolve => { notamTimer = setTimeout(() => resolve(false), NOTAM_AUTO_WAIT_MS); }),
+            ]);
+          }
+        } catch (error) { console.warn('NOTAM-Abruf nicht startbar', error); }
+      }
       let zones, timer;
       try {
         // Adapter gegen das Zeitlimit laufen lassen; ein später scheiternder Adapter bleibt durch
@@ -7053,13 +7101,23 @@
       } finally {
         clearTimeout(timer);
       }
-      // Norwegen/Schweden/Belgien: geladene NOTAM-Treffer voranstellen (auch vor dem Platzhalter).
+      // Norwegen/Schweden/Belgien/Rumänien: geladene NOTAM-Treffer voranstellen (auch vor dem Platzhalter).
       if (!LIVE_NOTAM[COUNTRY]) return zones;
-      let notam = [];
-      try { notam = notamHits(lat, lon, radiusM); }
-      catch (error) { console.warn('NOTAM-Treffer nicht auswertbar', error); }   // fetchZones darf nie werfen
-      // Reihenfolge: aktive Live-Treffer, Snapshot-Zonen (oder Platzhalter), inaktive Live-Treffer zuletzt.
-      return notam.filter(z => !z.inactive).concat(zones, notam.filter(z => z.inactive));
+      let notam = [], notamMissing = false;
+      try {
+        if (notamWait) { try { await notamWait; } finally { clearTimeout(notamTimer); } }
+        // Kam die Antwort erst nach dem Warten: einmal je laufendem Abruf nachträglich neu auswerten.
+        if (LIVE_NOTAM[COUNTRY].auto && !notamFresh() && NOTAM.pending && !NOTAM.lateHooked) {
+          NOTAM.lateHooked = true;
+          NOTAM.pending.then(ok => { if (ok) refreshZonesAtCurrentPoint(); });
+        }
+        // Auto-Land ohne frische NOTAM-Daten (Abruf gescheitert oder zu langsam): nie wie „keine NOTAMs“ aussehen.
+        if (LIVE_NOTAM[COUNTRY].auto && !notamFresh()) notamMissing = true;
+        notam = notamHits(lat, lon, radiusM);
+      } catch (error) { console.warn('NOTAM-Treffer nicht auswertbar', error); notamMissing = !!LIVE_NOTAM[COUNTRY].auto; }   // fetchZones darf nie werfen
+      // Reihenfolge: NOTAM-Platzhalter, aktive Live-Treffer, Snapshot-Zonen (oder Platzhalter), inaktive Live-Treffer zuletzt.
+      const ordered = notam.filter(z => !z.inactive).concat(zones, notam.filter(z => z.inactive));
+      return notamMissing ? [notamUnavailable()].concat(ordered) : ordered;
     }
 
     /* [J-API-ARCGIS] ====================================================
@@ -7580,7 +7638,7 @@
     // Snapshots data/uas-zones-<cc>.json). Gleiche Zonenform wie AT; Name kommt aus `name`
     // (message ist hier ein Langtext), NO_RESTRICTION-Zonen sind gewöhnliche blaue Zonen
     // (gelbe Ampel). Lokale Vorschau ohne Function liest die Datei direkt.
-    const ED269_COUNTRIES = { lu: 1, no: 1, ee: 1, se: 1, be: 1, nl: 1 };
+    const ED269_COUNTRIES = { lu: 1, no: 1, ee: 1, se: 1, be: 1, nl: 1, ro: 1 };
     let ed269LocalEntriesPromise = null;
 
     function _pointInRing(lat, lon, ring) {
@@ -7655,6 +7713,9 @@
       const authority = (Array.isArray(feature.zoneAuthority) && feature.zoneAuthority[0]) || {};
       const messages = feature.extendedProperties?.localizedMessages || [];
       const find = code => messages.find(item => String(item.language || '').toLowerCase().startsWith(code))?.message;
+      const ext = feature.extendedProperties || {};
+      if (ext.group) zone.group = String(ext.group);
+      if (ext.contact) zone.contact = String(ext.contact);
       zone.legal = authority.name || '—';
       zone.legalUrl = /^https?:\/\//i.test(authority.siteURL || '') ? authority.siteURL : '';
       // Ohne Beschreibung dient der lesbare Zonenart-Code (Belgien: CIV_HELISTRIP → CIV HELISTRIP).
@@ -7686,8 +7747,13 @@
 
     // Overlay-Fallback Niederlande: Volumen mit Untergrenze ab 120 m weglassen (wie lowerLimitM der Function:
     // Rundung in Metern, FT → × 0,3048, fehlende Untergrenze = 0); ohne Restvolumen entfällt die Zone.
+    // Rumänien: nur Volumen ab Boden (Untergrenze 0, AGL) — wie die Function.
     // Andere Länder: Feature unverändert.
     function ed269OverlayFeature(feature) {
+      if (COUNTRY === 'ro') {
+        const ground = (feature.geometry || []).filter(v => Number(v.lowerLimit) === 0 && v.lowerVerticalReference === 'AGL');
+        return ground.length ? Object.assign({}, feature, { geometry: ground }) : null;
+      }
       if (COUNTRY !== 'nl') return feature;
       const volumes = (feature.geometry || []).filter(v => {
         const lower = Number(v.lowerLimit) || 0;
@@ -7742,7 +7808,7 @@
     // weiterhin nur Detailliste + Flugstatus. Promise wird gecacht (kein Doppel-Fetch).
     // Flächiges „alle Zonen"-Overlay (AT-Datei, DK/IE-ArcGIS) — einmal geladen, Promise gecacht.
     const _overlayPromise = {};
-    const OVERLAY_ALL = { at: 1, dk: 1, ie: 1, nl: 1, pt: 1, lu: 1, no: 1, ee: 1, se: 1, be: 1 };   // Länder mit flächigem Client-Vektor-Overlay
+    const OVERLAY_ALL = { at: 1, dk: 1, ie: 1, nl: 1, pt: 1, lu: 1, no: 1, ee: 1, se: 1, be: 1, ro: 1 };   // Länder mit flächigem Client-Vektor-Overlay
     function ensureAllZones() {
       if (_overlayPromise[COUNTRY]) return _overlayPromise[COUNTRY];
       let p;
@@ -7786,7 +7852,7 @@
       drawZoneOverlay(pointZones, S.layers.dipul);
     }
 
-    // Befristete NOTAM-Sperrgebiete (NO/SE/BE), live über die Function des Landes — nur auf
+    // Befristete NOTAM-Sperrgebiete (NO/SE/BE/RO), live über die Function des Landes — nur auf
     // Nutzerklick. Ein Codepfad für alle Länder, die Tabelle LIVE_NOTAM nennt Function-URL und
     // Quellen-Link. Geladene Daten gelten NOTAM_TTL_MS; danach zählen sie nicht mehr für die
     // Ampel, das Overlay wird geleert und der Knopf bietet Neuladen an. Das Land ändert sich
@@ -7795,9 +7861,15 @@
       no: { url: '/.netlify/functions/notam-no', source: 'https://dronesoner.no/' },
       se: { url: '/.netlify/functions/notam-se', source: 'https://dronechart.lfv.se/' },
       be: { url: '/.netlify/functions/notam-be', source: 'https://map.droneguide.be/' },
+      // Rumänien: auto — die NOTAM-Gebiete werden bei jeder Zonenabfrage geladen (fetchZones), ohne Knopf.
+      ro: { url: '/.netlify/functions/notam-ro', source: 'https://flightplan.romatsa.ro/init/drones', auto: true },
     };
     const NOTAM_TTL_MS = 5 * 60 * 1000;
-    const NOTAM = { zones: null, at: 0, fetchedAt: 0, loading: false, error: false };
+    // Höchstens so lange wartet fetchZones in auto-Ländern auf den NOTAM-Abruf; der Abruf läuft danach weiter.
+    const NOTAM_AUTO_WAIT_MS = 8000;
+    // Zeitlimit des NOTAM-Abrufs im Browser; ein Abbruch zählt als Fehler.
+    const NOTAM_FETCH_TIMEOUT_MS = 12000;
+    const NOTAM = { zones: null, at: 0, fetchedAt: 0, loading: false, error: false, pending: null, lateHooked: false };
 
     function notamFresh() {
       if (NOTAM.zones && Date.now() - NOTAM.at > NOTAM_TTL_MS) {
@@ -7805,6 +7877,13 @@
         if (S.layers.notam) S.layers.notam.clearLayers();
       }
       return Array.isArray(NOTAM.zones);
+    }
+
+    // Platzhalter für einen fehlgeschlagenen NOTAM-Abruf (auto-Länder). Wie zoneDataUnavailable(), aber
+    // mit kind 'notam': Ampel, Liste und Kartenpanel nennen eigene Texte („NOTAM nicht geprüft“).
+    function notamUnavailable() {
+      return { unavailable: true, kind: 'notam', name: '', type: 'DATA_UNAVAILABLE', color: '#64748b',
+        lower: '—', upper: '—', legal: '—', legalUrl: '', desc: '' };
     }
 
     function notamHits(lat, lon, radiusM) {
@@ -8063,29 +8142,55 @@
       return `<button type="button" class="ms-notam-btn" data-notam-load${NOTAM.loading ? ' disabled' : ''}>${escapeHtml(label)}</button>${error}`;
     }
 
+    // Reiner Abruf der NOTAM-Gebiete: setzt NOTAM.zones/at/fetchedAt/error und zeichnet die Ebene,
+    // ruft aber weder renderMapStatus noch refreshZonesAtCurrentPoint (Letzteres ruft fetchZones, das
+    // diesen Abruf selbst anstößt). Gleichzeitige Aufrufe teilen sich ein Promise (NOTAM.pending);
+    // das Promise wird nie abgelehnt, Ergebnis true = Daten geladen.
+    function fetchNotamData() {
+      const live = LIVE_NOTAM[COUNTRY];
+      if (!live) return Promise.resolve(false);
+      if (NOTAM.pending) return NOTAM.pending;
+      NOTAM.loading = true;
+      NOTAM.error = false;
+      const run = (async () => {
+        try {
+          const response = await fetch(live.url, { signal: AbortSignal.timeout(NOTAM_FETCH_TIMEOUT_MS) });
+          if (!response.ok) throw new Error(`NOTAM HTTP ${response.status}`);
+          const data = await response.json();
+          if (!Array.isArray(data.zones)) throw new Error('NOTAM payload without zones');
+          NOTAM.zones = data.zones;
+          NOTAM.at = Date.now();
+          const fetchedAtMs = Date.parse(data.fetchedAt);
+          NOTAM.fetchedAt = Number.isFinite(fetchedAtMs) ? fetchedAtMs : NOTAM.at;
+          drawNotamOverlay();
+          return true;
+        } catch (error) {
+          console.warn('NOTAM fetch error (' + COUNTRY + ')', error);
+          NOTAM.error = true;
+          return false;
+        } finally {
+          NOTAM.loading = false;
+        }
+      })();
+      NOTAM.pending = run;
+      run.then(() => { if (NOTAM.pending === run) { NOTAM.pending = null; NOTAM.lateHooked = false; } });
+      return run;
+    }
+
     async function loadNotam() {
       const live = LIVE_NOTAM[COUNTRY];
       if (!live || NOTAM.loading) return;
       NOTAM.loading = true;
       NOTAM.error = false;
       renderMapStatus(lastWeather, lastZones);
+      let ok = false;
       try {
-        const response = await fetch(live.url);
-        if (!response.ok) throw new Error(`NOTAM HTTP ${response.status}`);
-        const data = await response.json();
-        if (!Array.isArray(data.zones)) throw new Error('NOTAM payload without zones');
-        NOTAM.zones = data.zones;
-        NOTAM.at = Date.now();
-        const fetchedAtMs = Date.parse(data.fetchedAt);
-        NOTAM.fetchedAt = Number.isFinite(fetchedAtMs) ? fetchedAtMs : NOTAM.at;
-        drawNotamOverlay();
-      } catch (error) {
-        console.warn('NOTAM fetch error (' + COUNTRY + ')', error);
-        NOTAM.error = true;
+        ok = await fetchNotamData();
       } finally {
         NOTAM.loading = false;
         renderMapStatus(lastWeather, lastZones);
-        refreshZonesAtCurrentPoint();
+        // auto-Länder: ohne frische Daten würde fetchZones sofort erneut abrufen → nur bei Erfolg neu laden.
+        if (ok || !live.auto) refreshZonesAtCurrentPoint();
       }
     }
 
@@ -8094,7 +8199,7 @@
     });
 
     // Zonen am aktuellen Standort neu holen und alles Abhängige neu rendern (Liste, Overlay,
-    // Ampel, Kartenstatus). Genutzt vom Radius-Umschalter und vom NOTAM-Knopf (NO/SE/BE).
+    // Ampel, Kartenstatus). Genutzt vom Radius-Umschalter und vom NOTAM-Knopf (NO/SE/BE/RO).
     function refreshZonesAtCurrentPoint() {
       if (!S.lat || !S.lon) return;
       fetchZones(S.lat, S.lon, S.searchRadius).then(zones => {
@@ -8435,14 +8540,30 @@
       return lastZoneStatus?.pending ? pendingZoneStatus() : evalZoneStatus(lastZones);
     }
 
+    // Rumänien: Text je Zonengruppe (ctr/notam/restricted/noaccess) aus den i18n-Schlüsseln; reiner Text, unmaskiert.
+    function roZoneText(zone) {
+      const g = zone && zone.group;
+      const key = ({ ctr: 'roCtr', notam: 'roNotam', restricted: 'roRestricted', noaccess: 'roNoAccess' })[g];
+      if (!key) return { desc: '', reason: '' };
+      const contact = String(zone.contact || '').trim();
+      const reasonKey = g === 'ctr' ? 'roCtrReason' : g === 'notam' ? 'roNotamReason' : '';
+      return { desc: _t(key)(contact), reason: reasonKey ? _t(reasonKey) : '' };
+    }
+
     function evalZoneStatus(zones) {
       if (!zones || zones.length === 0) return { lvl: 'go', reasons: [] };
       const reasons = [], nogoReasons = [], front = []; let lvl = 'go';
       const seen = new Set();
       // Fehlgeschlagener Zonenabruf: mindestens Gelb, Grund an erster Stelle (Banner zeigt nur zwei).
-      if (zones.some(z => z && z.unavailable)) {
+      if (zones.some(z => z && z.unavailable && z.kind !== 'notam')) {
         lvl = 'warn';
         const msg = _t('zoneDataUnavailable');
+        seen.add(msg); front.push(msg);
+      }
+      // Rumänien: NOTAM-Abruf gescheitert — eigener Grund, ebenfalls mindestens Gelb.
+      if (zones.some(z => z && z.unavailable && z.kind === 'notam')) {
+        lvl = 'warn';
+        const msg = _t('notamUnchecked');
         seen.add(msg); front.push(msg);
       }
       for (const z of zones) {
@@ -8455,6 +8576,9 @@
           // Zonenname ist Fremddaten-Text und landet in innerHTML (renderStatus) → hier escapen;
           // andere Gründe sind i18n-Strings (dürfen Entities enthalten) und bleiben unverändert.
           msg = escapeHtml(z.name || _t('zoneRestrict')) + ' · ' + _t('zoneInactive');
+        } else if (z.group === 'ctr' || z.group === 'notam') {
+          // Rumänien: Flughafen-Kontrollzone / Militärzone nur bei NOTAM — gelb mit Grund und Kennung.
+          msg = roZoneText(z).reason + ' · ' + escapeHtml(z.name || _t('zoneRestrict'));
         } else if (isCtrZone(z)) {
           const f = z.ctrFlight;
           if (z.zoneNum === 1) {
@@ -9032,17 +9156,20 @@
     }
 
     function renderZones(zones) {
-      const unavailable = zones.some(z => z && z.unavailable);
+      const unavailable = zones.some(z => z && z.unavailable && z.kind !== 'notam');
+      const notamMissing = zones.some(z => z && z.unavailable && z.kind === 'notam');
       const real = zones.filter(z => !(z && z.unavailable));
       const cnt = real.length;
       const $zc = $('z-count');
-      $zc.textContent = unavailable ? '!' : cnt;
-      $zc.className = 'z-count' + (!unavailable && cnt === 0 ? ' ok' : '');
+      $zc.textContent = unavailable ? '!' : notamMissing ? '!' + cnt : cnt;
+      $zc.className = 'z-count' + (!unavailable && !notamMissing && cnt === 0 ? ' ok' : '');
 
       lastZones = zones;   // vollständige Liste inkl. Platzhalter (Sprachwechsel/Re-Render lesen sie)
       $('zones-hdr-text').innerHTML = unavailable
         ? escapeHtml(_t('zonesUnavailable')) + (cnt > 0 ? ' ' + _t('zonesCount')(cnt) : '')
-        : (cnt > 0 ? _t('zonesCount')(cnt) : _t('zonesNone'));
+        : notamMissing
+          ? escapeHtml(_t('notamUnchecked')) + (cnt > 0 ? ' ' + _t('zonesCount')(cnt) : '')
+          : (cnt > 0 ? _t('zonesCount')(cnt) : _t('zonesNone'));
 
       let unavailHtml = '';
       if (unavailable) {
@@ -9054,12 +9181,22 @@
         </div>
       </div>`;
       }
+      if (notamMissing) {
+        const live = LIVE_NOTAM[COUNTRY];
+        const link = live && live.source
+          ? ` <a href="${encodeURI(live.source)}" target="_blank" rel="noopener" style="color:var(--accent);">${escapeHtml(live.source.replace(/^https?:\/\//, '').replace(/\/.*$/, ''))} ↗</a>`
+          : '';
+        unavailHtml += `<div class="z-item z-unavailable">
+        <div class="z-name">⚠ ${escapeHtml(_t('notamUnchecked'))}</div>
+        <div class="z-details">${escapeHtml(_t('notamUncheckedHint'))}${link}</div>
+      </div>`;
+      }
 
       renderBeNotice();
 
       $('zones-body').innerHTML = unavailHtml + (cnt === 0
         ? ''
-        : real.map(z => `<div class="z-item">
+        : real.map(z => ({ ...z, desc: (z.group && !z.inactive) ? (roZoneText(z).desc || z.desc) : z.desc })).map(z => `<div class="z-item">
         <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.4rem;">
           <div style="background:${safeHexColor(z.color, '#64748b')}; width:10px; height:10px; border-radius:50%; flex-shrink:0;"></div>
           <div class="z-name">${z.notam ? `<span class="z-notam">${escapeHtml(_t('notamBadge'))}</span>` : ''}${escapeHtml(z.name)}</div>
@@ -9359,7 +9496,7 @@
         const n = (name || '');
         // Labels landen unescaped in innerHTML (i18n-Strings enthalten Entities); nur der aus dem
         // Zonennamen abgeleitete Text (Fremddaten) wird hier escaped.
-        if (z?.unavailable) return { label: escapeHtml(_t('zoneDataUnavailable')), color: '#64748b' };
+        if (z?.unavailable) return { label: escapeHtml(_t(z.kind === 'notam' ? 'notamUnchecked' : 'zoneDataUnavailable')), color: '#64748b' };
         if (z?.inactive) return { label: escapeHtml(name || _t('zoneRestrict')) + ' · ' + _t('zoneInactive'), color: '#64748b' };
         if (z?.zoneNum) {
           const f = z.ctrFlight;
@@ -9492,13 +9629,17 @@
       }
 
       const expanded = wasExpanded === true;
-      const notamHintHtml = (LIVE_NOTAM[COUNTRY] && !notamFresh())
+      // notamFresh() läuft für jedes Live-Land (auch auto), damit abgelaufene Daten verworfen werden.
+      const notamIsFresh = LIVE_NOTAM[COUNTRY] ? notamFresh() : true;
+      const notamHintHtml = (LIVE_NOTAM[COUNTRY] && !LIVE_NOTAM[COUNTRY].auto && !notamIsFresh)
         ? `<div class="ms-notam-hint">${escapeHtml(_t('notamHint'))}</div>` : '';
       const eeHintHtml = COUNTRY === 'ee'
         ? `<div class="ms-notam-hint">${escapeHtml(_t('eeStaleHint'))}</div>` : '';
+      const roNoticeHtml = COUNTRY === 'ro'
+        ? `<div class="ms-notam-hint">${escapeHtml(_t('roNotice'))}</div>` : '';
       const beNoticeHtml = COUNTRY === 'be'
         ? `<div class="ms-notam-hint">${escapeHtml(_t('beNoticeShort'))}</div>` : '';
-      el.innerHTML = `<div class="ms-zone-list">${zoneHtml}${beNoticeHtml}${notamHintHtml}${eeHintHtml}${targetEl ? '' : webcamsHintHtml()}</div>
+      el.innerHTML = `<div class="ms-zone-list">${zoneHtml}${beNoticeHtml}${notamHintHtml}${eeHintHtml}${roNoticeHtml}${targetEl ? '' : webcamsHintHtml()}</div>
         <details class="ms-more"${expanded ? ' open' : ''}>
           <summary>${_t('mapMoreDetails')}</summary>
           <div class="ms-more-body">${detailHtml}</div>
