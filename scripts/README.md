@@ -45,7 +45,7 @@ und fließen **nicht** in die Go/No-Go-Bewertung ein — verbindlich bleibt die 
 Erzeugt die ED-269-Snapshots `data/uas-zones-{lu,no,ee,se,be}.json` aus den amtlichen Rohdateien. Reine Transformation, **ohne Netzwerkzugriff**:
 
 ```bash
-node scripts/build-eu-zones.mjs <lu|no|ee|be> <eingabedatei> <ausgabe.json> [--min N]
+node scripts/build-eu-zones.mjs <lu|no|ee|be|nl|ro> <eingabedatei> <ausgabe.json> [--min N]
 node scripts/build-eu-zones.mjs se <eingabeverzeichnis> <ausgabe.json> [--min N]
 ```
 

@@ -1,12 +1,13 @@
-name: Update EU UAS zones (LU, NO, EE, SE, BE, NL)
+name: Update EU UAS zones (LU, NO, EE, SE, BE, NL, RO)
 
 # Holt die amtlichen UAS-Geozonen von Luxemburg (DAC), Norwegen (Luftfartstilsynet /
 # dronesoner.no), Estland (EANS), Schweden (LFV / DAIM, daim.lfv.se), Belgien (droneguide.be)
-# und den Niederlanden (Ministerie van IenW, luchtvaartindetoekomst.nl) wandelt sie mit
+# den Niederlanden (Ministerie van IenW, luchtvaartindetoekomst.nl) und Rumänien (ROMATSA,
+# flightplan.romatsa.ro) wandelt sie mit
 # scripts/build-eu-zones.mjs in das gemeinsame ED-269-Array und committet
 # nach data/uas-zones-<cc>.json — nur bei inhaltlicher Änderung. Netlify deployt anschließend
 # automatisch.
-# Zeitplan: jeden Montag, alle sechs Länder. Manuell über "Run workflow" für ein Land oder alle.
+# Zeitplan: jeden Montag, alle sieben Länder. Manuell über "Run workflow" für ein Land oder alle.
 # Bewusst ohne upload-artifact und ohne Cache (kein Actions-Speicherverbrauch).
 
 on:
@@ -18,7 +19,7 @@ on:
         description: 'Welches Land aktualisieren'
         type: choice
         default: all
-        options: ['all', 'lu', 'no', 'ee', 'se', 'be', 'nl']
+        options: ['all', 'lu', 'no', 'ee', 'se', 'be', 'nl', 'ro']
 
 permissions:
   contents: write
@@ -46,16 +47,17 @@ jobs:
         run: |
           set -euo pipefail
           want="${{ github.event.inputs.country || 'scheduled' }}"
-          lu=false; no=false; ee=false; se=false; be=false; nl=false
+          lu=false; no=false; ee=false; se=false; be=false; nl=false; ro=false
           case "$want" in
-            all) lu=true; no=true; ee=true; se=true; be=true; nl=true ;;
+            all) lu=true; no=true; ee=true; se=true; be=true; nl=true; ro=true ;;
             lu)  lu=true ;;
             no)  no=true ;;
             ee)  ee=true ;;
             se)  se=true ;;
             be)  be=true ;;
             nl)  nl=true ;;
-            scheduled) lu=true; no=true; ee=true; se=true; be=true; nl=true ;;
+            ro)  ro=true ;;
+            scheduled) lu=true; no=true; ee=true; se=true; be=true; nl=true; ro=true ;;
             *) echo "::error::Unbekanntes Land: $want"; exit 1 ;;
           esac
           echo "lu=$lu" >> "$GITHUB_OUTPUT"
@@ -64,7 +66,8 @@ jobs:
           echo "se=$se" >> "$GITHUB_OUTPUT"
           echo "be=$be" >> "$GITHUB_OUTPUT"
           echo "nl=$nl" >> "$GITHUB_OUTPUT"
-          echo "Plan: lu=$lu no=$no ee=$ee se=$se be=$be nl=$nl (Auslöser $want)"
+          echo "ro=$ro" >> "$GITHUB_OUTPUT"
+          echo "Plan: lu=$lu no=$no ee=$ee se=$se be=$be nl=$nl ro=$ro (Auslöser $want)"
 
       - name: Luxembourg
         id: lu
@@ -159,6 +162,18 @@ jobs:
           curl -fsSL --retry 2 --max-time 180 -A "$UA" -o "$RUNNER_TEMP/nl.json" "$url"
           node scripts/build-eu-zones.mjs nl "$RUNNER_TEMP/nl.json" data/uas-zones-nl.json
 
+      - name: Romania
+        id: ro
+        if: steps.plan.outputs.ro == 'true'
+        continue-on-error: true
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          # Festgelegte Chiffrenliste (Vorgabe aus dem Plan). Die Zertifikatsprüfung bleibt
+          # aktiv — kein -k.
+          curl -fsSL --retry 2 --max-time 120 --ciphers 'ECDHE-RSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256:AES256-GCM-SHA384:AES128-GCM-SHA256' -A "$UA" -o "$RUNNER_TEMP/ro.json" "https://flightplan.romatsa.ro/init/static/zone_restrictionate_uav.json"
+          node scripts/build-eu-zones.mjs ro "$RUNNER_TEMP/ro.json" data/uas-zones-ro.json
+
       - name: Commit updated datasets
         run: |
           set -euo pipefail
@@ -169,7 +184,8 @@ jobs:
                   data/uas-zones-ee.json data/uas-zones-ee.version \
                   data/uas-zones-se.json data/uas-zones-se.version \
                   data/uas-zones-be.json data/uas-zones-be.version \
-                  data/uas-zones-nl.json data/uas-zones-nl.version
+                  data/uas-zones-nl.json data/uas-zones-nl.version \
+                  data/uas-zones-ro.json data/uas-zones-ro.version
           if git diff --cached --quiet; then
             echo "Keine inhaltliche Änderung — kein Commit."
             exit 0
@@ -179,7 +195,7 @@ jobs:
           git push
 
       - name: Fail if any country failed
-        if: steps.lu.outcome == 'failure' || steps.no.outcome == 'failure' || steps.ee.outcome == 'failure' || steps.se.outcome == 'failure' || steps.be.outcome == 'failure' || steps.nl.outcome == 'failure'
+        if: steps.lu.outcome == 'failure' || steps.no.outcome == 'failure' || steps.ee.outcome == 'failure' || steps.se.outcome == 'failure' || steps.be.outcome == 'failure' || steps.nl.outcome == 'failure' || steps.ro.outcome == 'failure'
         run: |
-          echo "::error::Mindestens ein Land konnte nicht aktualisiert werden (lu=${{ steps.lu.outcome }}, no=${{ steps.no.outcome }}, ee=${{ steps.ee.outcome }}, se=${{ steps.se.outcome }}, be=${{ steps.be.outcome }}, nl=${{ steps.nl.outcome }}). Der bisherige Snapshot bleibt in Kraft."
+          echo "::error::Mindestens ein Land konnte nicht aktualisiert werden (lu=${{ steps.lu.outcome }}, no=${{ steps.no.outcome }}, ee=${{ steps.ee.outcome }}, se=${{ steps.se.outcome }}, be=${{ steps.be.outcome }}, nl=${{ steps.nl.outcome }}, ro=${{ steps.ro.outcome }}). Der bisherige Snapshot bleibt in Kraft."
           exit 1
