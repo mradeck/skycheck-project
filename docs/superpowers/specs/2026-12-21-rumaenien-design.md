@@ -81,9 +81,12 @@ Regel (Reihenfolge wie dort, Vergleich ohne Groß-/Kleinschreibung):
 
 Entscheidungen des Nutzers: Ampel nach den vier Gruppen; Flughäfen gelb.
 
-Feste Sätze je Gruppe (Englisch im Snapshot als `message`, dazu Übersetzungen über
-die vorhandene Lokalisierung des ED-269-Adapters oder i18n-Schlüssel im Client; der
-Plan wählt den vorhandenen Weg):
+Feste Sätze je Gruppe. Der Snapshot trägt je Zone `extendedProperties.group`
+(`ctr`, `notam`, `restricted`, `noaccess`) und `extendedProperties.contact`; die
+Function reicht beide als `group` und `contact` durch. Der Client baut daraus für
+Rumänien die Beschreibung und den Grund im Banner aus i18n-Schlüsseln (5 Sprachen).
+Im Snapshot steht derselbe Satz zusätzlich englisch als `message` (Rückfall, auch
+für den lokalen Fallback). Englische Fassung:
 
 - Flughafen: „Airport control zone. A flight needs prior approval from the tower:
   <contact>“ — das Wort „approval“, nie „notification“.
@@ -96,10 +99,19 @@ Der Kontakt wird unverändert aus den amtlichen Daten übernommen (Leerraum
 zusammengezogen), weil man ihn für die Genehmigung braucht. Er ist Fremdtext und
 wird im Client wie alle Zonentexte maskiert.
 
-Technische Randbedingung: `evalZoneStatus` wertet das Feld `type` nach
-Wortbestandteilen (`restricted`, `prohibited`, `airport`, `military` ergeben Rot).
-Die Typbezeichnungen der gelben Gruppen dürfen diese Wörter deshalb nicht
-enthalten; ein Test prüft die Ampel je Gruppe über den echten Client-Code.
+Wie die Ampel entsteht (am Code geprüft): `zones-ed269.js` setzt `type` auf den Wert
+von `restriction`; `evalZoneStatus` macht aus `PROHIBITED` Rot, aus
+`REQ_AUTHORISATION` und `CONDITIONAL` Gelb. Bei Gelb stünde im Banner sonst nur die
+Kennung („RZ 1001“). Deshalb bekommt `evalZoneStatus` für Zonen mit `group` einen
+eigenen Zweig: Grund im Banner je Gruppe („Airport control zone — tower approval
+needed“, „Military zone — only when activated by NOTAM“, bei Rot wie bisher
+„Flugverbot“-Text plus Kennung nicht nötig). Die Farbe bleibt allein an `restriction`.
+Ein Test prüft Ampel und Grund je Gruppe über den echten Client-Code.
+
+Zuständige Stelle: Im Feld „Rechtsgrundlage/Stelle“ der Zonenliste steht „ROMATSA“
+als Herausgeber der Daten (mein Entscheid); die für die Genehmigung zuständige
+Stelle steht im festen Satz mit dem amtlichen Kontakt. Der Kontakt wird nicht
+zerlegt, weil er Freitext ist.
 
 ## Wege
 
@@ -141,9 +153,11 @@ A ist gewählt, weil die NOTAM-Gebiete in Rumänien große Flächen sperren und 
 ### 2. Auslieferung (`netlify/functions/zones-ed269.js`)
 
 - `ro` in `COUNTRIES`; `netlify.toml` `included_files` um `data/uas-zones-ro.json`.
-- Overlay: Zonen, deren Untergrenze nicht am Boden liegt (ab 120 m AGL oder in
-  ft/FL angegeben), werden für `ro` im Overlay weggelassen (wie NL); die
-  Punktabfrage behält sie. Heute betrifft das 17 Flughafen-Zonen.
+- Overlay: Für `ro` entfällt im Overlay jede Zone, deren Untergrenze nicht am Boden
+  liegt (alles außer `GND` und `0 m AGL`, unabhängig von Einheit und Bezug); die
+  Punktabfrage behält sie. Heute betrifft das 17 Flughafen-Zonen (Test). Die
+  NL-Schwelle (120 m, nur Meter) reicht dafür nicht; es braucht eine eigene Regel
+  in der Function und im lokalen Fallback `ed269OverlayFeature`.
 
 ### 3. NOTAM-Gebiete (`netlify/functions/notam-ro.js`, neu)
 
@@ -168,15 +182,22 @@ A ist gewählt, weil die NOTAM-Gebiete in Rumänien große Flächen sperren und 
   `ED269_COUNTRIES`, `OVERLAY_ALL`, `COUNTRY_VARIANTS`, Quellen-Chips
   („ROMATSA“, Link zur Karte; „AACR“), `ZONE_ATTRIBUTION.ro = '© ROMATSA'`.
 - `LIVE_NOTAM.ro = { url: '/.netlify/functions/notam-ro', source: <Karte>, auto: true }`.
-- **Automatisches Laden:** Für ein Land mit `auto: true` lädt jede Prüfung die
-  NOTAM-Gebiete mit, wenn sie nicht frisch sind (bestehende 5-Minuten-Regel),
-  und wartet höchstens 8 s darauf. Der Knopf bleibt als „neu laden“ mit
-  Abrufzeit. Die Ebene wird nach dem Laden ohne Klick gezeichnet.
-- **Ausfall:** Schlägt das automatische Laden fehl oder läuft es in das
-  Zeitlimit, bekommt das Ergebnis einen Platzhalter „NOTAM restrictions could not
-  be checked“ (mindestens gelbe Ampel, Grund an erster Stelle, Link zur
-  ROMATSA-Karte) — nach dem Muster von `zoneDataUnavailable()`. Neuer i18n-Schlüssel
-  in 5 Sprachen.
+- **Automatisches Laden:** Für ein Land mit `auto: true` sorgt `fetchZones` selbst
+  dafür, dass frische NOTAM-Gebiete vorliegen (bestehende 5-Minuten-Regel), und
+  wartet höchstens 8 s darauf. Das gilt damit für jeden Aufrufer (Prüfung,
+  Kartenklick, Radius-Umschalter, Alarm-Ansicht). Dafür braucht es eine wartbare
+  Ladefunktion ohne den Rückruf `refreshZonesAtCurrentPoint()` (das heutige
+  `loadNotam` ruft ihn auf und würde eine Schleife erzeugen); gleichzeitige Aufrufe
+  teilen sich einen Abruf. Der Knopf bleibt als „neu laden“ mit Abrufzeit und nutzt
+  weiter `loadNotam`. Die Ebene wird nach dem Laden ohne Klick gezeichnet.
+- **Ausfall:** Liegen keine frischen NOTAM-Daten vor und scheitert das Laden (Fehler
+  oder Zeitlimit), bekommt das Ergebnis einen eigenen Platzhalter
+  (`notamUnavailable: true`, nicht `unavailable`): „NOTAM restrictions could not be
+  checked“, mindestens gelbe Ampel, Grund an erster Stelle, Link zur ROMATSA-Karte;
+  eigene Darstellung in Ampel, Zonenliste und Kartenpanel. Die Snapshot-Zonen
+  werden daneben normal gezeigt. Sind noch frische Daten (jünger als 5 Minuten)
+  da, werden sie benutzt und es gibt keinen Platzhalter. Neuer i18n-Schlüssel in
+  5 Sprachen.
 - **Fester Hinweis** für Rumänien an der Stelle des Estland-Hinweises (`roNotice`,
   5 Sprachen): Jede Zone braucht vor dem Flug die Genehmigung der genannten Stelle
   (AACR); ROMATSA nennt keine Nachnutzungslizenz; Daten bis zu 7 Tage alt;
