@@ -374,9 +374,9 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 
 ---
 
-## 8. Luftraumzonen Luxemburg, Norwegen, Estland, Schweden, Belgien, Niederlande, Rumänien, Finnland, Island, Bulgarien — `zones-ed269` (SkyCheck-Netlify-Function)
+## 8. Luftraumzonen Luxemburg, Norwegen, Estland, Schweden, Belgien, Niederlande, Rumänien, Finnland, Island, Bulgarien, Slowenien, Slowakei — `zones-ed269` (SkyCheck-Netlify-Function)
 
-**Zweck:** Amtliche UAS-Geozonen (EU-Format ED-269) für **Luxemburg** (`lu`), **Norwegen** (`no`), **Estland** (`ee`), **Schweden** (`se`), **Belgien** (`be`) die **Niederlande** (`nl`), **Rumänien** (`ro`), **Finnland** (`fi`), **Island** (`is`) und **Bulgarien** (`bg`). Die Function liest die Snapshots `data/uas-zones-<cc>.json`, die wöchentlich per GitHub Action aktualisiert werden (Quellen: DAC Luxemburg CC0, Luftfartstilsynet / dronesoner.no NLOD 2.0, EANS, LFV / Transportstyrelsen CC BY 4.0, BCAA / skeyes Droneguide ohne vom Herausgeber angegebene Lizenz, Ministerie van Infrastructuur en Waterstaat CC0, Traficom ohne vom Herausgeber genannte Lizenz, Samgöngustofa und bulgarische Zivilluftfahrtbehörde ohne genannte Nachnutzungslizenz). Snapshot-Größen: LU 43, NO 1390, EE 241, SE 390, BE 582 (Stand 2026-10-09), NL 761 (Stand 2026-11-26), RO 1272 (Datei Stand 2026-12-09), FI 746 (Datei Stand 2026-12-21), IS 171, BG 894 (Stand 2026-12-21) Zonen. Die Client-App nennt die Quelle des jeweiligen Landes in der Leaflet-Attribution der Haupt- und der Alarmkarte (`ZONE_ATTRIBUTION`); bei Schweden mit Link auf CC BY 4.0 und dem Vermerk „adapted“.
+**Zweck:** Amtliche UAS-Geozonen (EU-Format ED-269) für **Luxemburg** (`lu`), **Norwegen** (`no`), **Estland** (`ee`), **Schweden** (`se`), **Belgien** (`be`) die **Niederlande** (`nl`), **Rumänien** (`ro`), **Finnland** (`fi`), **Island** (`is`), **Bulgarien** (`bg`), **Slowenien** (`si`) und **Slowakei** (`sk`). Die Function liest die Snapshots `data/uas-zones-<cc>.json`, die wöchentlich per GitHub Action aktualisiert werden (Quellen: DAC Luxemburg CC0, Luftfartstilsynet / dronesoner.no NLOD 2.0, EANS, LFV / Transportstyrelsen CC BY 4.0, BCAA / skeyes Droneguide ohne vom Herausgeber angegebene Lizenz, Ministerie van Infrastructuur en Waterstaat CC0, Traficom ohne vom Herausgeber genannte Lizenz, Samgöngustofa, bulgarische Zivilluftfahrtbehörde, CAA Slovenia und Dopravný úrad ohne genannte Nachnutzungslizenz). Snapshot-Größen: LU 43, NO 1390, EE 241, SE 390, BE 582 (Stand 2026-10-09), NL 761 (Stand 2026-11-26), RO 1272 (Datei Stand 2026-12-09), FI 746 (Datei Stand 2026-12-21), IS 171, BG 894 (Stand 2026-12-21), SI 130, SK 274 (Stand 2026-12-21) Zonen. Die Client-App nennt die Quelle des jeweiligen Landes in der Leaflet-Attribution der Haupt- und der Alarmkarte (`ZONE_ATTRIBUTION`); bei Schweden mit Link auf CC BY 4.0 und dem Vermerk „adapted“.
 
 **Schweden:** sieben LFV-WFS-Layer (`mais:RSTA`, `DAIM_TOPO:RWY5K`, `mais:CTR`, `mais:ATZ`, `mais:TIZ`, `DAIM_TOPO:HKP1K`, `mais:DNGA`) plus die ED-318-Zonendatei der Transportstyrelsen (68 UAS-Zonen mit ihren Gültigkeitsfenstern). Einstufung: Restriktionsgebiete (ab Boden) = `PROHIBITED`, außer denen, die eine Genehmigung nur bei Bekanntgabe per NOTAM oder AIP SUP verlangen (14) = `REQ_AUTHORISATION`; 5-km-Flughafenbereiche = `REQ_AUTHORISATION`; Kontrollzonen, Verkehrs(informations)zonen, 1-km-Heliport-Bereiche und Gefahrengebiete = `CONDITIONAL`; die UAS-Zonen wie in der Datei angegeben.
 
@@ -392,6 +392,10 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 
 **Bulgarien:** Portal der bulgarischen Zivilluftfahrtbehörde (`https://uas.caa.bg/`), GeoServer-WFS `https://uas.caa.bg/geoserver/caa-uas/wfs` mit den Ebenen `caa-uas:VGeoCAAZonesPublic` (890 Zonen) und `caa-uas:VGeoBULATSAZonesPublic` (Zonen der Flugsicherung; 4 nicht gelöschte ab Boden übernommen), erzeugt mit `scripts/build-eu-zones.mjs bg <verzeichnis> <out>` (das Verzeichnis enthält `VGeoCAAZonesPublic.json` und `VGeoBULATSAZonesPublic.json`). 894 Zonen in fünf Gruppen: `bgProhibited` (224, rot), `bgAuth` (551, genehmigungspflichtig ab Boden, im Snapshot `PROHIBITED`, rot), `bgAuthHigh` (31, genehmigungspflichtig erst ab 50 m, gelb), `bgNotify` (84, Meldepflicht, gelb), `bgAtc` (4, Flugsicherungs-Zonen, gelb, solange das Fenster läuft). Elf Zonen sind in der Quelle nur Punkte oder Linien; sie werden als Kreis ausgegeben (Mittelpunkt der Punkte, Radius = größter Abstand + 25 m, also 25 bis 31 m; Feld `pointGeometry`), mehr als 30 solcher Zonen brechen den Bau ab. Die Felder `contact_name`, `contact_email`, `contact_phone`, `information` und `applicant` werden nicht übernommen. Gelöschte Zonen entfallen; Abbruch bei unbekanntem `restriction_code`, fremder Geometrie, nicht-numerischer Höhe, doppelter Kennung oder Polygon ohne Koordinaten (`MIN_ZONES.bg = 500`).
 
+**Slowenien:** öffentliche ArcGIS-FeatureServer der slowenischen Zivilluftfahrtbehörde (CAA Slovenia; Seite `https://caa.si/geografske-omejitve-za-uas.html`, Ebenenliste der Webmap „UAS GEO ZONES - May 2026“ auf `services6.arcgis.com/1F2lR3M9nMUYDj5l`), erzeugt mit `scripts/build-eu-zones.mjs si <verzeichnis> <out>` (das Verzeichnis enthält eine GeoJSON-Datei je Ebene; die feste Ebenentabelle `SI_LAYERS` legt Ebenen und Gruppen fest; `si-urls` gibt je Zeile `<dateiname> <adresse>` für den Abruf aus). 130 Zonen in sechs Gruppen (`extendedProperties.group`): `siProhibited` (73, rot), `siSpecific` (4 IFR-Flughäfen, im Snapshot `PROHIBITED`, rot), `siAirfield` (40: 12 VFR-Flugplätze, 23 Flugfelder, 5 Heliports; gelb), `siCtr` (4 Kontrollzonen, gelb), `siNotam` (6 Beschränkungs- und Gefahrengebiete, nur bei Aktivierung per NOTAM, gelb), `siModel` (3 Modellflug-Zonen, gelb). Nicht die Ebene, sondern der englische Ausnahmetext je Zone entscheidet zwischen `siAirfield` und `siSpecific` (nennt er „operator“ oder „approval from (the) heliport/aerodrome/airfield/airport“, gilt `siAirfield`). Die Quelle hat keine Höhenfelder (Volumen ab Boden ohne Obergrenze); der amtliche Text (englisch, sonst slowenisch) wird auf 600 Zeichen gekappt, Kontaktfelder werden nicht übernommen. Nicht geladen: die Ebene „bebautes Gebiet“ (rund 190.000 Flächen) und die FIR. Abbruch bei fehlender Datei, leerer Ebene, mehr als 2000 Treffern je Ebene, unpassendem Einstufungstext einer Verbots-Ebene und fremder Geometrie (`MIN_ZONES.si = 80`).
+
+**Slowakei:** Seite des Verkehrsamts Dopravný úrad (`https://letectvo.nsat.sk/bezpilotne-letectvo/zemepisne-oblasti-uas/`) mit einem ZIP, das eine KML-Datei (Dateiname mit Datum) enthält; erzeugt mit `scripts/build-eu-zones.mjs sk <datei.kml> <out>` (KML ohne XML-Bibliothek gelesen; `sk-link <seite.html>` findet die ZIP-Adresse und verlangt genau eine Adresse auf einem Host `*.nsat.sk`). 274 Zonen in fünf Gruppen: `skProhibited` (3, rot), `skSpecific` (5, nur spezielle Kategorie, im Snapshot `PROHIBITED`, rot), `skAuth` (261, amtlich „bedingt“, Flug nur mit vorheriger Zustimmung einer Stelle, im Snapshot `PROHIBITED`, rot), `skHigh` (5 Kontrollzonen mit Untergrenze 30 m, gelb), `skConditional` (0, bleibt für künftige Zonen im Code, gelb). Reihenfolge der Prüfung: verboten → `skHigh` → `skSpecific` → `skAuth` → `skConditional`. Höhen aus dem amtlichen Höhentext (`GND - n m AGL`, `n - n m AGL`, `GND - n ft AMSL`); Zeitfenster (Angaben in GMT+1) werden in UTC umgerechnet, abgelaufene oder erst in mehr als 24 Stunden beginnende Fenster gelten als inaktiv. Abbruch bei unbekannter Überschrift, unbekannter Höhenschreibweise, mehr als 5 doppelten Kennungen und mehr als 20 Placemarks ohne Fläche (`MIN_ZONES.sk = 150`). Der Wochen-Workflow lädt die Seite, ermittelt die Adresse mit `sk-link`, lädt das ZIP, entpackt es mit `unzip -j -o` in ein leeres Verzeichnis, lehnt alles außer regulären Dateien ab und verlangt genau eine `.kml`.
+
 **Liechtenstein:** hat keinen eigenen Snapshot. Die Variante `skycheck-li` nutzt den Schweizer Zonendienst des BAZL (WMS-Layer `ch.bazl.einschraenkungen-drohnen` und Identify auf `api3.geo.admin.ch`), den die BAZL-Seite „Geografische UAS-Gebiete“ (`https://www.bazl.admin.ch/de/geografische-uas-gebiete`) mit der räumlichen Ausdehnung „Schweiz und Liechtenstein“ führt (Aktualisierung viermal täglich). Im Landesgebiet liefert der Dienst u. a. „Schloss Vaduz“ und „LSXB Balzers“. Im Client entscheidet `usesSwissZones()` (`ch` oder `li`) über diesen Pfad.
 
 **Basis-URL:** `/.netlify/functions/zones-ed269` (Same-Origin; Antwort mit `Access-Control-Allow-Origin: *` bei HTTP 200)
@@ -401,15 +405,15 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 ### Endpunkt
 
 ```
-GET /.netlify/functions/zones-ed269?country={lu|no|ee|se|be|nl|ro|fi|is|bg}&lat={lat}&lon={lon}&radius={m}&lang={xx}
-GET /.netlify/functions/zones-ed269?country={lu|no|ee|se|be|nl|ro|fi|is|bg}&all=1
+GET /.netlify/functions/zones-ed269?country={lu|no|ee|se|be|nl|ro|fi|is|bg|si|sk}&lat={lat}&lon={lon}&radius={m}&lang={xx}
+GET /.netlify/functions/zones-ed269?country={lu|no|ee|se|be|nl|ro|fi|is|bg|si|sk}&all=1
 ```
 
 **Parameter:**
 
 | Parameter | Pflicht | Beschreibung |
 |-----------|---------|--------------|
-| `country` | ja      | `lu`, `no`, `ee`, `se`, `be`, `nl`, `ro`, `fi`, `is` oder `bg`; alles andere → HTTP 400 |
+| `country` | ja      | `lu`, `no`, `ee`, `se`, `be`, `nl`, `ro`, `fi`, `is`, `bg`, `si` oder `sk`; alles andere → HTTP 400 |
 | `lat`     | ja (Punktabfrage) | Breitengrad, −90 … 90 |
 | `lon`     | ja (Punktabfrage) | Längengrad, −180 … 180 |
 | `radius`  | nein    | Suchradius in Metern, auf 1 … 5000 begrenzt; Standard 100 (auch bei ungültigem Wert) |
@@ -717,7 +721,7 @@ Die Function liefert nur diese reduzierten, typgeprüften Felder (höchstens 50 
 
 | HTTP | `error`                | Bedeutung |
 |------|------------------------|-----------|
-| 403  | –                      | `Origin` nicht in der Herkunftsliste (fünfzehn `skycheck-<cc>.netlify.app`, Alt-Adresse, localhost); Windy wird nicht gefragt |
+| 403  | –                      | `Origin` nicht in der Herkunftsliste (einundzwanzig `skycheck-<cc>.netlify.app`, Alt-Adresse, localhost); Windy wird nicht gefragt |
 | 429  | `rate_limited`         | Windy meldet Überschreitung der Abfragegrenze |
 | 502  | `upstream_unavailable` | Windy nicht erreichbar, Zeitüberschreitung (8 s) oder unbrauchbare Antwort |
 | 503  | `not_configured`       | `WINDY_WEBCAMS_KEY` fehlt auf dieser Netlify-Seite |
@@ -763,7 +767,7 @@ GET /.netlify/functions/geocode?mode=reverse&lat={lat}&lon={lon}&country={cc}&la
 |-----------|---------|--------------|
 | `q` | ja bei `suggest` und `search` | Suchtext, 3–200 Zeichen |
 | `mode` | nein | `suggest` (Standard), `search` oder `reverse`; `lat` und `lon` ohne `q` und ohne `mode` gelten als `reverse` |
-| `country` | ja | einer der neunzehn Ländercodes (`de`, `fr`, `at`, `ch`, `es`, `dk`, `ie`, `nl`, `pt`, `lu`, `no`, `ee`, `se`, `be`, `ro`, `fi`, `li`, `is`, `bg`); bestimmt Begrenzungsrahmen und Länderfilter |
+| `country` | ja | einer der einundzwanzig Ländercodes (`de`, `fr`, `at`, `ch`, `es`, `dk`, `ie`, `nl`, `pt`, `lu`, `no`, `ee`, `se`, `be`, `ro`, `fi`, `li`, `is`, `bg`, `si`, `sk`); bestimmt Begrenzungsrahmen und Länderfilter |
 | `lang` | nein | `de`, `en`, `fr`, `es`, `pl`, sonst `en`; Photon bekommt nur `de`, `en`, `fr` (sonst `en`), Nominatim bekommt die Sprache als `accept-language` |
 | `lat`, `lon` | ja bei `reverse` | Koordinaten |
 
@@ -848,7 +852,7 @@ Fehler kommen als JSON `{ "error": "…" }` mit `Cache-Control: no-store`.
 | Open-Meteo Höhe | `api.open-meteo.com/v1/elevation`      | ✅   | –    | kostenlos |
 | Terrain-Kacheln (AWS) | `s3.amazonaws.com/elevation-tiles-prod/terrarium` | ✅   | –    | kostenlos |
 | DiPUL WFS       | `uas-betrieb.de/geoservices/dipul/wfs` | ✅   | –    | kostenlos |
-| zones-ed269 (LU/NO/EE/SE/BE/NL/RO/FI/IS/BG) | `/.netlify/functions/zones-ed269` | ✅   | –    | eigene Function |
+| zones-ed269 (LU/NO/EE/SE/BE/NL/RO/FI/IS/BG/SI/SK) | `/.netlify/functions/zones-ed269` | ✅   | –    | eigene Function |
 | notam-no (NO)  | `/.netlify/functions/notam-no`         | ✅   | –    | eigene Function, nur auf Klick |
 | notam-se (SE)  | `/.netlify/functions/notam-se`         | ✅   | –    | eigene Function, nur auf Klick |
 | notam-be (BE)  | `/.netlify/functions/notam-be`         | ✅   | –    | eigene Function, nur auf Klick |
@@ -857,6 +861,8 @@ Fehler kommen als JSON `{ "error": "…" }` mit `Cache-Control: no-store`.
 | notam-is (IS)  | `/.netlify/functions/notam-is`         | ✅   | –    | eigene Function, bei jeder Zonenabfrage in Island automatisch |
 | Samgöngustofa (IS) | `gis.natt.is/geoserver/wfs` (Ebenen `samgongustofa:dronemap_ice_geom` nur Wochen-Workflow, `samgongustofa:skyndilokanir_dronar` nur über `notam-is`) | – | – | keine Nachnutzungslizenz genannt |
 | CAA Bulgarien (BG) | `uas.caa.bg/geoserver/caa-uas/wfs` (Ebenen `caa-uas:VGeoCAAZonesPublic`, `caa-uas:VGeoBULATSAZonesPublic`; nur Wochen-Workflow) | – | – | keine Nachnutzungslizenz genannt; Kontaktfelder werden nicht übernommen |
+| CAA Slovenia (SI) | `services6.arcgis.com/1F2lR3M9nMUYDj5l` (öffentliche ArcGIS-FeatureServer-Ebenen der Webmap „UAS GEO ZONES - May 2026“; nur Wochen-Workflow) | – | – | keine Nachnutzungslizenz genannt; Kontaktfelder werden nicht übernommen |
+| Dopravný úrad (SK) | `letectvo.nsat.sk/bezpilotne-letectvo/zemepisne-oblasti-uas/` (Seite mit ZIP, darin eine KML-Datei; nur Wochen-Workflow) | – | – | keine Nachnutzungslizenz genannt |
 | BAZL (CH/LI) | `api3.geo.admin.ch` (Identify) und `wms.geo.admin.ch` (Overlay), Layer `ch.bazl.einschraenkungen-drohnen`; Liechtenstein nutzt denselben Dienst | ✅ | – | kostenlos |
 | Traficom (FI) | `eservices.traficom.fi/Ilmatilasovellus/api/uas-reservations/json` (nur Wochen-Workflow) | – | – | keine Lizenz vom Herausgeber genannt; Snapshot bis zu 7 Tage alt möglich |
 | LFV GeoServer (SE) | `daim.lfv.se/geoserver/wfs` (nur über `notam-se` und den Wochen-Workflow), Zonendatei `dronechart.lfv.se/data/uas_zones_ED318.json` (nur Workflow) | ❌ | – | CC BY 4.0; Referenzkarte `dronechart.lfv.se` |
@@ -881,4 +887,4 @@ Da `kp.gfz.de` keinen `Access-Control-Allow-Origin`-Header sendet, ist ein serve
 
 ---
 
-*Dokumentation erstellt aus SkyCheck v26.12.126.0 · Dezember 2026*
+*Dokumentation erstellt aus SkyCheck v26.12.127.0 · Dezember 2026*
