@@ -1005,11 +1005,11 @@ for (const country of ['no', 'se', 'be']) {
 }
 
 // ── Fix-Welle: Quellenangabe auf der Karte ────────────────────────────────────
-test('ZONE_ATTRIBUTION: genau die sieben Snapshot-Länder; se nennt Lizenz-URL und „adapted"', () => {
+test('ZONE_ATTRIBUTION: genau die acht Snapshot-Länder; se nennt Lizenz-URL und „adapted"', () => {
   const m = html.match(/const ZONE_ATTRIBUTION = \{[^\n]*\};/);
   assert.ok(m, 'ZONE_ATTRIBUTION nicht gefunden');
   const table = new Function(`${m[0]}; return ZONE_ATTRIBUTION;`)();
-  assert.deepEqual(Object.keys(table).sort(), ['be', 'ee', 'lu', 'nl', 'no', 'ro', 'se']);
+  assert.deepEqual(Object.keys(table).sort(), ['be', 'ee', 'fi', 'lu', 'nl', 'no', 'ro', 'se']);
   assert.ok(table.se.includes('https://creativecommons.org/licenses/by/4.0/'));
   assert.ok(table.se.includes('adapted'));
 });

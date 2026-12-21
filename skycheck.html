@@ -3533,6 +3533,7 @@
         if (host.includes('skycheck-se') || host.endsWith('skycheck.se')) return 'se';
         if (host.includes('skycheck-be') || host.endsWith('skycheck.be')) return 'be';
         if (host.includes('skycheck-ro') || host.endsWith('skycheck.ro')) return 'ro';
+        if (host.includes('skycheck-fi') || host.endsWith('skycheck.fi')) return 'fi';
         return 'de';
       } catch (_) { return 'de'; }
     })();
@@ -3679,6 +3680,13 @@
         roNoAccess: c => c ? `Kein Zutritt. ${c}` : 'Kein Zutritt.',
         roCtrReason: 'Flughafen-Kontrollzone — Genehmigung des Towers nötig', roNotamReason: 'Militärzone — nur bei NOTAM-Aktivierung gesperrt',
         roNotice: 'Für die Zonen hier braucht es vorab die Genehmigung der in der Zone genannten Stelle (AACR); bei Zonen mit „nur bei NOTAM“ nur, solange sie aktiviert sind. Die Zonendaten können bis zu 7 Tage alt sein; ROMATSA nennt keine Nachnutzungslizenz. Maßgeblich ist die ROMATSA-Karte.',
+        fiProhibited: 'Verbotene UAS-Zone. Drohnenflüge sind nicht erlaubt.',
+        fiSensitive: 'Beschränkte UAS-Zone. Ein Flug braucht vorab die Zustimmung der im amtlichen Text genannten Stelle.',
+        fiAirfield: 'Beschränkte UAS-Zone um einen Flugplatz oder Hubschrauberlandeplatz. Ein Flug braucht eine Vereinbarung mit dem Flugplatzbetreiber oder der Flugsicherung oder muss den veröffentlichten örtlichen Verfahren folgen.',
+        fiPermissive: 'Erlaubende UAS-Zone. Sie gewährt ihrem Antragsteller besondere Rechte (zum Beispiel einem Modellflugverein); alle anderen fliegen nach den normalen Regeln der offenen Kategorie.',
+        fiOfficial: 'Amtlicher Text (Finnisch):',
+        fiAirfieldReason: 'Flugplatz-Zone — Vereinbarung mit Betreiber oder Flugsicherung nötig',
+        fiNotice: 'Quelle: Traficom (keine Nachnutzungslizenz genannt); Stand bis zu 7 Tage alt. Nicht enthalten: militärische Sperr- und Beschränkungsgebiete, Luftbild-Verbotszonen und NOTAMs — vor dem Flug bei ais.fi prüfen. In beschränkenden Zonen ist die Zustimmung der genannten Stelle nötig.',
         beNotice: 'Quelle: Droneguide (skeyes, im Auftrag der BCAA). SkyCheck ist keine offizielle Anwendung der BCAA oder belgischer Behörden. Maßgeblich sind allein die amtlichen Kanäle (Droneguide, AIP/NOTAM, CIS). Die Verantwortung für die Einhaltung der Vorschriften bleibt beim Fernpiloten und beim UAS-Betreiber.',
         beNoticeShort: 'Keine offizielle Anwendung der BCAA — Hinweise unter der Zonenliste.',
         zoneDataUnavailable: 'Zonendaten nicht verfügbar — Luftraum nicht geprüft',
@@ -3893,6 +3901,13 @@
         roNoAccess: c => c ? `No access. ${c}` : 'No access.',
         roCtrReason: 'Airport control zone — tower approval needed', roNotamReason: 'Military zone — closed only when activated by NOTAM',
         roNotice: 'Zones here need prior approval from the body named in each zone (AACR); zones marked "only when activated by NOTAM" need it only while active. Zone data can be up to 7 days old; ROMATSA states no reuse licence. The ROMATSA map is authoritative.',
+        fiProhibited: 'Prohibited UAS zone. Drone flights are not allowed.',
+        fiSensitive: 'Restricted UAS zone. A flight needs the prior consent of the body named in the official text.',
+        fiAirfield: 'Restricted UAS zone around an aerodrome or heliport. A flight needs an agreement with the aerodrome operator or air traffic services, or must follow the published local procedures.',
+        fiPermissive: 'Permissive UAS zone. It grants special rights to its applicant (for example a model flying club); everyone else flies under the normal open category rules.',
+        fiOfficial: 'Official text (Finnish):',
+        fiAirfieldReason: 'Aerodrome zone — agreement with operator or air traffic services needed',
+        fiNotice: 'Source: Traficom (no reuse licence stated); data can be up to 7 days old. Not included: military prohibited and restricted areas, aerial-photography ban zones and NOTAMs — check ais.fi before flying. In restricted zones the consent of the named body is required.',
         beNotice: 'Source: Droneguide (skeyes, on behalf of the BCAA). SkyCheck is not an official application of the BCAA or the Belgian authorities. Only the official channels (Droneguide, AIP/NOTAM, CIS) are authoritative. Responsibility for regulatory compliance remains with the remote pilot and the UAS operator.',
         beNoticeShort: 'Not an official BCAA application — see the notice below the zone list.',
         zoneDataUnavailable: 'Zone data unavailable — airspace not checked',
@@ -4099,6 +4114,13 @@
         roNoAccess: c => c ? `Accès interdit. ${c}` : 'Accès interdit.',
         roCtrReason: 'Zone de contrôle d’aérodrome — autorisation de la tour requise', roNotamReason: 'Zone militaire — fermée uniquement lorsqu’activée par NOTAM',
         roNotice: 'Les zones ici exigent l’autorisation préalable de l’organisme nommé dans chaque zone (AACR) ; pour les zones « uniquement si activées par NOTAM », seulement tant qu’elles sont actives. Les données de zones peuvent dater de 7 jours ; ROMATSA n’indique aucune licence de réutilisation. La carte ROMATSA fait foi.',
+        fiProhibited: 'Zone UAS interdite. Les vols de drones ne sont pas autorisés.',
+        fiSensitive: 'Zone UAS restreinte. Un vol exige le consentement préalable de l’organisme nommé dans le texte officiel.',
+        fiAirfield: 'Zone UAS restreinte autour d’un aérodrome ou d’un héliport. Un vol exige un accord avec l’exploitant de l’aérodrome ou les services de la circulation aérienne, ou doit suivre les procédures locales publiées.',
+        fiPermissive: 'Zone UAS permissive. Elle accorde des droits particuliers à son demandeur (par exemple un club d’aéromodélisme) ; tous les autres volent selon les règles normales de la catégorie ouverte.',
+        fiOfficial: 'Texte officiel (finnois) :',
+        fiAirfieldReason: 'Zone d’aérodrome — accord avec l’exploitant ou les services de la circulation aérienne requis',
+        fiNotice: 'Source : Traficom (aucune licence de réutilisation indiquée) ; données jusqu’à 7 jours d’âge. Non inclus : zones militaires interdites et réglementées, zones d’interdiction de prises de vues aériennes et NOTAM — vérifier sur ais.fi avant le vol. Dans les zones restreintes, le consentement de l’organisme nommé est requis.',
         beNotice: 'Source : Droneguide (skeyes, pour le compte de la BCAA). SkyCheck n\'est pas une application officielle de la BCAA ni des autorités belges. Seuls les canaux officiels (Droneguide, AIP/NOTAM, CIS) font foi. Le respect de la réglementation reste de la responsabilité du télépilote et de l\'exploitant d\'UAS.',
         beNoticeShort: 'Application non officielle de la BCAA — voir la mention sous la liste des zones.',
         zoneDataUnavailable: 'Données de zones indisponibles — espace aérien non vérifié',
@@ -4313,6 +4335,13 @@
         roNoAccess: c => c ? `Acceso prohibido. ${c}` : 'Acceso prohibido.',
         roCtrReason: 'Zona de control de aeropuerto — se requiere autorización de la torre', roNotamReason: 'Zona militar — cerrada solo si está activada por NOTAM',
         roNotice: 'Las zonas aquí requieren la autorización previa del organismo indicado en cada zona (AACR); en las zonas «solo si se activan por NOTAM», solo mientras estén activas. Los datos de zonas pueden tener hasta 7 días; ROMATSA no indica ninguna licencia de reutilización. Prevalece el mapa de ROMATSA.',
+        fiProhibited: 'Zona UAS prohibida. No se permiten vuelos de drones.',
+        fiSensitive: 'Zona UAS restringida. Un vuelo requiere el consentimiento previo del organismo indicado en el texto oficial.',
+        fiAirfield: 'Zona UAS restringida alrededor de un aeródromo o helipuerto. Un vuelo requiere un acuerdo con el gestor del aeródromo o los servicios de tránsito aéreo, o debe seguir los procedimientos locales publicados.',
+        fiPermissive: 'Zona UAS permisiva. Concede derechos especiales a su solicitante (por ejemplo, un club de aeromodelismo); todos los demás vuelan con las reglas normales de la categoría abierta.',
+        fiOfficial: 'Texto oficial (finés):',
+        fiAirfieldReason: 'Zona de aeródromo — se requiere acuerdo con el gestor o los servicios de tránsito aéreo',
+        fiNotice: 'Fuente: Traficom (sin licencia de reutilización indicada); datos de hasta 7 días de antigüedad. No incluidos: zonas militares prohibidas y restringidas, zonas con prohibición de fotografía aérea y NOTAM — comprobar en ais.fi antes del vuelo. En las zonas restringidas se requiere el consentimiento del organismo indicado.',
         beNotice: 'Fuente: Droneguide (skeyes, por cuenta de la BCAA). SkyCheck no es una aplicación oficial de la BCAA ni de las autoridades belgas. Solo los canales oficiales (Droneguide, AIP/NOTAM, CIS) son vinculantes. La responsabilidad del cumplimiento normativo sigue siendo del piloto a distancia y del operador de UAS.',
         beNoticeShort: 'No es una aplicación oficial de la BCAA — véase el aviso bajo la lista de zonas.',
         zoneDataUnavailable: 'Datos de zonas no disponibles — espacio aéreo no comprobado',
@@ -4527,6 +4556,13 @@
         roNoAccess: c => c ? `Zakaz wstępu. ${c}` : 'Zakaz wstępu.',
         roCtrReason: 'Strefa kontrolowana lotniska — wymagana zgoda wieży', roNotamReason: 'Strefa wojskowa — zamknięta tylko po aktywacji przez NOTAM',
         roNotice: 'Strefy tutaj wymagają uprzedniej zgody organu wskazanego w każdej strefie (AACR); w strefach „tylko po aktywacji NOTAM” tylko wtedy, gdy są aktywne. Dane stref mogą mieć do 7 dni; ROMATSA nie podaje licencji na ponowne wykorzystanie. Wiążąca jest mapa ROMATSA.',
+        fiProhibited: 'Strefa UAS zakazana. Loty dronów są niedozwolone.',
+        fiSensitive: 'Strefa UAS ograniczona. Lot wymaga uprzedniej zgody organu wskazanego w tekście urzędowym.',
+        fiAirfield: 'Strefa UAS ograniczona wokół lotniska lub lądowiska dla helikopterów. Lot wymaga porozumienia z operatorem lotniska lub służbami ruchu lotniczego albo musi być zgodny z opublikowanymi procedurami lokalnymi.',
+        fiPermissive: 'Strefa UAS zezwalająca. Przyznaje szczególne prawa jej wnioskodawcy (na przykład klubowi modelarskiemu); wszyscy inni latają według zwykłych zasad kategorii otwartej.',
+        fiOfficial: 'Tekst urzędowy (fiński):',
+        fiAirfieldReason: 'Strefa lotniska — wymagane porozumienie z operatorem lub służbami ruchu lotniczego',
+        fiNotice: 'Źródło: Traficom (brak podanej licencji na ponowne wykorzystanie); dane mogą mieć do 7 dni. Nie obejmuje: wojskowych stref zakazanych i ograniczonych, stref zakazu zdjęć lotniczych oraz NOTAM — przed lotem sprawdź ais.fi. W strefach ograniczonych wymagana jest zgoda wskazanego organu.',
         beNotice: 'Źródło: Droneguide (skeyes, w imieniu BCAA). SkyCheck nie jest oficjalną aplikacją BCAA ani władz belgijskich. Wiążące są wyłącznie oficjalne kanały (Droneguide, AIP/NOTAM, CIS). Odpowiedzialność za zgodność z przepisami spoczywa na pilocie bezzałogowego statku powietrznego i operatorze UAS.',
         beNoticeShort: 'Nieoficjalna aplikacja BCAA — zob. informację pod listą stref.',
         zoneDataUnavailable: 'Dane stref niedostępne — przestrzeń nie została sprawdzona',
@@ -4617,7 +4653,7 @@
       }
     };
     // Standard-UI-Sprache pro Land (nur beim Erstbesuch; eine gespeicherte Wahl hat Vorrang).
-    const COUNTRY_DEFAULT_LANG = { de: 'de', fr: 'fr', at: 'de', ch: 'de', es: 'es', dk: 'en', ie: 'en', nl: 'en', pt: 'en', lu: 'en', no: 'en', ee: 'en', se: 'en', be: 'en', ro: 'en' };
+    const COUNTRY_DEFAULT_LANG = { de: 'de', fr: 'fr', at: 'de', ch: 'de', es: 'es', dk: 'en', ie: 'en', nl: 'en', pt: 'en', lu: 'en', no: 'en', ee: 'en', se: 'en', be: 'en', ro: 'en', fi: 'en' };
     // Adressvorschlag: bekanntes Wahrzeichen der jeweiligen Hauptstadt (sprachneutrale Eigennamen).
     const COUNTRY_LANDMARK = {
       de: 'Brandenburger Tor, Berlin',
@@ -4635,6 +4671,7 @@
       se: 'Stadshuset, Stockholm',
       be: 'Grand-Place, Bruxelles',
       ro: 'Palatul Parlamentului, București',
+      fi: 'Senaatintori, Helsinki',
     };
     // Sprachabhängiges „z. B."-Präfix für den Platzhalter.
     const SEARCH_PREFIX = { de: 'z. B. ', en: 'e.g. ', fr: 'ex. ', es: 'p. ej. ', pl: 'np. ' };
@@ -4656,12 +4693,13 @@
       se: '10.5,55.2,24.3,69.1',
       be: '2.5,49.4,6.5,51.6',
       ro: '20.2,43.5,29.8,48.3',
+      fi: '19.0,59.4,31.7,70.2',
     };
     // Photon unterstützt nur de/en/fr/it — sonst Fallback auf en.
     const _photonLang = () => (({ de: 'de', en: 'en', fr: 'fr', it: 'it' })[LANG] || 'en');
     // ISO-Ländercode pro Land — für exakten Photon-`countrycode`-Filter (die Bbox überlappt
     // an Grenzen leicht mit Nachbarländern; der Code entfernt diese Fremdtreffer).
-    const COUNTRY_CC = { de: 'DE', fr: 'FR', at: 'AT', ch: 'CH', es: 'ES', dk: 'DK', ie: 'IE', nl: 'NL', pt: 'PT', lu: 'LU', no: 'NO', ee: 'EE', se: 'SE', be: 'BE', ro: 'RO' };
+    const COUNTRY_CC = { de: 'DE', fr: 'FR', at: 'AT', ch: 'CH', es: 'ES', dk: 'DK', ie: 'IE', nl: 'NL', pt: 'PT', lu: 'LU', no: 'NO', ee: 'EE', se: 'SE', be: 'BE', ro: 'RO', fi: 'FI' };
     function searchPlaceholder() {
       return (SEARCH_PREFIX[LANG] || SEARCH_PREFIX.de) + (COUNTRY_LANDMARK[COUNTRY] || COUNTRY_LANDMARK.de);
     }
@@ -4689,6 +4727,7 @@
       se: { de: 'Schweden',    en: 'Sweden',      fr: 'Suède',    es: 'Suecia',   pl: 'Szwecja' },
       be: { de: 'Belgien',     en: 'Belgium',     fr: 'Belgique', es: 'Bélgica',  pl: 'Belgia' },
       ro: { de: 'Rumänien',    en: 'Romania',     fr: 'Roumanie', es: 'Rumanía',  pl: 'Rumunia' },
+      fi: { de: 'Finnland',    en: 'Finland',     fr: 'Finlande', es: 'Finlandia', pl: 'Finlandia' },
     };
     function _country() {
       const t = COUNTRY_NAMES[COUNTRY] || COUNTRY_NAMES.de;
@@ -4716,6 +4755,7 @@
       se: [{ label: 'LFV / Transportstyrelsen (CC BY 4.0)', url: 'https://dronechart.lfv.se/' }, { label: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' }],
       be: [{ label: 'BCAA / skeyes Droneguide', url: 'https://map.droneguide.be/' }],
       ro: [{ label: 'ROMATSA', url: 'https://flightplan.romatsa.ro/init/drones' }],
+      fi: [{ label: 'Traficom', url: 'https://www.traficom.fi/fi/miehittamaton-ilmailu/uas-ilmatilavyohykkeet-koneluettavassa-muodossa' }],
     };
     // Reihenfolge der Länder-Varianten in der Landing-Kachel „SkyCheck in anderen Ländern".
     const COUNTRY_VARIANTS = [
@@ -4723,10 +4763,10 @@
       { c: 'ch', flag: '🇨🇭' }, { c: 'es', flag: '🇪🇸' }, { c: 'dk', flag: '🇩🇰' }, { c: 'ie', flag: '🇮🇪' },
       { c: 'nl', flag: '🇳🇱' }, { c: 'pt', flag: '🇵🇹' },
       { c: 'lu', flag: '🇱🇺' }, { c: 'no', flag: '🇳🇴' }, { c: 'ee', flag: '🇪🇪' },
-      { c: 'se', flag: '🇸🇪' }, { c: 'be', flag: '🇧🇪' }, { c: 'ro', flag: '🇷🇴' },
+      { c: 'se', flag: '🇸🇪' }, { c: 'be', flag: '🇧🇪' }, { c: 'ro', flag: '🇷🇴' }, { c: 'fi', flag: '🇫🇮' },
     ];
     // Quellenangabe in der Leaflet-Attribution der Karten (feste, vertrauenswürdige Texte — keine Remote-Daten).
-    const ZONE_ATTRIBUTION = { lu: '© DAC Luxembourg (CC0)', no: 'Kilde: Luftfartstilsynet / dronesoner.no (NLOD)', ee: '© EANS', se: '© LFV / Transportstyrelsen, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted', be: '© BCAA / skeyes (Droneguide)', nl: '© Ministerie van Infrastructuur en Waterstaat (CC0)', ro: '© ROMATSA' };
+    const ZONE_ATTRIBUTION = { lu: '© DAC Luxembourg (CC0)', no: 'Kilde: Luftfartstilsynet / dronesoner.no (NLOD)', ee: '© EANS', se: '© LFV / Transportstyrelsen, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted', be: '© BCAA / skeyes (Droneguide)', nl: '© Ministerie van Infrastructuur en Waterstaat (CC0)', ro: '© ROMATSA', fi: '© Traficom' };
     function renderZoneSources() {
       const links = (COUNTRY_ZONE_SOURCES[COUNTRY] || COUNTRY_ZONE_SOURCES.de)
         .map(s => `<a href="${s.url}" target="_blank" rel="noopener" class="l-src">${escapeHtml(s.label)}</a>`).join('');
@@ -7638,7 +7678,7 @@
     // Snapshots data/uas-zones-<cc>.json). Gleiche Zonenform wie AT; Name kommt aus `name`
     // (message ist hier ein Langtext), NO_RESTRICTION-Zonen sind gewöhnliche blaue Zonen
     // (gelbe Ampel). Lokale Vorschau ohne Function liest die Datei direkt.
-    const ED269_COUNTRIES = { lu: 1, no: 1, ee: 1, se: 1, be: 1, nl: 1, ro: 1 };
+    const ED269_COUNTRIES = { lu: 1, no: 1, ee: 1, se: 1, be: 1, nl: 1, ro: 1, fi: 1 };
     let ed269LocalEntriesPromise = null;
 
     function _pointInRing(lat, lon, ring) {
@@ -7716,6 +7756,7 @@
       const ext = feature.extendedProperties || {};
       if (ext.group) zone.group = String(ext.group);
       if (ext.contact) zone.contact = String(ext.contact);
+      if (ext.official) zone.official = String(ext.official);
       zone.legal = authority.name || '—';
       zone.legalUrl = /^https?:\/\//i.test(authority.siteURL || '') ? authority.siteURL : '';
       // Ohne Beschreibung dient der lesbare Zonenart-Code (Belgien: CIV_HELISTRIP → CIV HELISTRIP).
@@ -7748,13 +7789,13 @@
     // Overlay-Fallback Niederlande: Volumen mit Untergrenze ab 120 m weglassen (wie lowerLimitM der Function:
     // Rundung in Metern, FT → × 0,3048, fehlende Untergrenze = 0); ohne Restvolumen entfällt die Zone.
     // Rumänien: nur Volumen ab Boden (Untergrenze 0, AGL) — wie die Function.
-    // Andere Länder: Feature unverändert.
+    // Niederlande und Finnland: wie oben. Andere Länder: Feature unverändert.
     function ed269OverlayFeature(feature) {
       if (COUNTRY === 'ro') {
         const ground = (feature.geometry || []).filter(v => Number(v.lowerLimit) === 0 && v.lowerVerticalReference === 'AGL');
         return ground.length ? Object.assign({}, feature, { geometry: ground }) : null;
       }
-      if (COUNTRY !== 'nl') return feature;
+      if (COUNTRY !== 'nl' && COUNTRY !== 'fi') return feature;
       const volumes = (feature.geometry || []).filter(v => {
         const lower = Number(v.lowerLimit) || 0;
         return Math.round(lower * (v.uomDimensions === 'FT' ? 0.3048 : 1)) < 120;
@@ -7808,7 +7849,7 @@
     // weiterhin nur Detailliste + Flugstatus. Promise wird gecacht (kein Doppel-Fetch).
     // Flächiges „alle Zonen"-Overlay (AT-Datei, DK/IE-ArcGIS) — einmal geladen, Promise gecacht.
     const _overlayPromise = {};
-    const OVERLAY_ALL = { at: 1, dk: 1, ie: 1, nl: 1, pt: 1, lu: 1, no: 1, ee: 1, se: 1, be: 1, ro: 1 };   // Länder mit flächigem Client-Vektor-Overlay
+    const OVERLAY_ALL = { at: 1, dk: 1, ie: 1, nl: 1, pt: 1, lu: 1, no: 1, ee: 1, se: 1, be: 1, ro: 1, fi: 1 };   // Länder mit flächigem Client-Vektor-Overlay
     function ensureAllZones() {
       if (_overlayPromise[COUNTRY]) return _overlayPromise[COUNTRY];
       let p;
@@ -8550,6 +8591,17 @@
       return { desc: _t(key)(contact), reason: reasonKey ? _t(reasonKey) : '' };
     }
 
+    // Finnland: Text je Zonengruppe aus i18n; reiner Text, unmaskiert. Amtlicher (finnischer) Text nur, wenn vorhanden.
+    function fiZoneText(zone) {
+      const g = zone && zone.group;
+      if (!['fiProhibited', 'fiSensitive', 'fiAirfield', 'fiPermissive'].includes(g)) return { desc: '', reason: '' };
+      const official = String(zone.official || '').trim();
+      return {
+        desc: _t(g) + (official ? ' ' + _t('fiOfficial') + ' ' + official : ''),
+        reason: g === 'fiAirfield' ? _t('fiAirfieldReason') : ''
+      };
+    }
+
     function evalZoneStatus(zones) {
       if (!zones || zones.length === 0) return { lvl: 'go', reasons: [] };
       const reasons = [], nogoReasons = [], front = []; let lvl = 'go';
@@ -8568,6 +8620,7 @@
       }
       for (const z of zones) {
         if (!z || z.unavailable) continue;
+        if (z.group === 'fiPermissive') continue;   // Finnland: erlaubende Zone beeinflusst weder Stufe noch Gründe (auch nicht, wenn inaktiv)
         const t = (z.type || '').toLowerCase();
         const isNfz = t === 'u_nfz' || String(z.rawType || '').toLowerCase() === 'u_nfz';
         let msg = '', zLvl = 'warn';
@@ -8579,6 +8632,9 @@
         } else if (z.group === 'ctr' || z.group === 'notam') {
           // Rumänien: Flughafen-Kontrollzone / Militärzone nur bei NOTAM — gelb mit Grund und Kennung.
           msg = roZoneText(z).reason + ' · ' + escapeHtml(z.name || _t('zoneRestrict'));
+        } else if (z.group === 'fiAirfield') {
+          // Finnland: Flugplatz-Zone — gelb mit Grund und Name (fiProhibited/fiSensitive laufen über den PROHIBITED-Zweig).
+          msg = fiZoneText(z).reason + ' · ' + escapeHtml(z.name || _t('zoneRestrict'));
         } else if (isCtrZone(z)) {
           const f = z.ctrFlight;
           if (z.zoneNum === 1) {
@@ -9196,7 +9252,7 @@
 
       $('zones-body').innerHTML = unavailHtml + (cnt === 0
         ? ''
-        : real.map(z => ({ ...z, desc: (z.group && !z.inactive) ? (roZoneText(z).desc || z.desc) : z.desc })).map(z => `<div class="z-item">
+        : real.map(z => ({ ...z, desc: (z.group && !z.inactive) ? ((String(z.group).startsWith('fi') ? fiZoneText(z) : roZoneText(z)).desc || z.desc) : z.desc })).map(z => `<div class="z-item">
         <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.4rem;">
           <div style="background:${safeHexColor(z.color, '#64748b')}; width:10px; height:10px; border-radius:50%; flex-shrink:0;"></div>
           <div class="z-name">${z.notam ? `<span class="z-notam">${escapeHtml(_t('notamBadge'))}</span>` : ''}${escapeHtml(z.name)}</div>
@@ -9637,9 +9693,11 @@
         ? `<div class="ms-notam-hint">${escapeHtml(_t('eeStaleHint'))}</div>` : '';
       const roNoticeHtml = COUNTRY === 'ro'
         ? `<div class="ms-notam-hint">${escapeHtml(_t('roNotice'))}</div>` : '';
+      const fiNoticeHtml = COUNTRY === 'fi'
+        ? `<div class="ms-notam-hint">${escapeHtml(_t('fiNotice'))}</div>` : '';
       const beNoticeHtml = COUNTRY === 'be'
         ? `<div class="ms-notam-hint">${escapeHtml(_t('beNoticeShort'))}</div>` : '';
-      el.innerHTML = `<div class="ms-zone-list">${zoneHtml}${beNoticeHtml}${notamHintHtml}${eeHintHtml}${roNoticeHtml}${targetEl ? '' : webcamsHintHtml()}</div>
+      el.innerHTML = `<div class="ms-zone-list">${zoneHtml}${beNoticeHtml}${notamHintHtml}${eeHintHtml}${roNoticeHtml}${fiNoticeHtml}${targetEl ? '' : webcamsHintHtml()}</div>
         <details class="ms-more"${expanded ? ' open' : ''}>
           <summary>${_t('mapMoreDetails')}</summary>
           <div class="ms-more-body">${detailHtml}</div>
