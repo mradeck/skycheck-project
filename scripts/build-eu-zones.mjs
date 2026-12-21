@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// SkyCheck — amtliche UAS-Geozonen (LU/NO/EE/SE/BE/NL) → kanonisches ED-269-Array.
+// SkyCheck — amtliche UAS-Geozonen (LU/NO/EE/SE/BE/NL/RO) → kanonisches ED-269-Array.
 // Reine Transformation, kein Netzwerkzugriff. Aufruf:
 //   node scripts/build-eu-zones.mjs <lu|no|ee|be> <eingabedatei> <ausgabe.json> [--min N]
 //   node scripts/build-eu-zones.mjs se <eingabeverzeichnis> <ausgabe.json> [--min N]
 //   node scripts/build-eu-zones.mjs nl <eingabedatei> <ausgabe.json> [--min N]
+//   node scripts/build-eu-zones.mjs ro <eingabedatei> <ausgabe.json> [--min N]
 //   node scripts/build-eu-zones.mjs nl-link <seite.html>   (gibt die Download-Adresse aus)
 // Schreibt <ausgabe.json> und daneben <ausgabe>.version (SHA-256 der Ausgabe).
 // Bei jedem Fehler: Exit-Code 1, die Ausgabedatei bleibt unverändert.
@@ -13,7 +14,7 @@ import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 
 // Schutz gegen abgeschnittene Downloads (echte Größen 2026-10: LU 43, NO 1390, EE 241, SE ~390, BE 582).
-const MIN_ZONES = { lu: 20, no: 500, ee: 100, se: 250, be: 300, nl: 500 };
+const MIN_ZONES = { lu: 20, no: 500, ee: 100, se: 250, be: 300, nl: 500, ro: 900 };
 // Reine Darstellungs-/Doppelfelder der EANS-Karte, die SkyCheck nicht braucht.
 const EE_DROP = ['strokeColor', 'fillColor', 'hidden', 'metaData', 'lower', 'lowerMeters',
   'upper', 'upperMeters', 'airspacetype', 'airspaceclass'];
@@ -367,6 +368,78 @@ function buildNlZones(data, opts) {
   return [...zones.filter(z => z.restriction !== 'PROHIBITED'), ...zones.filter(z => z.restriction === 'PROHIBITED')];
 }
 
+// ───────────────────────── Rumänien (ROMATSA, GeoJSON) ─────────────────────────
+const RO_AUTHORITY = [{ name: 'ROMATSA', siteURL: 'https://flightplan.romatsa.ro/init/drones' }];
+
+// Amtliche Höhenschreibweise → { value, ref, uom }; „BY NOTAM“ nur als Obergrenze (dann ohne value).
+export function roLimit(text, which) {
+  const t = String(text == null ? '' : text).trim();
+  let m;
+  if (/^gnd$/i.test(t)) return { value: 0, ref: 'AGL', uom: 'M' };
+  if ((m = t.match(/^(\d+(?:\.\d+)?)\s*m\s*agl$/i))) return { value: Number(m[1]), ref: 'AGL', uom: 'M' };
+  if ((m = t.match(/^(\d+(?:\.\d+)?)\s*ft\s*agl$/i))) return { value: Number(m[1]), ref: 'AGL', uom: 'FT' };
+  if ((m = t.match(/^(\d+(?:\.\d+)?)\s*ft\s*(?:amsl|std|qnh)$/i))) return { value: Number(m[1]), ref: 'AMSL', uom: 'FT' };
+  if ((m = t.match(/^fl\s*(\d+)$/i))) return { value: Number(m[1]) * 100, ref: 'AMSL', uom: 'FT' };
+  if ((m = t.match(/^(\d+(?:\.\d+)?)\s*ft$/i))) return { value: Number(m[1]), ref: 'AMSL', uom: 'FT' };
+  if (which === 'upper' && /^by\s+notam$/i.test(t)) return { ref: null, uom: null };
+  throw new Error(`ro: unbekannte Höhenangabe ${JSON.stringify(text)} (${which})`);
+}
+
+function roGroup(contact) {
+  const c = contact.toLowerCase();
+  if (c.includes('@romatsa.ro')) return 'ctr';
+  if (c.includes('activated by notam')) return 'notam';
+  if (/^no access/i.test(contact)) return 'noaccess';
+  return 'restricted';
+}
+const RO_RESTRICTION = { ctr: 'REQ_AUTHORISATION', notam: 'CONDITIONAL', noaccess: 'PROHIBITED', restricted: 'PROHIBITED' };
+
+function roMessage(group, c) {
+  const tail = c ? ` ${c}` : '';
+  if (group === 'ctr') return `Airport control zone. A flight needs prior approval from the tower:${tail}`;
+  if (group === 'notam') return `Military zone. Approval is needed only while the zone is activated by NOTAM. Contact:${tail}`;
+  if (group === 'noaccess') return `No access.${tail}`;
+  return c ? `Restricted zone. A flight needs prior approval from: ${c}` : 'Restricted zone. A flight needs prior approval.';
+}
+
+function roZone(f) {
+  const p = f && f.properties, g = f && f.geometry;
+  if (!p || !g) throw new Error('ro: Feature ohne properties oder geometry');
+  const rawId = String(p.zone_id == null ? '' : p.zone_id).trim();
+  if (!/^RZ\s*\d+$/i.test(rawId)) throw new Error(`ro: unbekannte Zonenkennung ${JSON.stringify(p.zone_id)}`);
+  if (p.status !== 'RESTRICTED') throw new Error(`ro: unbekannter Status ${JSON.stringify(p.status)} bei ${rawId}`);
+  if (g.type !== 'Polygon') throw new Error(`ro: Geometrie ${JSON.stringify(g.type)} statt Polygon bei ${rawId}`);
+  const num = rawId.replace(/^RZ\s*/i, '');
+  const contact = String(p.contact == null ? '' : p.contact).replace(/\s+/g, ' ').trim();
+  const group = roGroup(contact);
+  const lowerText = String(p.lower_lim == null ? '' : p.lower_lim).trim();
+  const upperText = String(p.upper_lim == null ? '' : p.upper_lim).trim();
+  const lo = roLimit(lowerText, 'lower'), up = roLimit(upperText, 'upper');
+  const vol = { uomDimensions: lo.uom, lowerLimit: lo.value, lowerVerticalReference: lo.ref };
+  if (up.value !== undefined) {
+    if (up.uom !== lo.uom) {   // gemischte Einheiten: beide in Fuß ausdrücken, damit eine Einheit gilt
+      const ft = x => (x.uom === 'M' ? Math.round(x.value / 0.3048) : x.value);
+      vol.uomDimensions = 'FT'; vol.lowerLimit = ft(lo);
+      vol.upperLimit = ft(up);
+    } else vol.upperLimit = up.value;
+    vol.upperVerticalReference = up.ref;
+  }
+  vol.horizontalProjection = { type: 'Polygon', coordinates: g.coordinates };
+  return {
+    identifier: `RO-RZ${num}`, country: 'ROU', name: `RZ ${num}`, type: 'COMMON',
+    restriction: RO_RESTRICTION[group], message: roMessage(group, contact),
+    zoneAuthority: RO_AUTHORITY, geometry: [vol],
+    extendedProperties: { group, contact, lowerText, upperText },
+  };
+}
+
+function buildRoZones(data, opts) {
+  const features = Array.isArray(data && data.features) ? data.features : [];
+  const zones = finish('ro', features.map(roZone), opts);
+  if (zones.length < features.length) throw new Error(`ro: ${features.length - zones.length} Zone(n) verlieren beim Säubern ihre Geometrie`);
+  return [...zones.filter(z => z.restriction !== 'PROHIBITED'), ...zones.filter(z => z.restriction === 'PROHIBITED')];
+}
+
 // Download-Adresse der Zonendatei aus der Webseite des Ministeriums; muss genau eine sein.
 export function findNlDownloadUrl(html) {
   // Die Adresse endet vor Anführungszeichen, Backslash, Leerraum, <, >.
@@ -407,6 +480,7 @@ export function buildZones(country, rawText, opts = {}) {
   if (country === 'se') throw new Error('se braucht ein Verzeichnis: buildZonesFromDir');
   if (country === 'be') return buildBeZones(JSON.parse(text), opts);
   if (country === 'nl') return buildNlZones(JSON.parse(text), opts);
+  if (country === 'ro') return buildRoZones(JSON.parse(text), opts);
   let zones = toZones(country, JSON.parse(text));
   if (country === 'no') zones = zones.filter(z => !isTemporary(z));
   return finish(country, zones, opts);
@@ -419,7 +493,7 @@ function main(argv) {
     return;
   }
   if (!country || !inFile || !outFile) {
-    console.error('Aufruf: build-eu-zones.mjs <lu|no|ee|be|se|nl> <eingabe> <ausgabe.json> [--min N] | nl-link <seite.html>');
+    console.error('Aufruf: build-eu-zones.mjs <lu|no|ee|be|se|nl|ro> <eingabe> <ausgabe.json> [--min N] | nl-link <seite.html>');
     process.exit(2);
   }
   const i = rest.indexOf('--min');
@@ -432,6 +506,11 @@ function main(argv) {
   writeFileSync(outFile.replace(/\.json$/, '') + '.version',
     createHash('sha256').update(body).digest('hex') + '\n');
   console.log(`${country}: ${zones.length} Zonen → ${outFile} (${Math.round(body.length / 1024)} KB)`);
+  if (country === 'ro') {
+    const n = {};
+    for (const z of zones) n[z.extendedProperties.group] = (n[z.extendedProperties.group] || 0) + 1;
+    console.log('ro Gruppen: ' + ['ctr', 'notam', 'restricted', 'noaccess'].map(k => `${k} ${n[k] || 0}`).join(', '));
+  }
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {

@@ -597,3 +597,77 @@ test('NL: CLI nl-link und nl', () => {
   assert.equal(JSON.parse(readFileSync(out, 'utf8')).length, 11);
   assert.ok(existsSync(join(dir, 'out.version')));
 });
+
+// ───────────── Rumänien (ROMATSA) ─────────────
+const roPoly = [[[26.1, 44.4], [26.2, 44.4], [26.2, 44.5], [26.1, 44.4]]];
+const roFeat = (over = {}) => ({ type: 'Feature', properties: { zone_id: 'RZ 1001', lower_lim: 'GND', upper_lim: '300 FT AGL',
+  contact: 'x', status: 'RESTRICTED', ...over }, geometry: { type: 'Polygon', coordinates: roPoly } });
+const roBuild = (feats, opts = { min: 1 }) => buildZones('ro', JSON.stringify({ type: 'FeatureCollection', features: feats }), opts);
+const roOne = over => roBuild([roFeat(over)])[0];
+
+test('RO: Gruppenregel, Groß-/Kleinschreibung, Reihenfolge, Texte', () => {
+  const z = roBuild([
+    roFeat({ zone_id: 'RZ 1', contact: 'tower@ROMATSA.RO' }),
+    roFeat({ zone_id: 'RZ 2', contact: 'Activated By NOTAM, call x' }),
+    roFeat({ zone_id: 'RZ 3', contact: '  no access for all' }),
+    roFeat({ zone_id: 'RZ 4', contact: 'someone@example.com' }),
+  ]);
+  const g = Object.fromEntries(z.map(x => [x.name, x]));
+  assert.equal(g['RZ 1'].extendedProperties.group, 'ctr');
+  assert.equal(g['RZ 1'].restriction, 'REQ_AUTHORISATION');
+  assert.equal(g['RZ 1'].message, 'Airport control zone. A flight needs prior approval from the tower: tower@ROMATSA.RO');
+  assert.equal(g['RZ 2'].extendedProperties.group, 'notam');
+  assert.equal(g['RZ 2'].restriction, 'CONDITIONAL');
+  assert.equal(g['RZ 2'].message, 'Military zone. Approval is needed only while the zone is activated by NOTAM. Contact: Activated By NOTAM, call x');
+  assert.equal(g['RZ 3'].extendedProperties.group, 'noaccess');
+  assert.equal(g['RZ 3'].restriction, 'PROHIBITED');
+  assert.equal(g['RZ 3'].message, 'No access. no access for all');
+  assert.equal(g['RZ 4'].extendedProperties.group, 'restricted');
+  assert.equal(g['RZ 4'].message, 'Restricted zone. A flight needs prior approval from: someone@example.com');
+  assert.deepEqual(z.map(x => x.restriction), ['REQ_AUTHORISATION', 'CONDITIONAL', 'PROHIBITED', 'PROHIBITED']);
+  assert.ok(!/notification/i.test(z.map(x => x.message).join(' ')));
+});
+
+test('RO: Kennung, Name, Behörde, Kontakt-Leerraum, leerer Kontakt', () => {
+  const z = roOne({ contact: 'a\r\n  b' });
+  assert.equal(z.identifier, 'RO-RZ1001');
+  assert.equal(z.name, 'RZ 1001');
+  assert.equal(z.country, 'ROU');
+  assert.equal(z.type, 'COMMON');
+  assert.deepEqual(z.zoneAuthority, [{ name: 'ROMATSA', siteURL: 'https://flightplan.romatsa.ro/init/drones' }]);
+  assert.equal(z.extendedProperties.contact, 'a b');
+  assert.equal(z.extendedProperties.lowerText, 'GND');
+  assert.equal(z.extendedProperties.upperText, '300 FT AGL');
+  const n = roOne({ contact: null });
+  assert.equal(n.extendedProperties.group, 'restricted');
+  assert.equal(n.message, 'Restricted zone. A flight needs prior approval.');
+});
+
+test('RO: Höhentabelle', () => {
+  const up = u => roOne({ upper_lim: u }).geometry[0];
+  const lo = l => roOne({ lower_lim: l }).geometry[0];
+  let g = roOne({ lower_lim: 'GND', upper_lim: '120 m AGL' }).geometry[0];
+  assert.deepEqual([g.lowerLimit, g.lowerVerticalReference, g.upperLimit, g.upperVerticalReference, g.uomDimensions], [0, 'AGL', 120, 'AGL', 'M']);
+  g = up('120M AGL'); assert.deepEqual([g.upperLimit, g.upperVerticalReference, g.uomDimensions], [120, 'AGL', 'M']);
+  g = up('300 FT AGL'); assert.deepEqual([g.upperLimit, g.upperVerticalReference, g.uomDimensions], [300, 'AGL', 'FT']);
+  g = up('1500 FT AMSL'); assert.deepEqual([g.upperLimit, g.upperVerticalReference], [1500, 'AMSL']);
+  g = up('2000 FT STD'); assert.deepEqual([g.upperLimit, g.upperVerticalReference], [2000, 'AMSL']);
+  g = up('2500 FT QNH'); assert.deepEqual([g.upperLimit, g.upperVerticalReference], [2500, 'AMSL']);
+  g = up('FL65'); assert.deepEqual([g.upperLimit, g.upperVerticalReference, g.uomDimensions], [6500, 'AMSL', 'FT']);
+  g = up('3000ft'); assert.deepEqual([g.upperLimit, g.upperVerticalReference, g.uomDimensions], [3000, 'AMSL', 'FT']);
+  g = lo('500 ft amsl'); assert.deepEqual([g.lowerLimit, g.lowerVerticalReference], [500, 'AMSL']);
+  g = up('BY NOTAM');
+  assert.ok(!('upperLimit' in g) && !('upperVerticalReference' in g));
+  assert.equal(roBuild([roFeat({ upper_lim: 'BY NOTAM' })]).length, 1);
+});
+
+test('RO: Abbrüche', () => {
+  assert.throws(() => roOne({ lower_lim: 'BY NOTAM' }), /ro: unbekannte Höhenangabe/);
+  assert.throws(() => roOne({ upper_lim: '12 km' }), /ro: unbekannte Höhenangabe/);
+  assert.throws(() => roOne({ status: 'OPEN' }), /ro/);
+  const mp = roFeat(); mp.geometry = { type: 'MultiPolygon', coordinates: [roPoly] };
+  assert.throws(() => roBuild([mp]), /ro/);
+  assert.throws(() => roOne({ zone_id: 'XY 5' }), /ro/);
+  assert.throws(() => roBuild([roFeat({ zone_id: 'RZ 1001' }), roFeat({ zone_id: 'RZ1001' })]), /nicht eindeutig/);
+  assert.throws(() => roBuild([roFeat(), roFeat({ zone_id: 'RZ 2' }), roFeat({ zone_id: 'RZ 3' })], {}), /zu wenige/);
+});
