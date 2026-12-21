@@ -3532,6 +3532,7 @@
         if (host.includes('skycheck-ee') || host.endsWith('skycheck.ee')) return 'ee';
         if (host.includes('skycheck-se') || host.endsWith('skycheck.se')) return 'se';
         if (host.includes('skycheck-be') || host.endsWith('skycheck.be')) return 'be';
+        if (host.includes('skycheck-ro') || host.endsWith('skycheck.ro')) return 'ro';
         return 'de';
       } catch (_) { return 'de'; }
     })();
@@ -3672,6 +3673,12 @@
         zoneInactive: 'derzeit inaktiv',
         nfzStarts: t => `Beginnt erst ${t}. Zeitangaben in UTC.`, nfzEnded: t => `Endete ${t}. Zeitangaben in UTC.`, nfzUntil: t => `Gilt bis ${t}. Zeitangaben in UTC.`,
         eeStaleHint: 'Kurzzeitige Sperrgebiete können bis zu 7 Tage alt sein — aktuelle Lage auf utm.eans.ee prüfen.',
+        roCtr: c => c ? `Flughafen-Kontrollzone. Ein Flug braucht vorab die Genehmigung des Towers: ${c}` : 'Flughafen-Kontrollzone. Ein Flug braucht vorab die Genehmigung des Towers.',
+        roNotam: c => c ? `Militärzone. Eine Genehmigung ist nur nötig, solange die Zone per NOTAM aktiviert ist. Kontakt: ${c}` : 'Militärzone. Eine Genehmigung ist nur nötig, solange die Zone per NOTAM aktiviert ist.',
+        roRestricted: c => c ? `Beschränkungsgebiet. Ein Flug braucht vorab die Genehmigung von: ${c}` : 'Beschränkungsgebiet. Ein Flug braucht vorab eine Genehmigung.',
+        roNoAccess: c => c ? `Kein Zutritt. ${c}` : 'Kein Zutritt.',
+        roCtrReason: 'Flughafen-Kontrollzone — Genehmigung des Towers nötig', roNotamReason: 'Militärzone — nur bei NOTAM-Aktivierung gesperrt',
+        roNotice: 'Jede Zone braucht vorab die Genehmigung der dort genannten Stelle (AACR). Die Zonendaten können bis zu 7 Tage alt sein; ROMATSA nennt keine Nachnutzungslizenz. Maßgeblich ist die ROMATSA-Karte.',
         beNotice: 'Quelle: Droneguide (skeyes, im Auftrag der BCAA). SkyCheck ist keine offizielle Anwendung der BCAA oder belgischer Behörden. Maßgeblich sind allein die amtlichen Kanäle (Droneguide, AIP/NOTAM, CIS). Die Verantwortung für die Einhaltung der Vorschriften bleibt beim Fernpiloten und beim UAS-Betreiber.',
         beNoticeShort: 'Keine offizielle Anwendung der BCAA — Hinweise unter der Zonenliste.',
         zoneDataUnavailable: 'Zonendaten nicht verfügbar — Luftraum nicht geprüft',
@@ -3880,6 +3887,12 @@
         zoneInactive: 'currently inactive',
         nfzStarts: t => `Not yet active — starts ${t}. Times in UTC.`, nfzEnded: t => `Ended ${t}. Times in UTC.`, nfzUntil: t => `Active until ${t}. Times in UTC.`,
         eeStaleHint: 'Short-term restricted areas may be up to 7 days old — check utm.eans.ee for the current situation.',
+        roCtr: c => c ? `Airport control zone. A flight needs prior approval from the tower: ${c}` : 'Airport control zone. A flight needs prior approval from the tower.',
+        roNotam: c => c ? `Military zone. Approval is needed only while the zone is activated by NOTAM. Contact: ${c}` : 'Military zone. Approval is needed only while the zone is activated by NOTAM.',
+        roRestricted: c => c ? `Restricted zone. A flight needs prior approval from: ${c}` : 'Restricted zone. A flight needs prior approval.',
+        roNoAccess: c => c ? `No access. ${c}` : 'No access.',
+        roCtrReason: 'Airport control zone — tower approval needed', roNotamReason: 'Military zone — closed only when activated by NOTAM',
+        roNotice: 'Every zone needs prior approval from the body named in it (AACR). Zone data can be up to 7 days old; ROMATSA states no reuse licence. The ROMATSA map is authoritative.',
         beNotice: 'Source: Droneguide (skeyes, on behalf of the BCAA). SkyCheck is not an official application of the BCAA or the Belgian authorities. Only the official channels (Droneguide, AIP/NOTAM, CIS) are authoritative. Responsibility for regulatory compliance remains with the remote pilot and the UAS operator.',
         beNoticeShort: 'Not an official BCAA application — see the notice below the zone list.',
         zoneDataUnavailable: 'Zone data unavailable — airspace not checked',
@@ -4080,6 +4093,12 @@
         zoneInactive: 'actuellement inactive',
         nfzStarts: t => `Pas encore active — débute ${t}. Heures en UTC.`, nfzEnded: t => `Terminée le ${t}. Heures en UTC.`, nfzUntil: t => `Active jusqu'au ${t}. Heures en UTC.`,
         eeStaleHint: 'Les zones temporaires peuvent dater de 7 jours — vérifiez la situation actuelle sur utm.eans.ee.',
+        roCtr: c => c ? `Zone de contrôle d’aérodrome. Un vol exige l’autorisation préalable de la tour : ${c}` : 'Zone de contrôle d’aérodrome. Un vol exige l’autorisation préalable de la tour.',
+        roNotam: c => c ? `Zone militaire. Une autorisation n’est requise que lorsque la zone est activée par NOTAM. Contact : ${c}` : 'Zone militaire. Une autorisation n’est requise que lorsque la zone est activée par NOTAM.',
+        roRestricted: c => c ? `Zone réglementée. Un vol exige l’autorisation préalable de : ${c}` : 'Zone réglementée. Un vol exige une autorisation préalable.',
+        roNoAccess: c => c ? `Accès interdit. ${c}` : 'Accès interdit.',
+        roCtrReason: 'Zone de contrôle d’aérodrome — autorisation de la tour requise', roNotamReason: 'Zone militaire — fermée uniquement lorsqu’activée par NOTAM',
+        roNotice: 'Chaque zone exige l’autorisation préalable de l’organisme qui y est nommé (AACR). Les données de zones peuvent dater de 7 jours ; ROMATSA n’indique aucune licence de réutilisation. La carte ROMATSA fait foi.',
         beNotice: 'Source : Droneguide (skeyes, pour le compte de la BCAA). SkyCheck n\'est pas une application officielle de la BCAA ni des autorités belges. Seuls les canaux officiels (Droneguide, AIP/NOTAM, CIS) font foi. Le respect de la réglementation reste de la responsabilité du télépilote et de l\'exploitant d\'UAS.',
         beNoticeShort: 'Application non officielle de la BCAA — voir la mention sous la liste des zones.',
         zoneDataUnavailable: 'Données de zones indisponibles — espace aérien non vérifié',
@@ -4288,6 +4307,12 @@
         zoneInactive: 'actualmente inactiva',
         nfzStarts: t => `Aún no activa — comienza ${t}. Horas en UTC.`, nfzEnded: t => `Finalizó el ${t}. Horas en UTC.`, nfzUntil: t => `Activa hasta ${t}. Horas en UTC.`,
         eeStaleHint: 'Las zonas temporales pueden tener hasta 7 días — consulte la situación actual en utm.eans.ee.',
+        roCtr: c => c ? `Zona de control de aeropuerto. Un vuelo requiere la autorización previa de la torre: ${c}` : 'Zona de control de aeropuerto. Un vuelo requiere la autorización previa de la torre.',
+        roNotam: c => c ? `Zona militar. Solo se necesita autorización mientras la zona esté activada por NOTAM. Contacto: ${c}` : 'Zona militar. Solo se necesita autorización mientras la zona esté activada por NOTAM.',
+        roRestricted: c => c ? `Zona restringida. Un vuelo requiere la autorización previa de: ${c}` : 'Zona restringida. Un vuelo requiere autorización previa.',
+        roNoAccess: c => c ? `Acceso prohibido. ${c}` : 'Acceso prohibido.',
+        roCtrReason: 'Zona de control de aeropuerto — se requiere autorización de la torre', roNotamReason: 'Zona militar — cerrada solo si está activada por NOTAM',
+        roNotice: 'Cada zona requiere la autorización previa del organismo que se indica en ella (AACR). Los datos de zonas pueden tener hasta 7 días; ROMATSA no indica ninguna licencia de reutilización. Prevalece el mapa de ROMATSA.',
         beNotice: 'Fuente: Droneguide (skeyes, por cuenta de la BCAA). SkyCheck no es una aplicación oficial de la BCAA ni de las autoridades belgas. Solo los canales oficiales (Droneguide, AIP/NOTAM, CIS) son vinculantes. La responsabilidad del cumplimiento normativo sigue siendo del piloto a distancia y del operador de UAS.',
         beNoticeShort: 'No es una aplicación oficial de la BCAA — véase el aviso bajo la lista de zonas.',
         zoneDataUnavailable: 'Datos de zonas no disponibles — espacio aéreo no comprobado',
@@ -4496,6 +4521,12 @@
         zoneInactive: 'obecnie nieaktywna',
         nfzStarts: t => `Jeszcze nieaktywna — start ${t}. Czas w UTC.`, nfzEnded: t => `Zakończona ${t}. Czas w UTC.`, nfzUntil: t => `Aktywna do ${t}. Czas w UTC.`,
         eeStaleHint: 'Strefy tymczasowe mogą mieć do 7 dni — sprawdź aktualną sytuację na utm.eans.ee.',
+        roCtr: c => c ? `Strefa kontrolowana lotniska. Lot wymaga uprzedniej zgody wieży: ${c}` : 'Strefa kontrolowana lotniska. Lot wymaga uprzedniej zgody wieży.',
+        roNotam: c => c ? `Strefa wojskowa. Zgoda jest potrzebna tylko wtedy, gdy strefa jest aktywowana przez NOTAM. Kontakt: ${c}` : 'Strefa wojskowa. Zgoda jest potrzebna tylko wtedy, gdy strefa jest aktywowana przez NOTAM.',
+        roRestricted: c => c ? `Strefa ograniczona. Lot wymaga uprzedniej zgody: ${c}` : 'Strefa ograniczona. Lot wymaga uprzedniej zgody.',
+        roNoAccess: c => c ? `Zakaz wstępu. ${c}` : 'Zakaz wstępu.',
+        roCtrReason: 'Strefa kontrolowana lotniska — wymagana zgoda wieży', roNotamReason: 'Strefa wojskowa — zamknięta tylko po aktywacji przez NOTAM',
+        roNotice: 'Każda strefa wymaga uprzedniej zgody wskazanego w niej organu (AACR). Dane stref mogą mieć do 7 dni; ROMATSA nie podaje licencji na ponowne wykorzystanie. Wiążąca jest mapa ROMATSA.',
         beNotice: 'Źródło: Droneguide (skeyes, w imieniu BCAA). SkyCheck nie jest oficjalną aplikacją BCAA ani władz belgijskich. Wiążące są wyłącznie oficjalne kanały (Droneguide, AIP/NOTAM, CIS). Odpowiedzialność za zgodność z przepisami spoczywa na pilocie bezzałogowego statku powietrznego i operatorze UAS.',
         beNoticeShort: 'Nieoficjalna aplikacja BCAA — zob. informację pod listą stref.',
         zoneDataUnavailable: 'Dane stref niedostępne — przestrzeń nie została sprawdzona',
@@ -4586,7 +4617,7 @@
       }
     };
     // Standard-UI-Sprache pro Land (nur beim Erstbesuch; eine gespeicherte Wahl hat Vorrang).
-    const COUNTRY_DEFAULT_LANG = { de: 'de', fr: 'fr', at: 'de', ch: 'de', es: 'es', dk: 'en', ie: 'en', nl: 'en', pt: 'en', lu: 'en', no: 'en', ee: 'en', se: 'en', be: 'en' };
+    const COUNTRY_DEFAULT_LANG = { de: 'de', fr: 'fr', at: 'de', ch: 'de', es: 'es', dk: 'en', ie: 'en', nl: 'en', pt: 'en', lu: 'en', no: 'en', ee: 'en', se: 'en', be: 'en', ro: 'en' };
     // Adressvorschlag: bekanntes Wahrzeichen der jeweiligen Hauptstadt (sprachneutrale Eigennamen).
     const COUNTRY_LANDMARK = {
       de: 'Brandenburger Tor, Berlin',
@@ -4603,6 +4634,7 @@
       ee: 'Raekoja plats, Tallinn',
       se: 'Stadshuset, Stockholm',
       be: 'Grand-Place, Bruxelles',
+      ro: 'Palatul Parlamentului, București',
     };
     // Sprachabhängiges „z. B."-Präfix für den Platzhalter.
     const SEARCH_PREFIX = { de: 'z. B. ', en: 'e.g. ', fr: 'ex. ', es: 'p. ej. ', pl: 'np. ' };
@@ -4623,12 +4655,13 @@
       ee: '21.5,57.4,28.3,59.8',
       se: '10.5,55.2,24.3,69.1',
       be: '2.5,49.4,6.5,51.6',
+      ro: '20.2,43.5,29.8,48.3',
     };
     // Photon unterstützt nur de/en/fr/it — sonst Fallback auf en.
     const _photonLang = () => (({ de: 'de', en: 'en', fr: 'fr', it: 'it' })[LANG] || 'en');
     // ISO-Ländercode pro Land — für exakten Photon-`countrycode`-Filter (die Bbox überlappt
     // an Grenzen leicht mit Nachbarländern; der Code entfernt diese Fremdtreffer).
-    const COUNTRY_CC = { de: 'DE', fr: 'FR', at: 'AT', ch: 'CH', es: 'ES', dk: 'DK', ie: 'IE', nl: 'NL', pt: 'PT', lu: 'LU', no: 'NO', ee: 'EE', se: 'SE', be: 'BE' };
+    const COUNTRY_CC = { de: 'DE', fr: 'FR', at: 'AT', ch: 'CH', es: 'ES', dk: 'DK', ie: 'IE', nl: 'NL', pt: 'PT', lu: 'LU', no: 'NO', ee: 'EE', se: 'SE', be: 'BE', ro: 'RO' };
     function searchPlaceholder() {
       return (SEARCH_PREFIX[LANG] || SEARCH_PREFIX.de) + (COUNTRY_LANDMARK[COUNTRY] || COUNTRY_LANDMARK.de);
     }
@@ -4655,6 +4688,7 @@
       ee: { de: 'Estland',     en: 'Estonia',     fr: 'Estonie',  es: 'Estonia',  pl: 'Estonia' },
       se: { de: 'Schweden',    en: 'Sweden',      fr: 'Suède',    es: 'Suecia',   pl: 'Szwecja' },
       be: { de: 'Belgien',     en: 'Belgium',     fr: 'Belgique', es: 'Bélgica',  pl: 'Belgia' },
+      ro: { de: 'Rumänien',    en: 'Romania',     fr: 'Roumanie', es: 'Rumanía',  pl: 'Rumunia' },
     };
     function _country() {
       const t = COUNTRY_NAMES[COUNTRY] || COUNTRY_NAMES.de;
@@ -4681,6 +4715,7 @@
       ee: [{ label: 'EANS', url: 'https://utm.eans.ee/' }],
       se: [{ label: 'LFV / Transportstyrelsen (CC BY 4.0)', url: 'https://dronechart.lfv.se/' }, { label: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' }],
       be: [{ label: 'BCAA / skeyes Droneguide', url: 'https://map.droneguide.be/' }],
+      ro: [{ label: 'ROMATSA', url: 'https://flightplan.romatsa.ro/init/drones' }],
     };
     // Reihenfolge der Länder-Varianten in der Landing-Kachel „SkyCheck in anderen Ländern".
     const COUNTRY_VARIANTS = [
@@ -4688,10 +4723,10 @@
       { c: 'ch', flag: '🇨🇭' }, { c: 'es', flag: '🇪🇸' }, { c: 'dk', flag: '🇩🇰' }, { c: 'ie', flag: '🇮🇪' },
       { c: 'nl', flag: '🇳🇱' }, { c: 'pt', flag: '🇵🇹' },
       { c: 'lu', flag: '🇱🇺' }, { c: 'no', flag: '🇳🇴' }, { c: 'ee', flag: '🇪🇪' },
-      { c: 'se', flag: '🇸🇪' }, { c: 'be', flag: '🇧🇪' },
+      { c: 'se', flag: '🇸🇪' }, { c: 'be', flag: '🇧🇪' }, { c: 'ro', flag: '🇷🇴' },
     ];
     // Quellenangabe in der Leaflet-Attribution der Karten (feste, vertrauenswürdige Texte — keine Remote-Daten).
-    const ZONE_ATTRIBUTION = { lu: '© DAC Luxembourg (CC0)', no: 'Kilde: Luftfartstilsynet / dronesoner.no (NLOD)', ee: '© EANS', se: '© LFV / Transportstyrelsen, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted', be: '© BCAA / skeyes (Droneguide)', nl: '© Ministerie van Infrastructuur en Waterstaat (CC0)' };
+    const ZONE_ATTRIBUTION = { lu: '© DAC Luxembourg (CC0)', no: 'Kilde: Luftfartstilsynet / dronesoner.no (NLOD)', ee: '© EANS', se: '© LFV / Transportstyrelsen, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted', be: '© BCAA / skeyes (Droneguide)', nl: '© Ministerie van Infrastructuur en Waterstaat (CC0)', ro: '© ROMATSA' };
     function renderZoneSources() {
       const links = (COUNTRY_ZONE_SOURCES[COUNTRY] || COUNTRY_ZONE_SOURCES.de)
         .map(s => `<a href="${s.url}" target="_blank" rel="noopener" class="l-src">${escapeHtml(s.label)}</a>`).join('');
@@ -7580,7 +7615,7 @@
     // Snapshots data/uas-zones-<cc>.json). Gleiche Zonenform wie AT; Name kommt aus `name`
     // (message ist hier ein Langtext), NO_RESTRICTION-Zonen sind gewöhnliche blaue Zonen
     // (gelbe Ampel). Lokale Vorschau ohne Function liest die Datei direkt.
-    const ED269_COUNTRIES = { lu: 1, no: 1, ee: 1, se: 1, be: 1, nl: 1 };
+    const ED269_COUNTRIES = { lu: 1, no: 1, ee: 1, se: 1, be: 1, nl: 1, ro: 1 };
     let ed269LocalEntriesPromise = null;
 
     function _pointInRing(lat, lon, ring) {
@@ -7655,6 +7690,9 @@
       const authority = (Array.isArray(feature.zoneAuthority) && feature.zoneAuthority[0]) || {};
       const messages = feature.extendedProperties?.localizedMessages || [];
       const find = code => messages.find(item => String(item.language || '').toLowerCase().startsWith(code))?.message;
+      const ext = feature.extendedProperties || {};
+      if (ext.group) zone.group = String(ext.group);
+      if (ext.contact) zone.contact = String(ext.contact);
       zone.legal = authority.name || '—';
       zone.legalUrl = /^https?:\/\//i.test(authority.siteURL || '') ? authority.siteURL : '';
       // Ohne Beschreibung dient der lesbare Zonenart-Code (Belgien: CIV_HELISTRIP → CIV HELISTRIP).
@@ -7686,8 +7724,13 @@
 
     // Overlay-Fallback Niederlande: Volumen mit Untergrenze ab 120 m weglassen (wie lowerLimitM der Function:
     // Rundung in Metern, FT → × 0,3048, fehlende Untergrenze = 0); ohne Restvolumen entfällt die Zone.
+    // Rumänien: nur Volumen ab Boden (Untergrenze 0, AGL) — wie die Function.
     // Andere Länder: Feature unverändert.
     function ed269OverlayFeature(feature) {
+      if (COUNTRY === 'ro') {
+        const ground = (feature.geometry || []).filter(v => Number(v.lowerLimit) === 0 && v.lowerVerticalReference === 'AGL');
+        return ground.length ? Object.assign({}, feature, { geometry: ground }) : null;
+      }
       if (COUNTRY !== 'nl') return feature;
       const volumes = (feature.geometry || []).filter(v => {
         const lower = Number(v.lowerLimit) || 0;
@@ -7742,7 +7785,7 @@
     // weiterhin nur Detailliste + Flugstatus. Promise wird gecacht (kein Doppel-Fetch).
     // Flächiges „alle Zonen"-Overlay (AT-Datei, DK/IE-ArcGIS) — einmal geladen, Promise gecacht.
     const _overlayPromise = {};
-    const OVERLAY_ALL = { at: 1, dk: 1, ie: 1, nl: 1, pt: 1, lu: 1, no: 1, ee: 1, se: 1, be: 1 };   // Länder mit flächigem Client-Vektor-Overlay
+    const OVERLAY_ALL = { at: 1, dk: 1, ie: 1, nl: 1, pt: 1, lu: 1, no: 1, ee: 1, se: 1, be: 1, ro: 1 };   // Länder mit flächigem Client-Vektor-Overlay
     function ensureAllZones() {
       if (_overlayPromise[COUNTRY]) return _overlayPromise[COUNTRY];
       let p;
@@ -8435,6 +8478,16 @@
       return lastZoneStatus?.pending ? pendingZoneStatus() : evalZoneStatus(lastZones);
     }
 
+    // Rumänien: Text je Zonengruppe (ctr/notam/restricted/noaccess) aus den i18n-Schlüsseln; reiner Text, unmaskiert.
+    function roZoneText(zone) {
+      const g = zone && zone.group;
+      const key = ({ ctr: 'roCtr', notam: 'roNotam', restricted: 'roRestricted', noaccess: 'roNoAccess' })[g];
+      if (!key) return { desc: '', reason: '' };
+      const contact = String(zone.contact || '').trim();
+      const reasonKey = g === 'ctr' ? 'roCtrReason' : g === 'notam' ? 'roNotamReason' : '';
+      return { desc: _t(key)(contact), reason: reasonKey ? _t(reasonKey) : '' };
+    }
+
     function evalZoneStatus(zones) {
       if (!zones || zones.length === 0) return { lvl: 'go', reasons: [] };
       const reasons = [], nogoReasons = [], front = []; let lvl = 'go';
@@ -8455,6 +8508,9 @@
           // Zonenname ist Fremddaten-Text und landet in innerHTML (renderStatus) → hier escapen;
           // andere Gründe sind i18n-Strings (dürfen Entities enthalten) und bleiben unverändert.
           msg = escapeHtml(z.name || _t('zoneRestrict')) + ' · ' + _t('zoneInactive');
+        } else if (z.group === 'ctr' || z.group === 'notam') {
+          // Rumänien: Flughafen-Kontrollzone / Militärzone nur bei NOTAM — gelb mit Grund und Kennung.
+          msg = roZoneText(z).reason + ' · ' + escapeHtml(z.name || _t('zoneRestrict'));
         } else if (isCtrZone(z)) {
           const f = z.ctrFlight;
           if (z.zoneNum === 1) {
@@ -9059,7 +9115,7 @@
 
       $('zones-body').innerHTML = unavailHtml + (cnt === 0
         ? ''
-        : real.map(z => `<div class="z-item">
+        : real.map(z => ({ ...z, desc: (z.group && !z.inactive) ? roZoneText(z).desc : z.desc })).map(z => `<div class="z-item">
         <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.4rem;">
           <div style="background:${safeHexColor(z.color, '#64748b')}; width:10px; height:10px; border-radius:50%; flex-shrink:0;"></div>
           <div class="z-name">${z.notam ? `<span class="z-notam">${escapeHtml(_t('notamBadge'))}</span>` : ''}${escapeHtml(z.name)}</div>
@@ -9496,9 +9552,11 @@
         ? `<div class="ms-notam-hint">${escapeHtml(_t('notamHint'))}</div>` : '';
       const eeHintHtml = COUNTRY === 'ee'
         ? `<div class="ms-notam-hint">${escapeHtml(_t('eeStaleHint'))}</div>` : '';
+      const roNoticeHtml = COUNTRY === 'ro'
+        ? `<div class="ms-notam-hint">${escapeHtml(_t('roNotice'))}</div>` : '';
       const beNoticeHtml = COUNTRY === 'be'
         ? `<div class="ms-notam-hint">${escapeHtml(_t('beNoticeShort'))}</div>` : '';
-      el.innerHTML = `<div class="ms-zone-list">${zoneHtml}${beNoticeHtml}${notamHintHtml}${eeHintHtml}${targetEl ? '' : webcamsHintHtml()}</div>
+      el.innerHTML = `<div class="ms-zone-list">${zoneHtml}${beNoticeHtml}${notamHintHtml}${eeHintHtml}${roNoticeHtml}${targetEl ? '' : webcamsHintHtml()}</div>
         <details class="ms-more"${expanded ? ' open' : ''}>
           <summary>${_t('mapMoreDetails')}</summary>
           <div class="ms-more-body">${detailHtml}</div>
