@@ -372,9 +372,9 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 
 ---
 
-## 8. Luftraumzonen Luxemburg, Norwegen, Estland, Schweden, Belgien, Niederlande, Rumänien — `zones-ed269` (SkyCheck-Netlify-Function)
+## 8. Luftraumzonen Luxemburg, Norwegen, Estland, Schweden, Belgien, Niederlande, Rumänien, Finnland — `zones-ed269` (SkyCheck-Netlify-Function)
 
-**Zweck:** Amtliche UAS-Geozonen (EU-Format ED-269) für **Luxemburg** (`lu`), **Norwegen** (`no`), **Estland** (`ee`), **Schweden** (`se`), **Belgien** (`be`) die **Niederlande** (`nl`) und **Rumänien** (`ro`). Die Function liest die Snapshots `data/uas-zones-<cc>.json`, die wöchentlich per GitHub Action aktualisiert werden (Quellen: DAC Luxemburg CC0, Luftfartstilsynet / dronesoner.no NLOD 2.0, EANS, LFV / Transportstyrelsen CC BY 4.0, BCAA / skeyes Droneguide ohne vom Herausgeber angegebene Lizenz, Ministerie van Infrastructuur en Waterstaat CC0). Snapshot-Größen: LU 43, NO 1390, EE 241, SE 390, BE 582 (Stand 2026-10-09), NL 761 (Stand 2026-11-26), RO 1272 (Datei Stand 2026-12-09) Zonen. Die Client-App nennt die Quelle des jeweiligen Landes in der Leaflet-Attribution der Haupt- und der Alarmkarte (`ZONE_ATTRIBUTION`); bei Schweden mit Link auf CC BY 4.0 und dem Vermerk „adapted“.
+**Zweck:** Amtliche UAS-Geozonen (EU-Format ED-269) für **Luxemburg** (`lu`), **Norwegen** (`no`), **Estland** (`ee`), **Schweden** (`se`), **Belgien** (`be`) die **Niederlande** (`nl`), **Rumänien** (`ro`) und **Finnland** (`fi`). Die Function liest die Snapshots `data/uas-zones-<cc>.json`, die wöchentlich per GitHub Action aktualisiert werden (Quellen: DAC Luxemburg CC0, Luftfartstilsynet / dronesoner.no NLOD 2.0, EANS, LFV / Transportstyrelsen CC BY 4.0, BCAA / skeyes Droneguide ohne vom Herausgeber angegebene Lizenz, Ministerie van Infrastructuur en Waterstaat CC0, Traficom ohne vom Herausgeber genannte Lizenz). Snapshot-Größen: LU 43, NO 1390, EE 241, SE 390, BE 582 (Stand 2026-10-09), NL 761 (Stand 2026-11-26), RO 1272 (Datei Stand 2026-12-09), FI 746 (Datei Stand 2026-12-21) Zonen. Die Client-App nennt die Quelle des jeweiligen Landes in der Leaflet-Attribution der Haupt- und der Alarmkarte (`ZONE_ATTRIBUTION`); bei Schweden mit Link auf CC BY 4.0 und dem Vermerk „adapted“.
 
 **Schweden:** sieben LFV-WFS-Layer (`mais:RSTA`, `DAIM_TOPO:RWY5K`, `mais:CTR`, `mais:ATZ`, `mais:TIZ`, `DAIM_TOPO:HKP1K`, `mais:DNGA`) plus die ED-318-Zonendatei der Transportstyrelsen (68 UAS-Zonen mit ihren Gültigkeitsfenstern). Einstufung: Restriktionsgebiete (ab Boden) = `PROHIBITED`, außer denen, die eine Genehmigung nur bei Bekanntgabe per NOTAM oder AIP SUP verlangen (14) = `REQ_AUTHORISATION`; 5-km-Flughafenbereiche = `REQ_AUTHORISATION`; Kontrollzonen, Verkehrs(informations)zonen, 1-km-Heliport-Bereiche und Gefahrengebiete = `CONDITIONAL`; die UAS-Zonen wie in der Datei angegeben.
 
@@ -384,6 +384,8 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 
 **Rumänien:** amtliche Zonendatei der Flugsicherung ROMATSA (`https://flightplan.romatsa.ro/init/drones`, Datei `zone_restrictionate_uav.json`, „Valid from 2026-04-30“, Stand der Datei 2026-12-09), erzeugt mit `scripts/build-eu-zones.mjs ro <in> <out>`. 1272 Zonen. Die Ampel richtet sich nach der Gruppe, die sich aus dem Kontaktfeld ergibt: Kontakt mit `@romatsa.ro` = Flughafen-Kontrollzone (36 Zonen, `REQ_AUTHORISATION`, gelb); Kontakt mit `activated by notam` = Militärzone nur bei NOTAM-Aktivierung (90 Zonen, `CONDITIONAL`, gelb); sonst Sperrzone (1146 Zonen, davon 1 „NO ACCESS“, `PROHIBITED`, rot). Höhen werden aus den amtlichen Schreibweisen gelesen (`GND`, `m AGL`, `FT`, `FL`, `BY NOTAM`); jede andere Schreibweise bricht den Bau ab. Im Kartenausschnitt werden nur Zonen mit Untergrenze 0 m AGL gezeichnet (`GROUND_ONLY_IN_OVERLAY`); die Punktabfrage nennt alle. ROMATSA nennt keine Nachnutzungslizenz; die Kartenattribution lautet „© ROMATSA“.
 
+**Finnland:** amtliche maschinenlesbare Datei der Verkehrsbehörde Traficom (Seite `https://www.traficom.fi/fi/miehittamaton-ilmailu/uas-ilmatilavyohykkeet-koneluettavassa-muodossa`, Datei `https://eservices.traficom.fi/Ilmatilasovellus/api/uas-reservations/json?lang=fi`, Titel „Finnish UASZoneVersion 2026-12-21“), erzeugt mit `scripts/build-eu-zones.mjs fi <in> <out>`. 746 Zonen. Ampel nach vier Gruppen (aus `restriction` und `reason`, als `extendedProperties.group` gespeichert): verbietende Zonen (`PROHIBITED`, 35, rot); beschränkende Zonen an sensiblen Orten (`REQ_AUTHORISATION` + `SENSITIVE`, 425, im Snapshot `PROHIBITED`, rot); beschränkende Zonen um Flugplätze und Heliports (`AIR_TRAFFIC`, 166, `REQ_AUTHORISATION`, gelb); erlaubende Zonen (`NO_RESTRICTION`, 120, ohne Einfluss auf die Ampel). Der amtliche finnische Text aus `exceptionPermit` steht als `extendedProperties.official`. Zonen mit Untergrenze ab 120 m werden im Overlay nicht gezeichnet (`HIDE_HIGH_IN_OVERLAY.fi`), die Punktabfrage nennt sie. Doppelte Kennungen bekommen `-2`, `-3` …; Abbruch bei unbekannter Kombination.
+
 **Basis-URL:** `/.netlify/functions/zones-ed269` (Same-Origin; Antwort mit `Access-Control-Allow-Origin: *` bei HTTP 200)
 
 **Kein API-Key erforderlich · kostenlos · Antwort im JSON-Format**
@@ -391,8 +393,8 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 ### Endpunkt
 
 ```
-GET /.netlify/functions/zones-ed269?country={lu|no|ee|se|be|nl}&lat={lat}&lon={lon}&radius={m}&lang={xx}
-GET /.netlify/functions/zones-ed269?country={lu|no|ee|se|be|nl}&all=1
+GET /.netlify/functions/zones-ed269?country={lu|no|ee|se|be|nl|ro|fi}&lat={lat}&lon={lon}&radius={m}&lang={xx}
+GET /.netlify/functions/zones-ed269?country={lu|no|ee|se|be|nl|ro|fi}&all=1
 ```
 
 **Parameter:**
@@ -737,12 +739,13 @@ Die Function liefert nur diese reduzierten, typgeprüften Felder (höchstens 50 
 | Open-Meteo Höhe | `api.open-meteo.com/v1/elevation`      | ✅   | –    | kostenlos |
 | Terrain-Kacheln (AWS) | `s3.amazonaws.com/elevation-tiles-prod/terrarium` | ✅   | –    | kostenlos |
 | DiPUL WFS       | `uas-betrieb.de/geoservices/dipul/wfs` | ✅   | –    | kostenlos |
-| zones-ed269 (LU/NO/EE/SE/BE/NL/RO) | `/.netlify/functions/zones-ed269` | ✅   | –    | eigene Function |
+| zones-ed269 (LU/NO/EE/SE/BE/NL/RO/FI) | `/.netlify/functions/zones-ed269` | ✅   | –    | eigene Function |
 | notam-no (NO)  | `/.netlify/functions/notam-no`         | ✅   | –    | eigene Function, nur auf Klick |
 | notam-se (SE)  | `/.netlify/functions/notam-se`         | ✅   | –    | eigene Function, nur auf Klick |
 | notam-be (BE)  | `/.netlify/functions/notam-be`         | ✅   | –    | eigene Function, nur auf Klick |
 | notam-ro (RO)  | `/.netlify/functions/notam-ro`         | ✅   | –    | eigene Function, bei jeder Zonenabfrage in Rumänien automatisch |
 | ROMATSA (RO)   | `flightplan.romatsa.ro/init/drones` (Zonendatei, nur Workflow) und `flightplan.romatsa.ro/init/geoserver/ows` (WFS, nur über `notam-ro`) | – | – | keine Nachnutzungslizenz genannt |
+| Traficom (FI) | `eservices.traficom.fi/Ilmatilasovellus/api/uas-reservations/json` (nur Wochen-Workflow) | – | – | keine Lizenz vom Herausgeber genannt; Snapshot bis zu 7 Tage alt möglich |
 | LFV GeoServer (SE) | `daim.lfv.se/geoserver/wfs` (nur über `notam-se` und den Wochen-Workflow), Zonendatei `dronechart.lfv.se/data/uas_zones_ED318.json` (nur Workflow) | ❌ | – | CC BY 4.0; Referenzkarte `dronechart.lfv.se` |
 | Droneguide (BE) | `map.droneguide.be/ows` (WFS; nur über `notam-be` und den Wochen-Workflow) | ❌ | – | Lizenz vom Herausgeber nicht angegeben; immer mit `cql_filter` |
 | geo.admin.ch (CH) | `api3.geo.admin.ch/rest/services/all/MapServer/identify` (Punktabfrage), `wms.geo.admin.ch` (Karten-Overlay) | ✅ | – | kostenlos |

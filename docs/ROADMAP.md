@@ -89,11 +89,11 @@ Offene Ideen und geplante Verbesserungen. Kein festes Datum; Priorität nach Bed
         bleibt beim Fernpiloten und UAS-Betreiber), die die App dauerhaft unter der Zonenliste zeigt.
         Snapshot 582 Zonen (ohne Zonen über 120 m AGL); NOTAM-Zonen und temporäre Flugverbotszonen
         live per Knopf über `notam-be`. **umgesetzt in v26.10.118.0**
-  - [ ] **Finnland** — Quelle gefunden, siehe „Neun weitere Länder“ unten (Stufe 1).
+  - [x] **Finnland** — Quelle gefunden, siehe „Neun weitere Länder“ unten (Stufe 1). erledigt mit v26.12.124.0.
 
 - [ ] **Neun weitere Länder gegenüber Hoverpoint (LI, FI, IS, BG, SI, GB, CZ, LV, SK) — Quellenrecherche 2026-12-21.**
-      Anlass: hoverpoint.info nennt „amtliche Geozonen aus 24 Ländern“; SkyCheck hat fünfzehn
-      (DE, FR, AT, CH, ES, DK, IE, NL, PT, LU, NO, EE, SE, BE, RO). Es fehlen neun. Hoverpoint nennt
+      Anlass: hoverpoint.info nennt „amtliche Geozonen aus 24 Ländern“; SkyCheck hat seit v26.12.124.0 sechzehn
+      (DE, FR, AT, CH, ES, DK, IE, NL, PT, LU, NO, EE, SE, BE, RO, FI). Es fehlen acht. Hoverpoint nennt
       seine Abruf-Adressen nicht; das EASA Common Repository enthält weiterhin nur PT, NL, DK, IE, ES
       (Dienstliste am 2026-12-21 abgerufen). Die Quellen unten stammen von den nationalen Stellen.
       „Abgerufen“ heißt: Adresse am 2026-12-21 selbst geöffnet und Inhalt gesehen. Reihenfolge =
@@ -108,7 +108,7 @@ Offene Ideen und geplante Verbesserungen. Kein festes Datum; Priorität nach Bed
         auf LI erweitern (Bounding-Box, Ländercode `LI` neben `CH`) oder eine Variante `skycheck-li`
         anlegen, die denselben Adapter nutzt; Rechtshinweis prüfen (in LI gilt Schweizer Luftfahrtrecht
         per Notenwechsel, laut Drittquelle — amtlichen Beleg vor dem Bau suchen). Aufwand: klein.
-  - [ ] **Finnland (skycheck-fi).** Traficom, Seite „UAS-ilmatilavyöhykkeet koneluettavassa muodossa“.
+  - [x] **Finnland (skycheck-fi).** erledigt mit v26.12.124.0. Traficom, Seite „UAS-ilmatilavyöhykkeet koneluettavassa muodossa“.
         Datei: `https://eservices.traficom.fi/Ilmatilasovellus/api/uas-reservations/json?lang=en`
         (abgerufen: 1,7 MB, Titel „Finnish UASZoneVersion 2026-12-21“, 746 Zonen, davon 591
         `REQ_AUTHORISATION`, 120 `NO_RESTRICTION`, 35 `PROHIBITED`; Aufbau wie ED-269:
@@ -214,3 +214,10 @@ Offene Ideen und geplante Verbesserungen. Kein festes Datum; Priorität nach Bed
 - [ ] **Rumänien: Tageszeiten und Höhen aus dem NOTAM-Text auswerten.** Bisher gelten NOTAM-Gebiete für ihr ganzes Zeitfenster (eher zu streng).
 - [ ] **Rumänien: rumänische Oberflächensprache.** Die Oberfläche ist für Rumänien bisher nur in den bestehenden Sprachen verfügbar.
 - [ ] **Rumänien: Regelseite.** Eine Erklärseite für Rumänien nach dem Muster der Niederlande-Regelseite fehlt noch.
+
+## Finnland (v26.12.124.0)
+
+- [ ] **Finnland: NOTAM-, R- und P-Gebiete.** Die Traficom-Datei enthält keine NOTAMs, militärischen Sperr- und Beschränkungsgebiete und keine Luftbild-Verbotszonen. Quelle ais.fi klären und, falls abrufbar, wie Norwegen, Schweden oder Rumänien live anbinden.
+- [ ] **Finnland: höhenabhängige Ampel für gestufte Flugplatz-Zonen.** Zone C gilt erst ab 50 m, erscheint aber gelb; eine Ampel nach Höhe würde das abbilden.
+- [ ] **Finnland: eigener Typtext statt „PROHIBITED“ bei sensiblen Orten.** Die Zonenliste nennt dort bisher „PROHIBITED“, obwohl die amtliche Einstufung „beschränkend“ ist.
+- [ ] **Finnland: Wochentags-Zeitpläne auswerten.** Die Zone C Utti existiert doppelt (Wochenende ab 50 m, werktags ab Boden); beide gelten bisher dauerhaft.
