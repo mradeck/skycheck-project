@@ -807,6 +807,159 @@ export function buildSiZones(files, opts = {}) {
   return [...zones.filter(z => z.restriction !== 'PROHIBITED'), ...zones.filter(z => z.restriction === 'PROHIBITED')];
 }
 
+// ───────────────────────── Slowakei (Dopravný úrad SR, KML) ─────────────────────────
+// Eingabe: die eine KML-Datei aus dem ZIP der Seite des Verkehrsamts. Gelesen wird ohne XML-Bibliothek (die Datei
+// nutzt ein ungebundenes xsi:-Präfix). Kontaktdaten nimmt die Datei nicht auf; E-Mail-Adressen würden trotzdem entfernt.
+const SK_PAGE = 'https://letectvo.nsat.sk/bezpilotne-letectvo/zemepisne-oblasti-uas/';
+const SK_AUTHORITY = [{ name: 'Dopravný úrad SR', siteURL: SK_PAGE }];
+const SK_RESTRICTION = { skProhibited: 'PROHIBITED', skSpecific: 'PROHIBITED', skHigh: 'CONDITIONAL', skConditional: 'CONDITIONAL' };
+const SK_TEXT = {
+  skProhibited: 'Prohibited UAS zone. Civil UAS flights are not allowed.',
+  skSpecific: 'Zone for the specific category only. Open category flights are not allowed.',
+  skHigh: 'Conditional UAS zone. It applies only from the lower limit shown.',
+  skConditional: 'Conditional UAS zone. The conditions are given in the official text.',
+};
+const SK_MAX_SKIPPED = 20;
+const SK_MAX_DUPES = 5;
+// Eng: nur der amtliche englische Satz, der die offene Kategorie eindeutig ausschließt; alles andere bleibt bedingt.
+const SK_SPECIFIC = /^civil uas operations are permitted only in the specific category(?: of uas)?\.?$/i;
+
+const skDecode = s => String(s)
+  .replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCodePoint(parseInt(h, 16)))
+  .replace(/&#(\d+);/g, (m, d) => String.fromCodePoint(Number(d)))
+  .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+// Blockgrenzen werden zu Zeilenumbrüchen, übrige Tags entfallen; danach Entities.
+const skText = html => skDecode(String(html).replace(/<\s*(?:br|\/div|\/p|\/td|\/tr)\b[^>]*>/gi, '\n').replace(/<[^>]*>/g, ''));
+const skOne = s => cleanText(String(s).replace(/\s+/g, ' '));
+
+function skRows(desc) {
+  const rows = {};
+  for (const r of desc.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
+    const tds = [...r[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map(m => m[1]);
+    if (tds.length !== 2) continue;
+    const label = skOne(skText(tds[0])).toLowerCase();
+    const key = /ozna[čc]enie|identification/.test(label) ? 'id' : /obmedzenie|restriction/.test(label) ? 'restr'
+      : /doba platnosti|validity/.test(label) ? 'valid' : /výška|height/.test(label) ? 'height' : '';
+    if (key && !(key in rows)) rows[key] = tds[1];
+  }
+  return rows;
+}
+
+function skHeight(text, name) {
+  const t = skOne(text);
+  let m;
+  if ((m = /^GND\s*-\s*(\d+)\s*m\s*AGL$/i.exec(t))) return { uom: 'M', lo: 0, up: Number(m[1]), upRef: 'AGL', loText: 'GND', upText: `${m[1]} m AGL` };
+  if ((m = /^(\d+)\s*-\s*(\d+)\s*m\s*AGL$/i.exec(t)) && Number(m[1]) < Number(m[2])) return { uom: 'M', lo: Number(m[1]), up: Number(m[2]), upRef: 'AGL', loText: `${m[1]} m AGL`, upText: `${m[2]} m AGL` };
+  if ((m = /^GND\s*-\s*(\d+)\s*ft\s*AMSL$/i.exec(t))) return { uom: 'FT', lo: 0, up: Number(m[1]), upRef: 'AMSL', loText: 'GND', upText: `${m[1]} ft AMSL` };
+  throw new Error(`sk: unbekannte Höhe bei ${name}: "${t.slice(0, 60)}"`);
+}
+
+// "TT.MM.JJJJ HH:MM GMT+n – TT.MM.JJJJ HH:MM GMT+n" → { start, end } in UTC; sonst null
+const SK_STAMP = '(\\d{2})\\.(\\d{2})\\.(\\d{4})\\s+(\\d{2}):(\\d{2})\\s*GMT\\s*([+-]\\d{1,2})';
+function skWindow(t) {
+  const m = new RegExp(`^${SK_STAMP}\\s*[–—-]\\s*${SK_STAMP}$`).exec(t);
+  if (!m) return null;
+  const at = a => {
+    const [d, mo, y, h, mi, off] = a.map(Number);
+    if (mo < 1 || mo > 12 || d < 1 || d > 31 || h > 24 || mi > 59 || (h === 24 && mi !== 0) || Math.abs(off) > 14) return NaN;
+    return Date.UTC(y, mo - 1, d, h, mi) - off * 3600000;
+  };
+  const s = at(m.slice(1, 7)), e = at(m.slice(7, 13));
+  if (!Number.isFinite(s) || !Number.isFinite(e) || e <= s) return null;
+  const iso = ms => new Date(ms).toISOString().replace('.000Z', 'Z');
+  return { start: iso(s), end: iso(e) };
+}
+
+function skCoords(text, name) {
+  const pts = String(text).trim().split(/\s+/).filter(Boolean).map(p => p.split(',').map(Number));
+  if (!pts.length || pts.some(p => p.length < 2 || !Number.isFinite(p[0]) || !Number.isFinite(p[1]))) throw new Error(`sk: Koordinaten nicht lesbar bei ${name}`);
+  return pts.map(p => [p[0], p[1]]);
+}
+function skPolygons(pm, name) {
+  const out = [];
+  for (const pg of pm.matchAll(/<Polygon\b[^>]*>([\s\S]*?)<\/Polygon>/g)) {
+    const ring = tag => [...pg[1].matchAll(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?<coordinates>([\\s\\S]*?)</coordinates>[\\s\\S]*?</${tag}>`, 'g'))].map(m => skCoords(m[1], name));
+    const outer = ring('outerBoundaryIs');
+    if (outer.length !== 1) throw new Error(`sk: Polygon ohne genau einen Außenring bei ${name}`);
+    out.push([...outer, ...ring('innerBoundaryIs')]);
+  }
+  return out;
+}
+
+export function buildSkZones(kmlText, opts = {}) {
+  const log = typeof opts.log === 'function' ? opts.log : () => {};
+  let text = String(kmlText);
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  const folders = [];
+  let skipped = 0, unreadable = 0, dupes = 0;
+  const seen = new Map();
+  const mapped = [];
+  for (const tok of text.matchAll(/<Folder\b[^>]*>\s*<name>([\s\S]*?)<\/name>|<\/Folder>|<Placemark\b[^>]*>([\s\S]*?)<\/Placemark>/g)) {
+    if (tok[0].startsWith('<Folder')) { folders.push(cleanText(skDecode(tok[1]))); continue; }
+    if (tok[0] === '</Folder>') { folders.pop(); continue; }
+    const pm = tok[2];
+    const nm = /<name>([\s\S]*?)<\/name>/.exec(pm);
+    const name = nm ? cleanText(skDecode(nm[1].replace(/<!\[CDATA\[|\]\]>/g, ''))) : '';
+    const polys = skPolygons(pm, name || '(ohne Namen)');
+    if (!polys.length) { skipped++; if (skipped > SK_MAX_SKIPPED) throw new Error(`sk: zu viele Placemarks ohne Fläche (${skipped} > ${SK_MAX_SKIPPED})`); continue; }
+    const dm = /<description>([\s\S]*?)<\/description>/.exec(pm);
+    let raw = dm ? dm[1].trim() : '';
+    raw = /^<!\[CDATA\[/.test(raw) ? raw.replace(/^<!\[CDATA\[|\]\]>$/g, '') : skDecode(raw);
+    if (!raw.trim()) throw new Error(`sk: Beschreibung fehlt bei ${name}`);
+    const rows = skRows(raw);
+    const firstRow = /<tr\b[^>]*>([\s\S]*?)<\/tr>/i.exec(raw);
+    const head = firstRow ? skOne(skText(firstRow[1])).toUpperCase() : '';
+    const prohibited = /ZAKÁZAN|PROHIBITED/.test(head);
+    if (!prohibited && !/PODMIENEN|CONDITIONAL/.test(head)) throw new Error(`sk: unbekannte Einstufung bei ${name}: "${head.slice(0, 60)}"`);
+    if (!rows.height) throw new Error(`sk: unbekannte Höhe bei ${name}: ""`);
+    const h = skHeight(skText(rows.height), name);
+    // Einschränkungstext: erst slowakisch, nach dem ersten „ / “ englisch.
+    const restr = skOne(skText(rows.restr || ''));
+    const cut = /\s*\/\s+/.exec(restr);
+    const sk = cut ? restr.slice(0, cut.index) : restr, en = cut ? restr.slice(cut.index + cut[0].length) : '';
+    const official = (en || sk).slice(0, 600).trim();
+    // Gültigkeit
+    let applicability;
+    const vt = skOne(skText(rows.valid || ''));
+    const win = skWindow(vt);
+    if (win) applicability = [{ permanent: 'NO', startDateTime: win.start, endDateTime: win.end }];
+    else if (!/^(stála|permanent)\b/i.test(vt) && !/^počas prevádzkových hodín/i.test(vt)) unreadable++;
+    const group = prohibited ? 'skProhibited' : h.lo > 0 ? 'skHigh' : SK_SPECIFIC.test(en) ? 'skSpecific' : 'skConditional';
+    let id = skOne(skText(rows.id || '')) || name;
+    const n = (seen.get(id) || 0) + 1;
+    seen.set(id, n);
+    if (n > 1) { dupes++; if (dupes > SK_MAX_DUPES) throw new Error(`sk: mehr als ${SK_MAX_DUPES} Dubletten (zuletzt ${id})`); id = `${id}-${n}`; }
+    const volume = ring => ({
+      uomDimensions: h.uom, lowerLimit: h.lo, lowerVerticalReference: 'AGL', upperLimit: h.up, upperVerticalReference: h.upRef,
+      horizontalProjection: { type: 'Polygon', coordinates: ring },
+    });
+    const z = {
+      identifier: id, country: 'SVK', name, type: 'COMMON', restriction: SK_RESTRICTION[group], zoneAuthority: SK_AUTHORITY,
+      geometry: polys.map(volume),
+      extendedProperties: { group, official, lowerText: h.loText, upperText: h.upText, folder: folders[folders.length - 1] || '' },
+      message: SK_TEXT[group] + (official ? ` Official text: ${official}` : ''),
+    };
+    if (applicability) z.applicability = applicability;
+    mapped.push(z);
+  }
+  if (skipped) log(`sk übersprungene Linien: ${skipped}`);
+  if (unreadable) log(`sk Gültigkeit nicht lesbar: ${unreadable}`);
+  const zones = finish('sk', mapped, opts);
+  const before = mapped.reduce((a, z) => a + z.geometry.length, 0);
+  const after = zones.reduce((a, z) => a + z.geometry.length, 0);
+  if (zones.length < mapped.length || after < before) throw new Error(`sk: ${zones.length < mapped.length ? `${mapped.length - zones.length} Zone(n)` : `${before - after} Teil(e) von Zonen`} verlieren beim Säubern ihre Geometrie`);
+  return [...zones.filter(z => z.restriction !== 'PROHIBITED'), ...zones.filter(z => z.restriction === 'PROHIBITED')];
+}
+
+// Adresse der ZIP-Datei auf der Seite des Verkehrsamts; muss genau eine sein (absolut, https, Nicht-ASCII kodiert).
+export function findSkZipUrl(html, base = 'https://letectvo.nsat.sk') {
+  const hrefs = [...String(html).matchAll(/href\s*=\s*["']([^"']+?\.zip)(?:[?#][^"']*)?["']/gi)].map(m => skDecode(m[1]));
+  const urls = [...new Set(hrefs.map(h => { try { const u = new URL(h, base); u.protocol = 'https:'; return u.href; } catch { return ''; } }).filter(Boolean))];
+  if (urls.length !== 1) throw new Error(`sk-link: genau eine ZIP-Adresse erwartet, gefunden: ${urls.length}`);
+  if (!/(^|\.)nsat\.sk$/.test(new URL(urls[0]).hostname)) throw new Error(`sk-link: unerwarteter Host ${new URL(urls[0]).hostname}`);
+  return urls[0];
+}
+
 // Download-Adresse der Zonendatei aus der Webseite des Ministeriums; muss genau eine sein.
 export function findNlDownloadUrl(html) {
   // Die Adresse endet vor Anführungszeichen, Backslash, Leerraum, <, >.
@@ -850,6 +1003,7 @@ export function buildZones(country, rawText, opts = {}) {
   if (country === 'ro') return buildRoZones(JSON.parse(text), opts);
   if (country === 'fi') return buildFiZones(JSON.parse(text), opts);
   if (country === 'is') return buildIsZones(JSON.parse(text), opts);
+  if (country === 'sk') return buildSkZones(text, opts);
   let zones = toZones(country, JSON.parse(text));
   if (country === 'no') zones = zones.filter(z => !isTemporary(z));
   return finish(country, zones, opts);
@@ -859,6 +1013,10 @@ function main(argv) {
   const [country, inFile, outFile, ...rest] = argv;
   if (country === 'nl-link' && inFile) {
     console.log(findNlDownloadUrl(readFileSync(inFile, 'utf8')));
+    return;
+  }
+  if (country === 'sk-link' && inFile) {
+    console.log(findSkZipUrl(readFileSync(inFile, 'utf8')));
     return;
   }
   if (country === 'si-urls') {
@@ -871,6 +1029,7 @@ function main(argv) {
   }
   const i = rest.indexOf('--min');
   const opts = i >= 0 ? { min: Number(rest[i + 1]) } : {};
+  if (country === 'sk') opts.log = console.log;
   const zones = (country === 'se' || country === 'bg' || country === 'si') && statSync(inFile).isDirectory()
     ? buildZonesFromDir(country, inFile, opts)
     : buildZones(country, readFileSync(inFile, 'utf8'), opts);
@@ -893,6 +1052,11 @@ function main(argv) {
     const n = {};
     for (const z of zones) n[z.extendedProperties.group] = (n[z.extendedProperties.group] || 0) + 1;
     console.log('is Gruppen: ' + ['isAirfield', 'isArea'].map(k => `${k} ${n[k] || 0}`).join(', '));
+  }
+  if (country === 'sk') {
+    const n = {};
+    for (const z of zones) n[z.extendedProperties.group] = (n[z.extendedProperties.group] || 0) + 1;
+    console.log('sk Gruppen: ' + ['skProhibited', 'skSpecific', 'skHigh', 'skConditional'].map(k => `${k} ${n[k] || 0}`).join(', '));
   }
   if (country === 'si') {
     const n = {};

@@ -1,4 +1,4 @@
-// SkyCheck — generischer ED-269-Zonenprovider für Luxemburg, Norwegen, Estland, Schweden, Belgien, Niederlande, Rumänien, Finnland, Island, Bulgarien, Slowenien.
+// SkyCheck — generischer ED-269-Zonenprovider für Luxemburg, Norwegen, Estland, Schweden, Belgien, Niederlande, Rumänien, Finnland, Island, Bulgarien, Slowenien, Slowakei.
 // Liest data/uas-zones-<cc>.json (reines Array, erzeugt von scripts/build-eu-zones.mjs)
 // einmal pro warmer Instanz und liefert dieselbe Zonenform wie zones-at.js:
 //   { name, type, lower, upper, legal, legalUrl, color, desc, geometry }
@@ -6,12 +6,12 @@
 // Flächentest statt reinem Bounding-Box-Filter; NO_RESTRICTION ist eine gewöhnliche (blaue) Zone,
 // weil z. B. Estland den Wert auch für genehmigungspflichtige Gebiete verwendet.
 // Quellen: LU Direction de l'Aviation Civile (CC0) · NO Luftfartstilsynet/dronesoner.no
-// (NLOD 2.0) · EE EANS · SE LFV/Transportstyrelsen (CC BY 4.0) · BE BCAA/skeyes (Droneguide) · NL Ministerie van Infrastructuur en Waterstaat (CC0) · RO ROMATSA · FI Traficom · IS Samgöngustofa · BG CAA Bulgaria · SI CAA Slovenia. Auto-Update: .github/workflows/update-eu-zones.yml
+// (NLOD 2.0) · EE EANS · SE LFV/Transportstyrelsen (CC BY 4.0) · BE BCAA/skeyes (Droneguide) · NL Ministerie van Infrastructuur en Waterstaat (CC0) · RO ROMATSA · FI Traficom · IS Samgöngustofa · BG CAA Bulgaria · SI CAA Slovenia · SK Dopravný úrad SR. Auto-Update: .github/workflows/update-eu-zones.yml
 
 const fs = require('fs');
 const path = require('path');
 
-const COUNTRIES = { lu: 'LU', no: 'NO', ee: 'EE', se: 'SE', be: 'BE', nl: 'NL', ro: 'RO', fi: 'FI', is: 'IS', bg: 'BG', si: 'SI' };
+const COUNTRIES = { lu: 'LU', no: 'NO', ee: 'EE', se: 'SE', be: 'BE', nl: 'NL', ro: 'RO', fi: 'FI', is: 'IS', bg: 'BG', si: 'SI', sk: 'SK' };
 // Länder, deren Overlay (all=1) Volumen ab dieser Untergrenze weglässt (Niederlande: Zone 4 beginnt bei ~120 m; Finnland: Flugplatz-Zone D ab 120 m).
 const HIDE_HIGH_IN_OVERLAY = { nl: 1, fi: 1 };
 // Rumänien: Overlay zeigt nur Volumen, die am Boden beginnen (Untergrenze 0 und Bezug AGL).

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { buildZones, buildZonesFromDir, buildSeZones, SI_LAYERS } from '../scripts/build-eu-zones.mjs';
+import { buildZones, buildZonesFromDir, buildSeZones, SI_LAYERS, buildSkZones, findSkZipUrl } from '../scripts/build-eu-zones.mjs';
 import { LU_RAW, NO_RAW, EE_RAW, SE_RAW, BE_RAW } from './fixtures/zones.mjs';
 
 const SCRIPT = new URL('../scripts/build-eu-zones.mjs', import.meta.url).pathname;
@@ -1177,4 +1177,188 @@ test('SI: CLI-Lauf schreibt Snapshot und Gruppenzeile; fehlende Datei lässt Zie
   const empty = mkdtempSync(join(tmpdir(), 'si-none-'));
   assert.throws(() => execFileSync('node', [SCRIPT, 'si', empty, out, '--min', '1'], { stdio: 'pipe' }));
   assert.equal(JSON.parse(readFileSync(out, 'utf8')).length, 18);
+});
+
+
+// ───────────────────────── Slowakei ─────────────────────────
+const skRow = (sk, en, val) => `<tr>\n<td><div style="font-weight:bold;">${sk}</div><div style="font-size:10px;">${en}</div></td>\n<td style="border:1px solid black;">${val}</td>\n</tr>`;
+const skDesc = ({ head = 'PODMIENENÁ PREVÁDZKA UAS', headEn = 'CONDITIONAL UAS OPERATION', id = 'RUAS001M', restr = 'Let UAS povolený iba s povolením / UAS flight permitted only with approval.', valid = '<div>stála</div><div>permanent</div>', height = 'GND - 120m AGL' } = {}) =>
+  `<![CDATA[<table style="x"><tr style="background:#ffff00;"><td colspan="2"><div style="font-weight:bold;">${head}</div><div>${headEn}</div></td></tr>
+${skRow('Označenie', 'Identification', id)}
+${skRow('Obmedzenie', 'Restriction', restr)}
+${skRow('Doba platnosti', 'Validity period', valid)}
+${skRow('Výška', 'Height', height)}
+</table>]]>`;
+const skRing = (x, y, d = 0.01) => `<LinearRing><coordinates>\n${x},${y},0 ${x + d},${y},0 ${x + d},${y + d},0 ${x},${y + d},0 ${x},${y},0 \n</coordinates></LinearRing>`;
+const skPoly = (x, y, hole) => `<Polygon><outerBoundaryIs>${skRing(x, y, 0.1)}</outerBoundaryIs>${hole ? `<innerBoundaryIs>${skRing(x + 0.03, y + 0.03, 0.02)}</innerBoundaryIs>` : ''}</Polygon>`;
+const skPm = (name, desc, geom) => `<Placemark><name>${name}</name><Snippet maxLines="0"></Snippet><description>${desc}</description><styleUrl>#s</styleUrl>${geom}</Placemark>`;
+const skKml = folders => `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>x.kml</name><Style id="a"><LineStyle><color>1</color></LineStyle></Style><Folder><name>Aktuálne</name>${folders.map(([n, pms]) => `<Folder><name>${n}</name>${pms.join('')}</Folder>`).join('')}</Folder></Document></kml>`;
+const SK_ONE = skKml([['Stále', [
+  skPm('RUAS001M', skDesc({ id: 'RUAS001M' }), skPoly(17, 48, true)),
+  skPm('RUAS002M', skDesc({ id: 'RUAS002M', height: 'GND - 500m AGL', restr: 'Let UAS je povolený iba na základe súhlasu Ministerstva obrany / UAS Flights permitted only on the prior approval of the Ministry of Defence.' }), skPoly(18, 48)),
+  skPm('Letisko Test', skDesc({ id: 'RUAS003-D', restr: 'Civilná prevádzka UAS je povolená len v osobitnej kategórii UAS. / Civil UAS operations are permitted only in the specific category of UAS.', valid: 'Počas prevádzkových hodín stanovišťa riadenia letovej prevádzky (TWR) Test<div>During operating hours</div>' }), skPoly(19, 48)),
+]], ['CTR', [
+  skPm('CTR Test', skDesc({ id: 'RUAS003-CTR-D', height: '30 - 120m AGL', restr: 'Civilná prevádzka UAS je povolená len v osobitnej kategórii UAS s výnimkou atypického vzdušného priestoru. / Civil UAS operations are permitted only in the specific category of UAS, with the exception of atypical airspace.' }), skPoly(20, 48)),
+]], ['DÚ', [
+  skPm('UAS PUAS001-D', skDesc({ head: 'ZAKÁZANÁ PREVÁDZKA UAS', headEn: 'PROHIBITED UAS OPERATION', id: 'PUAS001-D', restr: 'Zákaz / Civil UAS flights are prohibited.' }), skPoly(21, 48)),
+]], ['Dočasné', [
+  skPm('PUAS0166M', skDesc({ head: 'ZAKÁZANÁ PREVÁDZKA UAS', headEn: 'PROHIBITED UAS OPERATION', id: 'PUAS0166M', restr: 'Zákaz / Civil UAS flights are prohibited', valid: '23.11.2026 00:00 GMT+1 – 23.11.2026 23:59 GMT+1', height: 'GND - 2500ft AMSL' }), skPoly(22, 48)),
+]]]);
+const skBuild = (kml = SK_ONE, opts = {}) => buildSkZones(kml, { min: 1, ...opts });
+const skBy = (zs, id) => zs.find(z => z.identifier === id);
+
+test('SK: Gruppen, restriction, Kennung, Name, Länderkürzel', () => {
+  const zs = skBuild();
+  assert.equal(zs.length, 6);
+  const g = Object.fromEntries(zs.map(z => [z.identifier, z.extendedProperties.group]));
+  assert.equal(g.RUAS002M, 'skConditional'); assert.equal(g.PUAS0166M, 'skProhibited');
+  assert.equal(g.RUAS001M, 'skConditional');
+  assert.equal(g['RUAS003-D'], 'skSpecific');
+  assert.equal(g['RUAS003-CTR-D'], 'skHigh');
+  assert.equal(g['PUAS001-D'], 'skProhibited');
+  const r = Object.fromEntries(zs.map(z => [z.identifier, z.restriction]));
+  assert.equal(r.RUAS001M, 'CONDITIONAL'); assert.equal(r['RUAS003-D'], 'PROHIBITED');
+  assert.equal(r['RUAS003-CTR-D'], 'CONDITIONAL'); assert.equal(r['PUAS001-D'], 'PROHIBITED');
+  for (const z of zs) { assert.equal(z.country, 'SVK'); assert.equal(z.type, 'COMMON'); assert.equal(z.zoneAuthority[0].name, 'Dopravný úrad SR'); }
+  assert.equal(skBy(zs, 'RUAS003-D').name, 'Letisko Test');
+});
+
+test('SK: nicht rote Zonen stehen vor den roten', () => {
+  const zs = skBuild();
+  const first = zs.findIndex(z => z.restriction === 'PROHIBITED');
+  assert.ok(first > 0 && zs.slice(first).every(z => z.restriction === 'PROHIBITED'));
+});
+
+test('SK: Höhen (AGL, Bereich, AMSL) und amtliche Texte', () => {
+  const zs = skBuild();
+  let v = skBy(zs, 'RUAS001M').geometry[0];
+  assert.deepEqual([v.uomDimensions, v.lowerLimit, v.lowerVerticalReference, v.upperLimit, v.upperVerticalReference], ['M', 0, 'AGL', 120, 'AGL']);
+  assert.equal(skBy(zs, 'RUAS001M').extendedProperties.lowerText, 'GND');
+  assert.equal(skBy(zs, 'RUAS001M').extendedProperties.upperText, '120 m AGL');
+  v = skBy(zs, 'RUAS003-CTR-D').geometry[0];
+  assert.deepEqual([v.lowerLimit, v.upperLimit], [30, 120]);
+  assert.equal(skBy(zs, 'RUAS003-CTR-D').extendedProperties.lowerText, '30 m AGL');
+  v = skBy(zs, 'PUAS0166M').geometry[0];
+  assert.deepEqual([v.uomDimensions, v.lowerLimit, v.lowerVerticalReference, v.upperLimit, v.upperVerticalReference], ['FT', 0, 'AGL', 2500, 'AMSL']);
+  assert.equal(skBy(zs, 'PUAS0166M').extendedProperties.upperText, '2500 ft AMSL');
+});
+
+test('SK: official = englischer Teil, sonst slowakischer; höchstens 600 Zeichen; message mit festem Satz', () => {
+  const zs = skBuild();
+  assert.equal(skBy(zs, 'RUAS001M').extendedProperties.official, 'UAS flight permitted only with approval.');
+  assert.match(skBy(zs, 'RUAS001M').message, /Official text: UAS flight permitted only with approval\.$/);
+  const noEn = skKml([['Stále', [skPm('N1', skDesc({ id: 'N1', restr: 'Nur slowakischer Text ohne Schrägstrich.' }), skPoly(17, 48))]]]);
+  assert.equal(skBuild(noEn)[0].extendedProperties.official, 'Nur slowakischer Text ohne Schrägstrich.');
+  const long = skKml([['Stále', [skPm('N1', skDesc({ id: 'N1', restr: `Text sk / ${'x'.repeat(900)}` }), skPoly(17, 48))]]]);
+  assert.equal(skBuild(long)[0].extendedProperties.official.length, 600);
+});
+
+test('SK: Löcher werden Innenringe, MultiGeometry ergibt mehrere Volumen, Linien werden gezählt und übersprungen', () => {
+  const multi = skPm('M1', skDesc({ id: 'M1', restr: 'a / b' }), `<MultiGeometry>${skPoly(17, 48)}${skPoly(18, 48, true)}<LineString><coordinates>17,48,0 17.1,48.1,0</coordinates></LineString></MultiGeometry>`);
+  const line = skPm('L1', skDesc({ id: 'L1', restr: 'a / b' }), '<LineString><coordinates>17,48,0 17.1,48.1,0</coordinates></LineString>');
+  const logs = [];
+  const zs = skBuild(skKml([['Stále', [multi, line, skPm('P1', skDesc({ id: 'P1', restr: 'a / b' }), skPoly(19, 48, true))]]]), { log: m => logs.push(m) });
+  assert.equal(zs.length, 2);
+  assert.equal(skBy(zs, 'M1').geometry.length, 2);
+  assert.equal(skBy(zs, 'M1').geometry[1].horizontalProjection.coordinates.length, 2);   // Außenring + Loch
+  assert.equal(skBy(zs, 'P1').geometry[0].horizontalProjection.coordinates.length, 2);
+  assert.ok(logs.includes('sk übersprungene Linien: 1'));
+});
+
+test('SK: mehr als 20 übersprungene Linien → Abbruch', () => {
+  const line = i => skPm(`L${i}`, skDesc({ id: `L${i}`, restr: 'a / b' }), '<LineString><coordinates>17,48,0 17.1,48.1,0</coordinates></LineString>');
+  const ok = skKml([['Stále', [skPm('P1', skDesc({ id: 'P1', restr: 'a / b' }), skPoly(19, 48)), ...Array.from({ length: 20 }, (_, i) => line(i))]]]);
+  assert.equal(skBuild(ok).length, 1);
+  const bad = skKml([['Stále', [skPm('P1', skDesc({ id: 'P1', restr: 'a / b' }), skPoly(19, 48)), ...Array.from({ length: 21 }, (_, i) => line(i))]]]);
+  assert.throws(() => skBuild(bad), /sk: zu viele Placemarks ohne Fläche/);
+});
+
+test('SK: Gültigkeit — Datumsfenster in UTC, Betriebszeiten und „stála“ dauerhaft, Unlesbares dauerhaft mit Zählung', () => {
+  const logs = [];
+  const zs = skBuild(skKml([['Stále', [
+    skPm('V1', skDesc({ id: 'V1', restr: 'a / b', valid: '23.11.2026 12:00 GMT+1 – 23.11.2026 24:00 GMT+1' }), skPoly(17, 48)),
+    skPm('V2', skDesc({ id: 'V2', restr: 'a / b', valid: '01.06.2026 08:00 GMT+2 – 02.06.2026 10:30 GMT+2' }), skPoly(18, 48)),
+    skPm('V3', skDesc({ id: 'V3', restr: 'a / b', valid: 'irgendwann im Herbst' }), skPoly(19, 48)),
+    skPm('V4', skDesc({ id: 'V4', restr: 'a / b', valid: '<div>Stála</div><div>permanent</div>' }), skPoly(20, 48)),
+  ]]]), { log: m => logs.push(m) });
+  assert.deepEqual(skBy(zs, 'V1').applicability, [{ permanent: 'NO', startDateTime: '2026-11-23T11:00:00Z', endDateTime: '2026-11-23T23:00:00Z' }]);   // 24:00 = Ende des Tages
+  assert.deepEqual(skBy(zs, 'V2').applicability, [{ permanent: 'NO', startDateTime: '2026-06-01T06:00:00Z', endDateTime: '2026-06-02T08:30:00Z' }]);
+  for (const id of ['V3', 'V4']) assert.ok(!('applicability' in skBy(zs, id)), id);
+  assert.ok(logs.includes('sk Gültigkeit nicht lesbar: 1'));
+});
+
+test('SK: skSpecific nur bei Untergrenze 0 und eindeutigem englischem Text; sonst skConditional/skHigh', () => {
+  const mk = (id, restr, height) => skPm(id, skDesc({ id, restr, height }), skPoly(17, 48));
+  const zs = skBuild(skKml([['Stále', [
+    mk('A', 'x / Civil UAS operations are permitted only in the specific category of UAS.', 'GND - 120m AGL'),
+    mk('B', 'x / Civil UAS operations are permitted only in the specific category of UAS', 'GND - 120m AGL'),
+    mk('C', 'x / Civil UAS operations are permitted only in the specific category of UAS, with the exception of atypical airspace.', 'GND - 120m AGL'),
+    mk('D', 'x / Civil UAS operations are permitted only in the specific category of UAS.', '30 - 120m AGL'),
+    mk('E', 'x / Flight permitted in the open and specific category.', 'GND - 120m AGL'),
+  ]]]));
+  const g = Object.fromEntries(zs.map(z => [z.identifier, z.extendedProperties.group]));
+  assert.deepEqual(g, { A: 'skSpecific', B: 'skSpecific', C: 'skConditional', D: 'skHigh', E: 'skConditional' });
+});
+
+test('SK: Dubletten bekommen -2, -3; mehr als 5 Dubletten → Abbruch; Kennung ohne amtliche Kennung = Name', () => {
+  const dup = n => skKml([['Stále', Array.from({ length: n }, (_, i) => skPm('Z', skDesc({ id: 'DUP', restr: 'a / b' }), skPoly(17 + i * 0.2, 48)))]]);
+  assert.deepEqual(skBuild(dup(3)).map(z => z.identifier).sort(), ['DUP', 'DUP-2', 'DUP-3']);
+  assert.throws(() => skBuild(dup(7)), /sk: .*Dublet/);
+  const noId = skKml([['Stále', [skPm('Nur Name', skDesc({ id: '', restr: 'a / b' }), skPoly(17, 48))]]]);
+  assert.equal(skBuild(noId)[0].identifier, 'Nur Name');
+});
+
+test('SK: Abbrüche — unbekannte Überschrift, unbekannte Höhe, fehlende Höhe, keine Beschreibung, unbekannte Einheit', () => {
+  const one = d => skKml([['Stále', [skPm('X', d, skPoly(17, 48))]]]);
+  assert.throws(() => skBuild(one(skDesc({ head: 'NEZNÁMA', headEn: 'UNKNOWN' }))), /sk: unbekannte Einstufung bei X/);
+  for (const h of ['GND - 120 AGL', '0 - 120m AMSL', 'FL100', '', 'GND - 120m']) assert.throws(() => skBuild(one(skDesc({ height: h }))), /sk: unbekannte Höhe/, h);
+  assert.throws(() => skBuild(one('')), /sk: Beschreibung fehlt bei X/);
+  assert.throws(() => skBuild(one(skDesc({ height: '10 - 5m AGL' }))), /sk: unbekannte Höhe/);
+});
+
+test('SK: Höhen in Schreibvarianten (Leerzeichen, Groß-/Kleinschreibung) werden gelesen', () => {
+  const mk = (id, h) => skPm(id, skDesc({ id, restr: 'a / b', height: h }), skPoly(17, 48));
+  const zs = skBuild(skKml([['Stále', [mk('A', 'gnd-120M agl'), mk('B', '30 - 120 m AGL'), mk('C', 'GND - 5000 ft AMSL')]]]));
+  assert.equal(skBy(zs, 'A').geometry[0].upperLimit, 120);
+  assert.equal(skBy(zs, 'B').geometry[0].lowerLimit, 30);
+  assert.equal(skBy(zs, 'C').geometry[0].upperVerticalReference, 'AMSL');
+});
+
+test('SK: Entities und HTML in Beschreibung werden bereinigt; kein @ im Ergebnis', () => {
+  const d = skDesc({ id: 'E1', restr: 'Let &amp; <b>Test</b> &lt;x&gt; / Flight &amp; <i>test</i>. Kontakt a@b.sk' });
+  const z = skBuild(skKml([['Stále', [skPm('E1', d, skPoly(17, 48))]]]))[0];
+  assert.equal(z.extendedProperties.official, 'Flight & test. Kontakt');
+  assert.ok(!JSON.stringify(z).includes('@'));
+});
+
+test('SK: Zonenzahl unter Mindestzahl, Polygon ohne Außenring, fehlendes Fläche-Volumen → Abbruch', () => {
+  assert.throws(() => buildSkZones(SK_ONE), /zu wenige Zonen für sk: 6 < 150/);
+  const bad = skKml([['Stále', [skPm('X', skDesc({ restr: 'a / b' }), '<Polygon><outerBoundaryIs><LinearRing><coordinates>17,48,0 17.1,48,0</coordinates></LinearRing></outerBoundaryIs></Polygon>')]]]);
+  assert.throws(() => skBuild(bad), /sk: /);
+  assert.throws(() => skBuild('<kml><Document></Document></kml>'), /sk: /);
+});
+
+test('SK: sk-link — genau eine ZIP-Adresse, https, Nicht-ASCII kodiert', () => {
+  const page = '<a href="http://letectvo.nsat.sk/wp-content/uploads/sites/2/2026/11/Aktuálne-19.11.2026.zip">Stiahnuť</a> <a href="/x.pdf">pdf</a>';
+  assert.equal(findSkZipUrl(page), 'https://letectvo.nsat.sk/wp-content/uploads/sites/2/2026/11/Aktu%C3%A1lne-19.11.2026.zip');
+  assert.equal(findSkZipUrl(page + page), 'https://letectvo.nsat.sk/wp-content/uploads/sites/2/2026/11/Aktu%C3%A1lne-19.11.2026.zip');
+  assert.equal(findSkZipUrl('<a href="/wp-content/a.zip">x</a>', 'https://letectvo.nsat.sk'), 'https://letectvo.nsat.sk/wp-content/a.zip');
+  assert.throws(() => findSkZipUrl('<a href="x.pdf">x</a>'), /sk-link: genau eine/);
+  assert.throws(() => findSkZipUrl('<a href="https://a.sk/1.zip">a</a><a href="https://a.sk/2.zip">b</a>'), /sk-link: genau eine/);
+});
+
+test('SK: CLI sk-link und sk (KML-Datei) mit Konsolenzeilen', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'sk-'));
+  const page = join(dir, 'p.html');
+  writeFileSync(page, '<a href="https://letectvo.nsat.sk/a/B%C3%A1.zip">z</a>');
+  assert.equal(execFileSync('node', [SCRIPT, 'sk-link', page]).toString().trim(), 'https://letectvo.nsat.sk/a/B%C3%A1.zip');
+  writeFileSync(page, '<p>nichts</p>');
+  assert.throws(() => execFileSync('node', [SCRIPT, 'sk-link', page], { stdio: 'pipe' }));
+  const kml = join(dir, 'a.kml'), out = join(dir, 'o.json');
+  writeFileSync(kml, SK_ONE);
+  const log = execFileSync('node', [SCRIPT, 'sk', kml, out, '--min', '1']).toString();
+  assert.match(log, /sk: 6 Zonen → /);
+  assert.match(log, /sk Gruppen: skProhibited 2, skSpecific 1, skHigh 1, skConditional 2/);
+  assert.equal(JSON.parse(readFileSync(out, 'utf8')).length, 6);
+  assert.equal(readFileSync(out.replace(/\.json$/, '') + '.version', 'utf8').trim(), createHash('sha256').update(readFileSync(out)).digest('hex'));
 });

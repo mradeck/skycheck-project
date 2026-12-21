@@ -1,13 +1,13 @@
-name: Update EU UAS zones (LU, NO, EE, SE, BE, NL, RO, FI, IS, BG, SI)
+name: Update EU UAS zones (LU, NO, EE, SE, BE, NL, RO, FI, IS, BG, SI, SK)
 
 # Holt die amtlichen UAS-Geozonen von Luxemburg (DAC), Norwegen (Luftfartstilsynet /
 # dronesoner.no), Estland (EANS), Schweden (LFV / DAIM, daim.lfv.se), Belgien (droneguide.be)
 # den Niederlanden (Ministerie van IenW, luchtvaartindetoekomst.nl) und Rumänien (ROMATSA,
-# flightplan.romatsa.ro) Finnland (Traficom, eservices.traficom.fi) Island (Samgöngustofa, gis.natt.is) Bulgarien (CAA Bulgaria, uas.caa.bg) und Slowenien (CAA Slovenia, caa.si) wandelt sie mit
+# flightplan.romatsa.ro) Finnland (Traficom, eservices.traficom.fi) Island (Samgöngustofa, gis.natt.is) Bulgarien (CAA Bulgaria, uas.caa.bg) Slowenien (CAA Slovenia, caa.si) und die Slowakei (Dopravný úrad, letectvo.nsat.sk) wandelt sie mit
 # scripts/build-eu-zones.mjs in das gemeinsame ED-269-Array und committet
 # nach data/uas-zones-<cc>.json — nur bei inhaltlicher Änderung. Netlify deployt anschließend
 # automatisch.
-# Zeitplan: jeden Montag, alle elf Länder. Manuell über "Run workflow" für ein Land oder alle.
+# Zeitplan: jeden Montag, alle zwölf Länder. Manuell über "Run workflow" für ein Land oder alle.
 # Bewusst ohne upload-artifact und ohne Cache (kein Actions-Speicherverbrauch).
 
 on:
@@ -19,7 +19,7 @@ on:
         description: 'Welches Land aktualisieren'
         type: choice
         default: all
-        options: ['all', 'lu', 'no', 'ee', 'se', 'be', 'nl', 'ro', 'fi', 'is', 'bg', 'si']
+        options: ['all', 'lu', 'no', 'ee', 'se', 'be', 'nl', 'ro', 'fi', 'is', 'bg', 'si', 'sk']
 
 permissions:
   contents: write
@@ -34,7 +34,7 @@ env:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 56
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -47,9 +47,9 @@ jobs:
         run: |
           set -euo pipefail
           want="${{ github.event.inputs.country || 'scheduled' }}"
-          lu=false; no=false; ee=false; se=false; be=false; nl=false; ro=false; fi=false; is=false; bg=false; si=false
+          lu=false; no=false; ee=false; se=false; be=false; nl=false; ro=false; fi=false; is=false; bg=false; si=false; sk=false
           case "$want" in
-            all) lu=true; no=true; ee=true; se=true; be=true; nl=true; ro=true; fi=true; is=true; bg=true; si=true ;;
+            all) lu=true; no=true; ee=true; se=true; be=true; nl=true; ro=true; fi=true; is=true; bg=true; si=true; sk=true ;;
             lu)  lu=true ;;
             no)  no=true ;;
             ee)  ee=true ;;
@@ -61,7 +61,8 @@ jobs:
             is)  is=true ;;
             bg)  bg=true ;;
             si)  si=true ;;
-            scheduled) lu=true; no=true; ee=true; se=true; be=true; nl=true; ro=true; fi=true; is=true; bg=true; si=true ;;
+            sk)  sk=true ;;
+            scheduled) lu=true; no=true; ee=true; se=true; be=true; nl=true; ro=true; fi=true; is=true; bg=true; si=true; sk=true ;;
             *) echo "::error::Unbekanntes Land: $want"; exit 1 ;;
           esac
           echo "lu=$lu" >> "$GITHUB_OUTPUT"
@@ -75,7 +76,8 @@ jobs:
           echo "is=$is" >> "$GITHUB_OUTPUT"
           echo "bg=$bg" >> "$GITHUB_OUTPUT"
           echo "si=$si" >> "$GITHUB_OUTPUT"
-          echo "Plan: lu=$lu no=$no ee=$ee se=$se be=$be nl=$nl ro=$ro fi=$fi is=$is bg=$bg si=$si (Auslöser $want)"
+          echo "sk=$sk" >> "$GITHUB_OUTPUT"
+          echo "Plan: lu=$lu no=$no ee=$ee se=$se be=$be nl=$nl ro=$ro fi=$fi is=$is bg=$bg si=$si sk=$sk (Auslöser $want)"
 
       - name: Luxembourg
         id: lu
@@ -239,6 +241,26 @@ jobs:
           done
           node scripts/build-eu-zones.mjs si "$d" data/uas-zones-si.json
 
+      - name: Slovakia
+        id: sk
+        if: steps.plan.outputs.sk == 'true'
+        continue-on-error: true
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          # Der Dateiname der ZIP-Datei trägt das Datum und wechselt mit jeder Fassung; die aktuelle Adresse steht auf der
+          # Seite des Verkehrsamts (genau ein ZIP-Link, sonst Abbruch). Das ZIP enthält genau eine KML-Datei.
+          curl -fsSL --retry 2 --max-time 60 -A "$UA" -o "$RUNNER_TEMP/sk.html" "https://letectvo.nsat.sk/bezpilotne-letectvo/zemepisne-oblasti-uas/"
+          url=$(node scripts/build-eu-zones.mjs sk-link "$RUNNER_TEMP/sk.html")
+          echo "Datei: $url"
+          curl -fsSL --retry 2 --max-time 120 -A "$UA" -o "$RUNNER_TEMP/sk.zip" "$url"
+          mkdir -p "$RUNNER_TEMP/sk"
+          unzip -o -q "$RUNNER_TEMP/sk.zip" -d "$RUNNER_TEMP/sk"
+          n=$(find "$RUNNER_TEMP/sk" -type f -iname '*.kml' | wc -l)
+          if [ "$n" -ne 1 ]; then echo "::error::Erwartet genau eine KML-Datei, gefunden: $n"; exit 1; fi
+          kml=$(find "$RUNNER_TEMP/sk" -type f -iname '*.kml')
+          node scripts/build-eu-zones.mjs sk "$kml" data/uas-zones-sk.json
+
       - name: Commit updated datasets
         run: |
           set -euo pipefail
@@ -254,7 +276,8 @@ jobs:
                   data/uas-zones-fi.json data/uas-zones-fi.version \
                   data/uas-zones-is.json data/uas-zones-is.version \
                   data/uas-zones-bg.json data/uas-zones-bg.version \
-                  data/uas-zones-si.json data/uas-zones-si.version
+                  data/uas-zones-si.json data/uas-zones-si.version \
+                  data/uas-zones-sk.json data/uas-zones-sk.version
           if git diff --cached --quiet; then
             echo "Keine inhaltliche Änderung — kein Commit."
             exit 0
@@ -264,7 +287,7 @@ jobs:
           git push
 
       - name: Fail if any country failed
-        if: steps.lu.outcome == 'failure' || steps.no.outcome == 'failure' || steps.ee.outcome == 'failure' || steps.se.outcome == 'failure' || steps.be.outcome == 'failure' || steps.nl.outcome == 'failure' || steps.ro.outcome == 'failure' || steps.fi.outcome == 'failure' || steps.is.outcome == 'failure' || steps.bg.outcome == 'failure' || steps.si.outcome == 'failure'
+        if: steps.lu.outcome == 'failure' || steps.no.outcome == 'failure' || steps.ee.outcome == 'failure' || steps.se.outcome == 'failure' || steps.be.outcome == 'failure' || steps.nl.outcome == 'failure' || steps.ro.outcome == 'failure' || steps.fi.outcome == 'failure' || steps.is.outcome == 'failure' || steps.bg.outcome == 'failure' || steps.si.outcome == 'failure' || steps.sk.outcome == 'failure'
         run: |
-          echo "::error::Mindestens ein Land konnte nicht aktualisiert werden (lu=${{ steps.lu.outcome }}, no=${{ steps.no.outcome }}, ee=${{ steps.ee.outcome }}, se=${{ steps.se.outcome }}, be=${{ steps.be.outcome }}, nl=${{ steps.nl.outcome }}, ro=${{ steps.ro.outcome }}, fi=${{ steps.fi.outcome }}, is=${{ steps.is.outcome }}, bg=${{ steps.bg.outcome }}, si=${{ steps.si.outcome }}). Der bisherige Snapshot bleibt in Kraft."
+          echo "::error::Mindestens ein Land konnte nicht aktualisiert werden (lu=${{ steps.lu.outcome }}, no=${{ steps.no.outcome }}, ee=${{ steps.ee.outcome }}, se=${{ steps.se.outcome }}, be=${{ steps.be.outcome }}, nl=${{ steps.nl.outcome }}, ro=${{ steps.ro.outcome }}, fi=${{ steps.fi.outcome }}, is=${{ steps.is.outcome }}, bg=${{ steps.bg.outcome }}, si=${{ steps.si.outcome }}, sk=${{ steps.sk.outcome }}). Der bisherige Snapshot bleibt in Kraft."
           exit 1

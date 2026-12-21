@@ -319,6 +319,14 @@ test('Slowenien-Variante skycheck-si ist als Herkunft erlaubt', async () => {
   assert.equal(r.headers['Access-Control-Allow-Origin'], o);
 });
 
+test('Slowakei-Variante skycheck-sk ist als Herkunft erlaubt', async () => {
+  globalThis.fetch = windy([RAW]);
+  const o = 'https://skycheck-sk.netlify.app';
+  const r = await call(undefined, { origin: o });
+  assert.equal(r.status, 200);
+  assert.equal(r.headers['Access-Control-Allow-Origin'], o);
+});
+
 test('Island-Variante skycheck-is ist als Herkunft erlaubt', async () => {
   globalThis.fetch = windy([RAW]);
   const o = 'https://skycheck-is.netlify.app';

@@ -9,7 +9,7 @@ const LIMITS = { timeoutMs: TIMEOUT_MS };   // für Tests überschreibbar (Netli
 exports.LIMITS = LIMITS;
 
 // Länder-Varianten der App (COUNTRY_VARIANTS in skycheck.html) plus Alt-Adresse.
-const COUNTRIES = ['de', 'fr', 'at', 'ch', 'es', 'dk', 'ie', 'nl', 'pt', 'lu', 'no', 'ee', 'se', 'be', 'ro', 'fi', 'li', 'is', 'bg', 'si'];
+const COUNTRIES = ['de', 'fr', 'at', 'ch', 'es', 'dk', 'ie', 'nl', 'pt', 'lu', 'no', 'ee', 'se', 'be', 'ro', 'fi', 'li', 'is', 'bg', 'si', 'sk'];
 const ALLOWED_HOSTS = [...COUNTRIES.map(c => `skycheck-${c}.netlify.app`), 'enchanting-stardust-f713da.netlify.app'];
 exports.ALLOWED_HOSTS = ALLOWED_HOSTS;
 exports.COUNTRIES = COUNTRIES;   // auch vom geocode-Herkunftsschutz genutzt

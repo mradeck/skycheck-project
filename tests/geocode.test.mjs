@@ -91,7 +91,7 @@ test('Länder-Tabellen der Function stimmen mit COUNTRY_BBOX/COUNTRY_CC in skych
     return Object.fromEntries([...m[1].matchAll(/(\w+):\s*'([^']*)'/g)].map(x => [x[1], x[2]]));
   };
   const bbox = grab('COUNTRY_BBOX'), cc = grab('COUNTRY_CC');
-  assert.equal(Object.keys(bbox).length, 20);
+  assert.equal(Object.keys(bbox).length, 21);
   assert.deepEqual(Object.keys(fn.COUNTRY_BBOX).sort(), Object.keys(bbox).sort());
   for (const k of Object.keys(bbox)) assert.equal(fn.COUNTRY_BBOX[k], bbox[k], k);
   for (const k of Object.keys(cc)) assert.equal(fn.COUNTRY_CC[k], cc[k], k);
