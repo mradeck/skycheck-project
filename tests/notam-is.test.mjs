@@ -113,3 +113,18 @@ test('echter Abruf: Nicht-2xx → 502 (Standard-Fetcher)', async () => {
     assert.equal(r.headers['Cache-Control'], 'no-store');
   } finally { globalThis.fetch = orig; }
 });
+
+test('Ende als reines Datum gilt bis Tagesende UTC; mit Uhrzeit wie bisher', async () => {
+  for (const exp of ['2026-12-21', '2026-12-21Z']) {
+    const noon = await run(fc(feat({ expirationDate: exp })));
+    assert.equal(noon.body.zones.length, 1, exp);
+    fn._setNow(null);
+    fn._setFetcher(async () => fc(feat({ expirationDate: exp })));
+    fn._setNow(Date.parse('2026-12-22T00:30:00Z'));
+    const next = JSON.parse((await fn.handler({})).body);
+    assert.equal(next.zones.length, 0, exp);
+  }
+  fn._setNow(Date.parse('2026-12-21T12:00:00Z'));
+  fn._setFetcher(async () => fc(feat({ expirationDate: '2026-12-21T11:00:00Z' })));
+  assert.equal(JSON.parse((await fn.handler({})).body).zones.length, 0);
+});

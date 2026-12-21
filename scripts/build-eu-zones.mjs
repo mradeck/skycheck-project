@@ -551,8 +551,11 @@ function isZone(f) {
 
 function buildIsZones(data, opts) {
   const features = Array.isArray(data && data.features) ? data.features : [];
-  const zones = finish('is', features.map(isZone), opts);
-  if (zones.length < features.length) throw new Error(`is: ${features.length - zones.length} Zone(n) verlieren beim Säubern ihre Geometrie`);
+  const mapped = features.map(isZone);
+  const zones = finish('is', mapped, opts);
+  const before = mapped.reduce((n, z) => n + z.geometry.length, 0);
+  const after = zones.reduce((n, z) => n + z.geometry.length, 0);
+  if (zones.length < features.length || after < before) throw new Error(`is: ${zones.length < features.length ? `${features.length - zones.length} Zone(n)` : `${before - after} Teil(e) von Zonen`} verlieren beim Säubern ihre Geometrie`);
   return [...zones.filter(z => z.restriction !== 'PROHIBITED'), ...zones.filter(z => z.restriction === 'PROHIBITED')];
 }
 

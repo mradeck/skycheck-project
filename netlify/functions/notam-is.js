@@ -46,10 +46,12 @@ function polygonsOf(geometry) {
 }
 
 // Zeit in ms; ohne Zonenangabe gilt UTC. NaN bei Unlesbarem oder Fehlendem.
-function parseTime(v) {
+function parseTime(v, endOfDay = false) {
   if (v === undefined || v === null) return NaN;
   let s = String(v).trim();
   if (!s) return NaN;
+  // Reines Datum (mit oder ohne Z): als Ende gilt es bis zum Ende des Tages (UTC), als Beginn ab Tagesanfang.
+  if (/^\d{4}-\d{2}-\d{2}Z?$/.test(s)) s = s.slice(0, 10) + (endOfDay ? 'T23:59:59Z' : 'T00:00:00Z');
   if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(s)) s += 'Z';
   return Date.parse(s.replace(' ', 'T'));
 }
@@ -61,7 +63,7 @@ function toZone(feature) {
   const geometry = polygonsOf(feature && feature.geometry);
   if (!geometry.length) return null;
   const t = now();
-  const from = parseTime(p.effectiveDate), to = parseTime(p.expirationDate);
+  const from = parseTime(p.effectiveDate), to = parseTime(p.expirationDate, true);
   if (isFinite(to) && to < t) return null;              // abgelaufen
   const notYet = isFinite(from) && from > t + SOON_MS;
   const a = stamp(from), b = stamp(to);

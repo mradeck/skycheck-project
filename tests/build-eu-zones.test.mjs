@@ -978,3 +978,10 @@ test('BG: CLI-Lauf schreibt Snapshot und Gruppenzeile; fehlende Datei lässt Zie
   assert.throws(() => execFileSync('node', [SCRIPT, 'bg', empty, out, '--min', '1'], { stdio: 'pipe' }));
   assert.equal(JSON.parse(readFileSync(out, 'utf8')).length, 4);
 });
+
+test('IS: verlorener Teil eines MultiPolygons bricht ab', () => {
+  const ring = [[-21.9, 64.1], [-21.8, 64.1], [-21.8, 64.2], [-21.9, 64.1]];
+  const bad = [[-21.9, 64.1], [-21.9, 64.1]];
+  assert.throws(() => isBuild([isF({}, { type: 'MultiPolygon', coordinates: [[ring], [bad]] })]), /verlieren beim Säubern/);
+  assert.equal(isBuild([isF({}, { type: 'MultiPolygon', coordinates: [[ring], [ring]] })])[0].geometry.length, 2);
+});
