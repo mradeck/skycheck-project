@@ -155,7 +155,7 @@ A ist gewählt, weil die NOTAM-Gebiete in Rumänien große Flächen sperren und 
 - `ro` in `COUNTRIES`; `netlify.toml` `included_files` um `data/uas-zones-ro.json`.
 - Overlay: Für `ro` entfällt im Overlay jede Zone, deren Untergrenze nicht am Boden
   liegt (alles außer `GND` und `0 m AGL`, unabhängig von Einheit und Bezug); die
-  Punktabfrage behält sie. Heute betrifft das 17 Flughafen-Zonen (Test). Die
+  Punktabfrage behält sie. Heute betrifft das 16 Flughafen-Zonen (Test). Die
   NL-Schwelle (120 m, nur Meter) reicht dafür nicht; es braucht eine eigene Regel
   in der Function und im lokalen Fallback `ed269OverlayFeature`.
 
