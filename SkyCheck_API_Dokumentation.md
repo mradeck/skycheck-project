@@ -12,7 +12,9 @@
 
 **Kein API-Key erforderlich · CORS erlaubt · kostenlos**
 
-**Verfügbarkeit:** Öffentlicher Demo-Server ohne Verfügbarkeitszusage. Seit v26.10.118.7 laufen alle Photon-Abfragen mit 6 s Zeitlimit; fällt Photon beim Klick auf „Prüfen“ aus, springt Nominatim ein (`https://nominatim.openstreetmap.org/search?q=…&format=jsonv2&addressdetails=1&limit=5&countrycodes=<cc>`). Nominatim wird wegen seiner Nutzungsregeln (max. 1 Anfrage/s, keine Tippvorschläge) nie für das Autocomplete und nicht für die Rückwärtssuche verwendet.
+**Seit v26.12.126.0:** Die App fragt Photon (und den Ausweichdienst Nominatim) zuerst über die eigene Netlify Function `geocode` (siehe Abschnitt 15). Die in diesem Abschnitt beschriebenen direkten Browser-Abfragen sind nur noch der Rückfall, wenn die Function nicht erreichbar ist (zum Beispiel in der lokalen Vorschau ohne Functions).
+
+**Verfügbarkeit:** Öffentlicher Demo-Server ohne Verfügbarkeitszusage. Seit v26.10.118.7 laufen alle Photon-Abfragen mit 6 s Zeitlimit; fällt Photon beim Klick auf „Prüfen“ aus, springt Nominatim ein (`https://nominatim.openstreetmap.org/search?q=…&format=jsonv2&addressdetails=1&limit=5&countrycodes=<cc>`). Nominatim wird wegen seiner Nutzungsregeln (max. 1 Anfrage/s, keine Tippvorschläge) nie für das Autocomplete verwendet. In der direkten Browser-Kette (Rückfall) hat die Rückwärtssuche keinen Ausweichdienst; über die Function `geocode` hat sie seit v26.12.126.0 einen (Nominatim `/reverse`).
 
 ### Vorwärts-Geocoding (Freitext-Suche)
 
@@ -742,12 +744,97 @@ Die Function liefert nur diese reduzierten, typgeprüften Felder (höchstens 50 
 
 ---
 
+## 15. Adresssuche — `geocode` (SkyCheck-Netlify-Function)
+
+**Zweck:** Eine gemeinsame Adresssuche für Tippvorschläge, die Suche beim Klick auf „Prüfen“ und die Rückwärtssuche (Kartenklick, Standort-Knopf). Die Function fragt Photon, bei „search“ und „reverse“ mit Nominatim als Ausweichdienst, und liefert beide Quellen in einem einheitlichen Trefferformat. Die App ruft sie same-origin auf; ist sie nicht erreichbar, nutzt der Browser die direkte Kette aus Abschnitt 1 (Rückfall).
+
+**Basis-URL:** `/.netlify/functions/geocode` (Same-Origin)
+
+**Kein API-Key erforderlich · kostenlos · Antwort im JSON-Format**
+
+### Endpunkt
+
+```
+GET /.netlify/functions/geocode?q={text}&mode={suggest|search}&country={cc}&lang={xx}
+GET /.netlify/functions/geocode?mode=reverse&lat={lat}&lon={lon}&country={cc}&lang={xx}
+```
+
+| Parameter | Pflicht | Beschreibung |
+|-----------|---------|--------------|
+| `q` | ja bei `suggest` und `search` | Suchtext, 3–200 Zeichen |
+| `mode` | nein | `suggest` (Standard), `search` oder `reverse`; `lat` und `lon` ohne `q` und ohne `mode` gelten als `reverse` |
+| `country` | ja | einer der neunzehn Ländercodes (`de`, `fr`, `at`, `ch`, `es`, `dk`, `ie`, `nl`, `pt`, `lu`, `no`, `ee`, `se`, `be`, `ro`, `fi`, `li`, `is`, `bg`); bestimmt Begrenzungsrahmen und Länderfilter |
+| `lang` | nein | `de`, `en`, `fr`, `es`, `pl`, sonst `en`; Photon bekommt nur `de`, `en`, `fr` (sonst `en`), Nominatim bekommt die Sprache als `accept-language` |
+| `lat`, `lon` | ja bei `reverse` | Koordinaten |
+
+### Verhalten je Modus
+
+| Modus | Dienste | Zeitlimit |
+|-------|---------|-----------|
+| `suggest` | nur Photon (`limit=8`, `bbox` und Länderfilter des Landes); nie Nominatim, weil dessen Nutzungsregeln Tippvorschläge verbieten | 3500 ms |
+| `search` | Photon; scheitert es oder liefert es null Treffer, Nominatim (`format=jsonv2&addressdetails=1&limit=5`, `countrycodes`, `accept-language`) mit Wort-Rückbau (bis zu zwei weitere Anfragen ohne das jeweils letzte Wort, 1100 ms Abstand) | Gesamtbudget 8500 ms |
+| `reverse` | Photon `/reverse`, bei Ausfall Nominatim `/reverse` | – |
+
+Die Nominatim-Drossel hält je Function-Instanz mindestens 1100 ms zwischen zwei Anfragen ein. Der User-Agent lautet `SkyCheck (+https://skycheck-de.netlify.app)`; der Suchtext wird nicht protokolliert.
+
+### Antwort (HTTP 200)
+
+Schematisches Beispiel (Werte zur Veranschaulichung):
+
+```json
+{
+  "provider": "photon",
+  "results": [
+    { "name": "Marienplatz 8", "detail": "Altstadt-Lehel", "postal": "80331",
+      "lat": 48.1374, "lon": 11.5755, "kind": "house", "cc": "de",
+      "hint": "Bayern", "city": "München", "region": "Bayern" }
+  ],
+  "tried": ["photon"]
+}
+```
+
+| Feld | Beschreibung |
+|------|--------------|
+| `provider` | `photon` oder `nominatim`: der Dienst, der die Treffer geliefert hat |
+| `results` | höchstens 5 Treffer; eine leere Liste ist eine gültige Antwort („nichts gefunden“) |
+| `tried` | die befragten Dienste in der Reihenfolge der Abfrage |
+| Trefferfelder | `name`, `detail`, `postal`, `lat`, `lon`, `kind` (`house`, `street`, `place`, `poi`, `other`), `cc`, `hint`, `city`, `region`; Textfelder sind typgeprüft und auf 120 Zeichen gekappt |
+
+Die Abbildung von Photon- und Nominatim-Antworten auf dieses Format (`photonToHit`, `nominatimToHit`, `markAmbiguous`, `hitDisplayName`) steht im Block zwischen `/* [GEOCODE-MAP] */` und `/* [/GEOCODE-MAP] */`; er ist in `netlify/functions/geocode.js` und `skycheck.html` wortgleich, ein Test vergleicht beide Zeichen für Zeichen. `markAmbiguous` versieht gleichnamige Treffer mit einem Abzeichen (Region, sonst Kreis, sonst Postleitzahl, sonst Ortsteil).
+
+### Caching
+
+| Antwort | `Cache-Control` |
+|---------|-----------------|
+| Treffer | `public, max-age=3600` |
+| leere Liste | `public, max-age=300` |
+| `reverse` | `public, max-age=86400` |
+| Fehler | `no-store` |
+
+Alle Antworten tragen `Vary: Origin`; ein CDN-Cache-Header wird nicht gesetzt.
+
+### Fehlercodes
+
+| HTTP | `error` | Bedeutung |
+|------|---------|-----------|
+| 400 | `bad_query` | `q` fehlt oder ist kürzer als 3 oder länger als 200 Zeichen |
+| 400 | `bad_country` | `country` fehlt oder ist unbekannt |
+| 400 | `bad_mode` | unbekannter `mode` |
+| 400 | `bad_coords` | `lat` oder `lon` fehlt oder ist ungültig |
+| 403 | `forbidden_origin` | fremde `Origin` (Herkunftsliste aus `webcams.js`, die dafür `COUNTRIES` und `originAllowed` exportiert); die Prüfung läuft, bevor ein Dienst gefragt wird |
+| 502 | `upstream_unavailable` | alle befragten Dienste ausgefallen (mit `tried`); auch wenn Photon null Treffer liefert und Nominatim gestört ist, und bei `suggest`, wenn Photon ausfällt |
+
+Fehler kommen als JSON `{ "error": "…" }` mit `Cache-Control: no-store`.
+
+---
+
 ## Gesamtübersicht
 
 | Dienst          | URL-Basis                              | CORS | Auth | Limit     |
 |-----------------|----------------------------------------|------|------|-----------|
-| Photon (Komoot) | `photon.komoot.io`                     | ✅   | –    | Fair Use  |
-| Nominatim (OSM) | `nominatim.openstreetmap.org` (Ausweichdienst) | ✅ | – | max. 1 Anfrage/s |
+| geocode (alle Länder) | `/.netlify/functions/geocode` | ✅   | –    | eigene Function; fragt Photon und Nominatim |
+| Photon (Komoot) | `photon.komoot.io` (über `geocode`, direkt nur als Rückfall) | ✅   | –    | Fair Use  |
+| Nominatim (OSM) | `nominatim.openstreetmap.org` (Ausweichdienst, über `geocode`; nie für Tippvorschläge) | ✅ | – | max. 1 Anfrage/s |
 | Open-Meteo Ortssuche | `geocoding-api.open-meteo.com/v1/search` (Ortsmitten, seit v26.12.119.0) | ✅ | – | Fair Use |
 | DWD BrightSky   | `api.brightsky.dev/weather`            | ✅   | –    | kostenlos |
 | GFZ Potsdam Kp  | `kp.gfz.de/app/json/`                  | ❌   | –    | kostenlos |
@@ -794,4 +881,4 @@ Da `kp.gfz.de` keinen `Access-Control-Allow-Origin`-Header sendet, ist ein serve
 
 ---
 
-*Dokumentation erstellt aus SkyCheck v26.12.125.0 · Dezember 2026*
+*Dokumentation erstellt aus SkyCheck v26.12.126.0 · Dezember 2026*

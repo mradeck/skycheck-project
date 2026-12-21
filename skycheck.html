@@ -542,6 +542,70 @@
       font-weight: 600;
     }
 
+    /* zweizeilige Treffer: Hauptzeile + Detail, lange Texte mit Auslassung statt Überlauf */
+    .sug-hit {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+      min-width: 0;
+    }
+
+    .sug-l1 {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .sug-l1 strong {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sug-l2 {
+      font-size: 0.78rem;
+      color: var(--text3);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sug-badge {
+      flex: 0 1 auto;
+      min-width: 0;
+      max-width: 50%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 0.68rem;
+      line-height: 1.5;
+      padding: 0 0.5rem;
+      border-radius: 10px;
+      color: var(--text2);
+      background: var(--card-hover);
+      border: 1px solid var(--border);
+    }
+
+    .sug-sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    .sug-src {
+      padding: 0.35rem 1.2rem;
+      font-size: 0.68rem;
+      color: var(--text3);
+      border-top: none;   /* der letzte Treffer trägt seine Trennlinie schon (kein :last-child mehr) */
+      cursor: default;
+      user-select: none;
+    }
+
     /* sources */
     .l-sources {
       display: flex;
@@ -3408,6 +3472,9 @@
         <p>Schaltet man in der Karte die Webcam-Ebene ein, wird der auf etwa 1&nbsp;km
           gerundete Standort an Windy gesendet; die Vorschaubilder l&auml;dt der Browser
           dann direkt von Windy.</p>
+        <p>Bei der Adresssuche geht der eingegebene Suchtext &uuml;ber die SkyCheck-Function
+          bei Netlify an Photon bzw. Nominatim (OpenStreetMap); f&auml;llt die Function aus,
+          fragt der Browser diese Dienste direkt.</p>
         <p class="info-modal-note">&#9888; SkyCheck ist eine Orientierungshilfe. Die gesetzlich
           vorgeschriebene Genehmigung und finale Luftraumfreigabe erfolgen ueber die
           DFS Aviation Services App und weitere zugelassene Portale.</p>
@@ -3507,7 +3574,7 @@
   <script>
     'use strict';
 
-    const APP_VER = '26.12.125.0';
+    const APP_VER = '26.12.126.0';
     const APP_VERSION_CODE = 'v' + APP_VER;
 
     // [COUNTRY] Adapter-Layer für länderspezifische Datenquellen (Geozonen etc.)
@@ -3743,6 +3810,7 @@
         geoCenter: 'Ortsmitte', rescueCenters: 'Zur Ortsmitte springen',
         rescueNotFound: 'Adresse nicht gefunden. Stattdessen einen Ort wählen und den Punkt auf der Karte anklicken:',
         rescueDown: 'Adresssuche derzeit nicht erreichbar. Stattdessen einen Ort wählen und den Punkt auf der Karte anklicken:',
+        geoSrc: n => `Quelle: ${n}`, geoSrcFallback: n => `Ausweichdienst: ${n}`, geoSrcDirect: '(direkt)', geoAmbiguous: 'mehrere Orte dieses Namens',
         geoNoSuggest: 'Vorschläge derzeit nicht verfügbar. Adresse ausschreiben und Enter oder „Prüfen“ drücken.',
         geoNotFound: 'Standort nicht gefunden. Bitte Ort oder Adresse ausschreiben, zum Beispiel „Marienplatz München“.',
         geoSearchUnavailable: 'Adresssuche derzeit nicht erreichbar. Bitte später erneut versuchen, einen Verlaufseintrag wählen oder den Standort-Knopf nutzen.',
@@ -3983,6 +4051,7 @@
         geoCenter: 'town centre', rescueCenters: 'Jump to a town centre',
         rescueNotFound: 'Address not found. Pick a place instead and click the point on the map:',
         rescueDown: 'Address search is currently unavailable. Pick a place instead and click the point on the map:',
+        geoSrc: n => `Source: ${n}`, geoSrcFallback: n => `Fallback service: ${n}`, geoSrcDirect: '(direct)', geoAmbiguous: 'several places with this name',
         geoNoSuggest: 'Suggestions are currently unavailable. Type the full address and press Enter or "Check".',
         geoNotFound: 'Location not found. Please spell out the place or address, for example "Marienplatz München".',
         geoSearchUnavailable: 'Address search is currently unavailable. Please try again later, pick a recent place or use the location button.',
@@ -4219,6 +4288,7 @@
         geoCenter: 'centre-ville', rescueCenters: 'Aller au centre d\'une localité',
         rescueNotFound: 'Adresse introuvable. Choisissez plutôt un lieu, puis cliquez sur le point sur la carte :',
         rescueDown: 'La recherche d\'adresse est actuellement indisponible. Choisissez plutôt un lieu, puis cliquez sur le point sur la carte :',
+        geoSrc: n => `Source : ${n}`, geoSrcFallback: n => `Service de secours : ${n}`, geoSrcDirect: '(direct)', geoAmbiguous: 'plusieurs lieux portent ce nom',
         geoNoSuggest: 'Suggestions actuellement indisponibles. Saisissez l\'adresse complète puis appuyez sur Entrée ou « Vérifier ».',
         geoNotFound: 'Lieu introuvable. Veuillez écrire le lieu ou l\'adresse en entier, par exemple « Marienplatz München ».',
         geoSearchUnavailable: 'La recherche d\'adresse est actuellement indisponible. Réessayez plus tard, choisissez un lieu récent ou utilisez le bouton de localisation.',
@@ -4459,6 +4529,7 @@
         geoCenter: 'centro', rescueCenters: 'Ir al centro de una localidad',
         rescueNotFound: 'Dirección no encontrada. Elija un lugar y pulse el punto en el mapa:',
         rescueDown: 'La búsqueda de direcciones no está disponible en este momento. Elija un lugar y pulse el punto en el mapa:',
+        geoSrc: n => `Fuente: ${n}`, geoSrcFallback: n => `Servicio de respaldo: ${n}`, geoSrcDirect: '(directo)', geoAmbiguous: 'varios lugares con este nombre',
         geoNoSuggest: 'Sugerencias no disponibles en este momento. Escriba la dirección completa y pulse Intro o «Comprobar».',
         geoNotFound: 'Ubicación no encontrada. Escriba el lugar o la dirección completos, por ejemplo «Marienplatz München».',
         geoSearchUnavailable: 'La búsqueda de direcciones no está disponible en este momento. Inténtelo más tarde, elija un lugar reciente o use el botón de ubicación.',
@@ -4699,6 +4770,7 @@
         geoCenter: 'centrum', rescueCenters: 'Przejdź do centrum miejscowości',
         rescueNotFound: 'Nie znaleziono adresu. Wybierz miejscowość i kliknij punkt na mapie:',
         rescueDown: 'Wyszukiwanie adresów jest obecnie niedostępne. Wybierz miejscowość i kliknij punkt na mapie:',
+        geoSrc: n => `Źródło: ${n}`, geoSrcFallback: n => `Usługa zapasowa: ${n}`, geoSrcDirect: '(bezpośrednio)', geoAmbiguous: 'kilka miejsc o tej nazwie',
         geoNoSuggest: 'Podpowiedzi są obecnie niedostępne. Wpisz pełny adres i naciśnij Enter lub „Sprawdź”.',
         geoNotFound: 'Nie znaleziono lokalizacji. Wpisz pełną nazwę miejsca lub adres, na przykład „Marienplatz München”.',
         geoSearchUnavailable: 'Wyszukiwanie adresów jest obecnie niedostępne. Spróbuj ponownie później, wybierz miejsce z historii lub użyj przycisku lokalizacji.',
@@ -5115,6 +5187,10 @@
     // keine Tippvorschläge): deshalb nur beim ausdrücklichen „Prüfen", nie im Autocomplete.
     const NOMINATIM_URL = 'https://nominatim.openstreetmap.org';
     const GEOCODE_TIMEOUT_MS = 6000;
+    // Eigene Function (Photon, bei Suche und Rückwärtssuche zusätzlich Nominatim); die direkte Kette oben ist der Rückfall.
+    const GEOCODE_URL = '/.netlify/functions/geocode';
+    const GEOCODE_FN_TIMEOUT_MS = { search: 9500, suggest: 4500, reverse: 4500 };
+    const GEOCODE_TOTAL_MS = 15000;   // Gesamtfrist für „Prüfen“ (Function + direkte Kette), danach Auswahlliste statt Warten
     // Ortssuche (nur Städte/Gemeinden mit Mittelpunkt, keine Straßen): Grundlage für den Sprung zur
     // Ortsmitte, wenn eine Adresse nicht gefunden wird oder die Adresssuche gestört ist.
     const PLACE_SEARCH_URL = 'https://geocoding-api.open-meteo.com/v1/search';
@@ -5367,79 +5443,234 @@
     /* [J-GEOCODE] =======================================================
        GEOCODING / AUTOCOMPLETE
     ================================================================ */
-    // Photon (primär). Wirft bei Netzfehler, Zeitüberschreitung oder Nicht-2xx.
-    async function geocodePhoton(q) {
+    // Einheitliches Trefferformat { name, detail, postal, lat, lon, kind, cc, hint }. Der Block steht
+    // wortgleich in netlify/functions/geocode.js (ein Test vergleicht beide Zeichen für Zeichen).
+/* [GEOCODE-MAP] */
+const GM_MAX = 120;
+const GM_PLACE_TYPES = ['locality', 'district', 'city', 'county', 'state', 'country', 'town', 'village', 'suburb', 'municipality', 'hamlet', 'neighbourhood', 'quarter', 'city_district', 'borough', 'region'];
+const GM_POI_KEYS = ['amenity', 'tourism', 'shop', 'historic', 'leisure', 'office', 'building', 'man_made', 'railway', 'aeroway', 'natural', 'craft', 'emergency', 'public_transport', 'military', 'landuse'];
+const gmCap = v => (typeof v === 'string' || typeof v === 'number') ? String(v).replace(/\s+/g, ' ').trim().slice(0, GM_MAX) : '';
+const gmNorm = v => gmCap(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const gmWithMeta = (hit, meta) => Object.defineProperty(hit, '_m', { value: meta, enumerable: false });
+// f: { name, street, hn, postcode, district, city, county, state, country, cc, kind }, lat/lon als Zahlen
+function gmMake(f, lat, lon, activeCc) {
+  if (typeof lat !== 'number' || typeof lon !== 'number' || !Number.isFinite(lat) || !Number.isFinite(lon)
+    || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+  const kind = f.kind;
+  const street = gmCap(f.street), hn = gmCap(f.hn);
+  const streetLine = [street, hn].filter(Boolean).join(' ');
+  let name = gmCap(f.name);
+  if (kind === 'house') name = streetLine || name || hn;
+  else if (kind === 'street') name = name || street;
+  if (!name) return null;
+  const district = gmCap(f.district), city = gmCap(f.city), county = gmCap(f.county), state = gmCap(f.state), postcode = gmCap(f.postcode);
+  const cc = /^[a-z]{2}$/i.test(gmCap(f.cc)) ? gmCap(f.cc).toUpperCase() : '';
+  const parts = [];
+  if (kind === 'poi' && streetLine) parts.push(streetLine);
+  parts.push(district, city, state);
+  if (cc && cc !== String(activeCc || '').toUpperCase()) parts.push(gmCap(f.country) || cc);
+  const seen = new Set([gmNorm(name)]);
+  const detail = gmCap(parts.filter(p => { const n = gmNorm(p); if (!p || seen.has(n)) return false; seen.add(n); return true; }).join(' · '));
+  const streetPart = kind === 'street' ? (street || name) : streetLine;
+  const postal = (!streetPart && !postcode) ? '' : gmCap([streetPart, [postcode, city].filter(Boolean).join(' ')].filter(Boolean).join(', '));
+  return gmWithMeta({ name, detail, postal, lat, lon, kind, cc, hint: '', city, region: state }, { state, county, postcode, district });
+}
+// Photon-Eigenschaften + Koordinaten [lon, lat] → Treffer oder null
+function photonToHit(properties, coords, activeCc) {
+  const p = properties && typeof properties === 'object' ? properties : null;
+  if (!p || !Array.isArray(coords)) return null;
+  const t = gmNorm(p.type), k = gmNorm(p.osm_key), named = !!gmCap(p.name);
+  let kind;
+  if (named && GM_POI_KEYS.includes(k)) kind = 'poi';
+  else if (t === 'house' || gmCap(p.housenumber)) kind = 'house';
+  else if (t === 'street' || k === 'highway') kind = 'street';
+  else if (GM_PLACE_TYPES.includes(t) || k === 'place' || k === 'boundary') kind = 'place';
+  else kind = 'other';
+  return gmMake({
+    name: p.name, street: p.street, hn: p.housenumber, postcode: p.postcode, district: p.district,
+    city: p.city || p.town || p.village, county: p.county, state: p.state, country: p.country, cc: p.countrycode, kind,
+  }, coords[1], coords[0], activeCc);
+}
+// Nominatim-Eintrag (jsonv2 mit addressdetails) → Treffer oder null
+function nominatimToHit(item, activeCc) {
+  const x = item && typeof item === 'object' ? item : null;
+  if (!x) return null;
+  const a = x.address && typeof x.address === 'object' ? x.address : {};
+  const lat = typeof x.lat === 'string' && x.lat.trim() === '' ? NaN : Number(x.lat);
+  const lon = typeof x.lon === 'string' && x.lon.trim() === '' ? NaN : Number(x.lon);
+  const c = gmNorm(x.category), at = gmNorm(x.addresstype), t = gmNorm(x.type);
+  const named = !!gmCap(x.name);
+  let kind;
+  if (named && GM_POI_KEYS.includes(c)) kind = 'poi';
+  else if (at === 'house' || at === 'building' || t === 'house' || gmCap(a.house_number)) kind = 'house';
+  else if (at === 'road' || c === 'highway') kind = 'street';
+  else if (GM_PLACE_TYPES.includes(at) || c === 'place' || c === 'boundary') kind = 'place';
+  else kind = 'other';
+  const first = gmCap(String(x.display_name == null ? '' : x.display_name).split(',')[0]);
+  return gmMake({
+    name: x.name || (kind === 'place' || kind === 'street' ? first : ''), street: a.road, hn: a.house_number, postcode: a.postcode,
+    district: a.suburb || a.city_district || a.quarter || a.neighbourhood,
+    city: a.city || a.town || a.village || a.municipality, county: a.county, state: a.state, country: a.country, cc: a.country_code, kind,
+  }, lat, lon, activeCc);
+}
+// Dubletten zusammenfassen, bei gleichem Namen (ohne Akzente/Groß-/Kleinschreibung) und gleicher kind den
+// unterscheidenden Hinweis setzen: Region, Kreis, PLZ, Ortsteil. Liefert neue Treffer, ändert die Eingabe nicht.
+function markAmbiguous(hits) {
+  const list = [], seen = new Set();
+  for (const h of Array.isArray(hits) ? hits : []) {
+    if (!h || typeof h.lat !== 'number' || typeof h.lon !== 'number') continue;
+    const key = [gmNorm(h.name), gmNorm(h.detail), h.lat.toFixed(3), h.lon.toFixed(3)].join('|');
+    if (seen.has(key)) continue;
+    seen.add(key);
+    list.push(h);
+  }
+  const groups = {};
+  for (const h of list) (groups[gmNorm(h.name) + '|' + h.kind] = groups[gmNorm(h.name) + '|' + h.kind] || []).push(h);
+  return list.map(h => {
+    const group = groups[gmNorm(h.name) + '|' + h.kind];
+    const meta = h._m || { state: '', county: '', postcode: '', district: '' };
+    let hint = '';
+    if (group.length > 1) {
+      for (const f of ['state', 'county', 'postcode', 'district']) {
+        const v = meta[f];
+        if (v && group.every(o => o === h || gmNorm((o._m || {})[f]) !== gmNorm(v))) { hint = v; break; }
+      }
+    }
+    return gmWithMeta({ name: h.name, detail: h.detail, postal: h.postal, lat: h.lat, lon: h.lon, kind: h.kind, cc: h.cc, hint, city: h.city || '', region: h.region || '' }, meta);
+  });
+}
+// Anzeigename für Suchfeld, Verlauf und Standortname: name, city, region ohne leere Teile und Dubletten
+function hitDisplayName(hit) {
+  const seen = new Set(), out = [];
+  for (const v of [hit.name, hit.city, hit.region]) {
+    const t = gmCap(v), n = gmNorm(t);
+    if (t && !seen.has(n)) { seen.add(n); out.push(t); }
+  }
+  return out.join(', ');
+}
+/* [/GEOCODE-MAP] */
+
+    // Eigene Function (Photon, bei „search“ und „reverse“ zusätzlich Nominatim). Liefert { provider, results }.
+    // Wirft bei Netzfehler, Zeitüberschreitung, Nicht-2xx (auch 502) oder falscher Form; eine 200-Antwort mit
+    // leerer Liste ist ein gültiges „nichts gefunden“. Bei 502 trägt der Fehler die Liste `tried` der befragten
+    // Dienste. `signal` bricht die Anfrage ab (neue Eingabe, Gesamtfrist).
+    async function geocodeViaFunction(params, mode, signal) {
+      if (signal && signal.aborted) throw new Error('aborted');
+      const ctrl = new AbortController();
+      const onAbort = () => ctrl.abort();
+      if (signal) signal.addEventListener('abort', onAbort);
+      const tid = setTimeout(() => ctrl.abort(), GEOCODE_FN_TIMEOUT_MS[mode] || GEOCODE_FN_TIMEOUT_MS.suggest);
+      try {
+        const qs = new URLSearchParams({ mode, country: COUNTRY, lang: LANG, ...params });
+        const r = await fetch(`${GEOCODE_URL}?${qs}`, { signal: ctrl.signal });
+        if (!r.ok) {
+          const err = new Error('Geocode-Function: ' + r.status);
+          err.tried = [];
+          try { const b = await r.json(); if (b && Array.isArray(b.tried)) err.tried = b.tried.filter(t => typeof t === 'string'); } catch { /* kein JSON */ }
+          throw err;
+        }
+        const d = await r.json();
+        if (!d || !Array.isArray(d.results)) throw new Error('Geocode-Function: bad response');
+        const str = v => (typeof v === 'string' ? v.slice(0, 120) : '');
+        const results = d.results.filter(x => x && typeof x === 'object' && typeof x.lat === 'number' && typeof x.lon === 'number'
+          && Number.isFinite(x.lat) && Number.isFinite(x.lon) && Math.abs(x.lat) <= 90 && Math.abs(x.lon) <= 180 && str(x.name))
+          .map(x => ({ name: str(x.name), detail: str(x.detail), postal: str(x.postal), lat: x.lat, lon: x.lon,
+            kind: str(x.kind) || 'other', cc: str(x.cc), hint: str(x.hint), city: str(x.city), region: str(x.region) }));
+        return { provider: d.provider === 'nominatim' ? 'nominatim' : 'photon', results };
+      } finally { clearTimeout(tid); if (signal) signal.removeEventListener('abort', onAbort); }
+    }
+
+    // Photon direkt (Rückfall). Wirft bei Netzfehler, Zeitüberschreitung oder Nicht-2xx.
+    async function geocodePhoton(q, signal) {
       const bbox = COUNTRY_BBOX[COUNTRY] || COUNTRY_BBOX.de;
       const cc = COUNTRY_CC[COUNTRY];
       const url = `${PHOTON_URL}/api/?q=${encodeURIComponent(q)}&lang=${_photonLang()}&limit=8`
         + `&bbox=${bbox}`;
-      const r = await safeFetch(url, GEOCODE_TIMEOUT_MS);
+      const r = await safeFetch(url, GEOCODE_TIMEOUT_MS, signal);
       if (!r.ok) throw new Error('Photon: ' + r.status);
       const d = await r.json();
-      let feats = d.features || [];
-      if (cc) {
-        // Exakt aufs Zielland filtern; nur wenn dadurch nichts übrig bliebe, ungefiltert lassen.
-        const inCountry = feats.filter(f => (f.properties.countrycode || '').toUpperCase() === cc);
-        if (inCountry.length) feats = inCountry;
-      }
-      return feats.slice(0, 5).map(f => ({
-        lat: f.geometry.coordinates[1],
-        lon: f.geometry.coordinates[0],
-        display_name: [f.properties.name, f.properties.city || f.properties.town,
-        f.properties.state].filter(Boolean).join(', '),
-      }));
+      let feats = Array.isArray(d.features) ? d.features.filter(f => f && typeof f === 'object') : [];
+      const hits = feats.map(f => photonToHit(f.properties, f.geometry && f.geometry.coordinates, cc)).filter(Boolean);
+      // Exakt aufs Zielland filtern; nur wenn dadurch nichts übrig bliebe, ungefiltert lassen.
+      const inCountry = cc ? hits.filter(h => h.cc === cc) : [];
+      return markAmbiguous((inCountry.length ? inCountry : hits).slice(0, 5));
     }
 
-    // Eine Nominatim-Anfrage. `full` ist die vollständige Anzeigezeile (für den Teilwort-Abgleich).
-    async function nominatimSearch(q, limit) {
+    // Eine Nominatim-Anfrage. Die Treffer tragen die vollständige Anzeigezeile als nicht aufzählbares `_full`
+    // (für den Teilwort-Abgleich). Noch nicht mit markAmbiguous bearbeitet.
+    async function nominatimSearch(q, limit, signal) {
       const cc = COUNTRY_CC[COUNTRY];
       const url = `${NOMINATIM_URL}/search?q=${encodeURIComponent(q)}&format=jsonv2&addressdetails=1&limit=${limit}`
         + `&accept-language=${encodeURIComponent(LANG)}` + (cc ? `&countrycodes=${cc.toLowerCase()}` : '');
-      const r = await safeFetch(url, GEOCODE_TIMEOUT_MS);
+      const r = await safeFetch(url, GEOCODE_TIMEOUT_MS, signal);
       if (!r.ok) throw new Error('Nominatim: ' + r.status);
       const d = await r.json();
       if (!Array.isArray(d)) throw new Error('Nominatim: bad response');
       return d.map(x => {
-        const a = x.address || {};
-        const lat = parseFloat(x.lat), lon = parseFloat(x.lon);
-        const name = x.name || String(x.display_name || '').split(',')[0].trim();
-        return { lat, lon, full: String(x.display_name || ''),
-          display_name: [name, a.city || a.town || a.village || a.municipality, a.state]
-            .filter((v, i, arr) => v && arr.indexOf(v) === i).join(', ') };
-      }).filter(x => Number.isFinite(x.lat) && Number.isFinite(x.lon));
+        const hit = nominatimToHit(x, cc);
+        return hit && Object.defineProperty(hit, '_full', { value: String(x.display_name || ''), enumerable: false });
+      }).filter(Boolean);
     }
 
-    // Nominatim (Ausweichdienst), gleiches Ergebnisformat wie Photon. Wirft bei Fehlern.
+    // Nominatim (Ausweichdienst), gleiches Trefferformat wie Photon. Wirft bei Fehlern.
     // Anders als Photon verlangt Nominatim, dass JEDES Wort zum selben Objekt passt, und kennt keine
     // Teilwörter („… mün" oder „… lmu münchen" liefern nichts). Deshalb bei null Treffern bis zu zwei
     // weitere Anfragen ohne das jeweils letzte Wort; die weggelassenen Wörter müssen dann als
     // Wortanfang in der Trefferzeile vorkommen (sonst käme ein gleichnamiger Ort woanders zurück).
-    async function geocodeNominatim(q) {
+    async function geocodeNominatim(q, signal) {
       const norm = v => String(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      const strip = list => list.slice(0, 5).map(({ lat, lon, display_name }) => ({ lat, lon, display_name }));
-      let hits = await nominatimSearch(q, 5);
-      if (hits.length) return strip(hits);
+      const finish = list => markAmbiguous(list.slice(0, 5));
+      let hits = await nominatimSearch(q, 5, signal);
+      if (hits.length) return finish(hits);
       const tokens = q.trim().split(/[\s,]+/).filter(Boolean);
       const dropped = [];
       for (let i = 0; i < 2 && tokens.length > 1; i++) {
         dropped.push(norm(tokens.pop()));
         await new Promise(res => setTimeout(res, NOMINATIM_GAP_MS));
-        hits = (await nominatimSearch(tokens.join(' '), 10)).filter(x => {
-          const words = norm(x.full).split(/[^a-z0-9ß]+/);
+        hits = (await nominatimSearch(tokens.join(' '), 10, signal)).filter(x => {
+          const words = norm(x._full).split(/[^a-z0-9ß]+/);
           return dropped.every(t => words.some(w => w.startsWith(t)));
         });
-        if (hits.length) return strip(hits);
+        if (hits.length) return finish(hits);
       }
       return [];
     }
 
-    // Adresssuche. Mit fallback:true springt bei einem Photon-Ausfall Nominatim ein.
-    async function geocode(q, { fallback = false } = {}) {
-      try { return await geocodePhoton(q); }
-      catch (e) {
-        if (!fallback) throw e;
-        console.warn('Photon nicht erreichbar, weiche auf Nominatim aus:', e.message);
-        return await geocodeNominatim(q);
+    // Adresssuche: zuerst die eigene Function, bei einem Fehler die direkte Kette (Photon; mit fallback:true
+    // danach Nominatim, auch bei null Photon-Treffern – außer die Function hat Nominatim schon befragt).
+    // Liefert { provider, via: 'function' | 'direct', results }. Mit fallback:true gilt die Gesamtfrist
+    // GEOCODE_TOTAL_MS: danach wird nichts Weiteres begonnen, laufende Anfragen brechen ab, geocode wirft.
+    async function geocode(q, { fallback = false, signal, totalMs = GEOCODE_TOTAL_MS } = {}) {
+      const ctrl = new AbortController();
+      let expired = false;
+      const onAbort = () => ctrl.abort();
+      if (signal) { if (signal.aborted) ctrl.abort(); else signal.addEventListener('abort', onAbort); }
+      const timer = fallback ? setTimeout(() => { expired = true; ctrl.abort(); }, totalMs) : null;
+      const sig = ctrl.signal;
+      try {
+        let triedNominatim = false;
+        try {
+          const f = await geocodeViaFunction({ q }, fallback ? 'search' : 'suggest', sig);
+          return { provider: f.provider, via: 'function', results: f.results };
+        } catch (e) {
+          if (sig.aborted) throw e;
+          triedNominatim = !!(e.tried && e.tried.includes('nominatim'));
+          console.warn('Geocode-Function nicht erreichbar, weiche auf die direkte Kette aus:', e.message);
+        }
+        let photon;
+        try { photon = await geocodePhoton(q, sig); }
+        catch (e) {
+          if (!fallback || sig.aborted || triedNominatim) throw e;
+          console.warn('Photon nicht erreichbar, weiche auf Nominatim aus:', e.message);
+        }
+        if (photon && (photon.length || !fallback || triedNominatim)) return { provider: 'photon', via: 'direct', results: photon };
+        return { provider: 'nominatim', via: 'direct', results: await geocodeNominatim(q, sig) };
+      } catch (e) {
+        if (expired) throw new Error('Gesamtfrist überschritten');
+        throw e;
+      } finally {
+        if (timer) clearTimeout(timer);
+        if (signal) signal.removeEventListener('abort', onAbort);
       }
     }
 
@@ -5522,42 +5753,76 @@
       $sugs.classList.add('open');
     }
 
+    // Anzeigename zum Punkt: Function → Photon direkt → Wurf (Aufrufer fallen auf Koordinaten zurück).
+    // Kein Treffer an dieser Stelle = Koordinatentext. Koordinaten auf 5 Nachkommastellen (~1 m) gerundet;
+    // erfolgreiche Treffer liegen in einem kleinen Speicher (höchstens 50, Schlüssel: Punkt + Sprache).
+    const REVERSE_CACHE_MAX = 50;
+    const _revCache = new Map();
     async function reverseGeocode(lat, lon) {
-      const url = `${PHOTON_URL}/reverse?lat=${lat}&lon=${lon}&lang=${_photonLang()}`;
-      const r = await safeFetch(url, GEOCODE_TIMEOUT_MS);
-      if (!r.ok) throw new Error('Photon: ' + r.status);
-      const d = await r.json();
-      const p = d.features?.[0]?.properties || {};
-      return [p.street || p.name, p.city || p.town || p.village, p.state]
-        .filter(Boolean).join(', ') || `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+      const coords = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+      const la = +lat.toFixed(5), lo = +lon.toFixed(5);
+      const key = `${la},${lo},${LANG}`;
+      if (_revCache.has(key)) return _revCache.get(key);
+      let hit;
+      try {
+        hit = (await geocodeViaFunction({ lat: la, lon: lo }, 'reverse')).results[0];
+      } catch (e) {
+        console.warn('Geocode-Function (reverse) nicht erreichbar, weiche auf Photon aus:', e.message);
+        const r = await safeFetch(`${PHOTON_URL}/reverse?lat=${la}&lon=${lo}&lang=${_photonLang()}`, GEOCODE_TIMEOUT_MS);
+        if (!r.ok) throw new Error('Photon: ' + r.status);
+        const d = await r.json();
+        const f = Array.isArray(d.features) ? d.features.find(x => x && typeof x === 'object') : null;
+        hit = f && photonToHit(f.properties, f.geometry && f.geometry.coordinates, COUNTRY_CC[COUNTRY]);
+      }
+      if (!hit) return coords;
+      const name = hitDisplayName(hit);
+      if (_revCache.size >= REVERSE_CACHE_MAX) _revCache.delete(_revCache.keys().next().value);
+      _revCache.set(key, name);
+      return name;
     }
 
-    let acTimer = null, acSeq = 0;
+    // Vorschlagszeile: Hauptzeile, darunter Detail, Abzeichen bei Mehrdeutigkeit, PLZ-Adresse als Tooltip.
+    // Alle Fremdtexte maskiert; data-name = Anzeigename für Suchfeld, Verlauf und Standortname.
+    const sugHitHtml = h => {
+      const badge = h.hint
+        ? `<span class="sug-badge" title="${escapeHtml(_t('geoAmbiguous'))}">${escapeHtml(h.hint)}<span class="sug-sr"> (${escapeHtml(_t('geoAmbiguous'))})</span></span>` : '';
+      return `<div class="sug-item sug-hit" data-lat="${escapeHtml(h.lat)}" data-lon="${escapeHtml(h.lon)}"
+                 data-name="${escapeHtml(hitDisplayName(h))}"${h.postal ? ` title="${escapeHtml(h.postal)}"` : ''}>
+              <span class="sug-l1"><strong>${escapeHtml(h.name)}</strong>${badge}</span>${h.detail ? `<span class="sug-l2">${escapeHtml(h.detail)}</span>` : ''}
+            </div>`;
+    };
+    // Fußzeile der Vorschlagsliste (kein .sug-item, also nicht anklickbar): liefernder Dienst.
+    const sugSrcHtml = g => {
+      const svc = g.provider === 'nominatim' ? 'Nominatim' : 'Photon';
+      const text = (g.provider === 'nominatim' ? _t('geoSrcFallback') : _t('geoSrc'))(svc) + (g.via === 'direct' ? ' ' + _t('geoSrcDirect') : '');
+      return `<div class="sug-src">${escapeHtml(text)}</div>`;
+    };
+
+    // Trefferliste samt Quellen-Fußzeile in die Vorschlagsliste schreiben (Tippvorschläge und mehrdeutiges „Prüfen“).
+    function renderHits(g) {
+      $sugs.innerHTML = g.results.slice(0, 5).map(sugHitHtml).join('') + sugSrcHtml(g);
+      $sugs.classList.add('open');
+    }
+
+    let acTimer = null, acSeq = 0, acCtrl = null;
     $input.addEventListener('input', () => {
       S.lat = S.lon = null;
       S.gpsAltitudeM = S.gpsAltitudeAccuracyM = null;
       clearTimeout(acTimer);
+      if (acCtrl) acCtrl.abort();                // laufende Abfrage zur alten Eingabe abbrechen
+      const seq = ++acSeq;                       // Sequenz-Guard gegen verspätete Antworten (auch beim Kürzen unter 3 Zeichen)
       const q = $input.value.trim();
       if (q.length < 3) { showHistory(); return; }
-      const seq = ++acSeq;                       // Sequenz-Guard gegen verspätete Antworten
       acTimer = setTimeout(async () => {
+        const ctrl = acCtrl = new AbortController();
         try {
-          const results = await geocode(q);
+          const g = await geocode(q, { signal: ctrl.signal });
           if (seq !== acSeq) return;             // eine neuere Eingabe hat überholt → verwerfen
-          if (!results.length) { $sugs.classList.remove('open'); return; }
+          if (!g.results.length) { $sugs.classList.remove('open'); return; }
           // Escaping: Photon liefert öffentlich editierbare OSM-Ortsnamen → nie roh ins DOM/Attribut.
-          $sugs.innerHTML = results.slice(0, 5).map(r => {
-            const parts = r.display_name.split(',');
-            const main = escapeHtml(parts[0].trim());
-            const rest = escapeHtml(parts.slice(1, 3).join(',').trim());
-            return `<div class="sug-item" data-lat="${escapeHtml(r.lat)}" data-lon="${escapeHtml(r.lon)}"
-                     data-name="${main}${rest ? ', ' + rest : ''}">
-                  <strong>${main}</strong>${rest ? ', ' + rest : ''}
-                </div>`;
-          }).join('');
-          $sugs.classList.add('open');
+          renderHits(g);
         } catch {
-          if (seq !== acSeq) return;
+          if (ctrl.signal.aborted || seq !== acSeq) return;   // abgebrochen/überholt: kein Fehlerhinweis
           // Vorschlagsdienst (Photon) nicht erreichbar: statt „nichts passiert" ein Hinweis, dass die
           // ausgeschriebene Adresse mit Enter bzw. „Prüfen" trotzdem gesucht wird (Ausweichdienst).
           // Dazu Ortsvorschläge aus der Ortssuche (nur Ortsmitten, keine Straßen).
@@ -6071,17 +6336,20 @@
       if (!q) return;
       // Laufende Tippvorschlags-Abfrage verwerfen: ihre späte Antwort würde sonst die Auswahlliste
       // (showRescue) wieder schließen oder überschreiben.
-      clearTimeout(acTimer); ++acSeq;
+      clearTimeout(acTimer); ++acSeq; if (acCtrl) acCtrl.abort();
       if (S.lat == null) {
         showLoad('Standort wird gesucht…');
         try {
-          const r = await geocode(q, { fallback: true });
+          const g = await geocode(q, { fallback: true });
+          const r = g.results;
           if (!r || !r.length) { await showRescue(q, 'notFound'); hideLoad(); return; }
-          S.lat = parseFloat(r[0].lat);
-          S.lon = parseFloat(r[0].lon);
+          // Mehrdeutiger Name (der erste Treffer trägt einen Hinweis, es gibt weitere): nicht blind den ersten
+          // nehmen, sondern die Treffer zur Auswahl zeigen. Der Klick auf einen Eintrag startet die Prüfung.
+          if (r.length >= 2 && r[0].hint) { renderHits(g); hideLoad(); return; }
+          S.lat = r[0].lat;
+          S.lon = r[0].lon;
           S.gpsAltitudeM = S.gpsAltitudeAccuracyM = null;
-          const pts = r[0].display_name.split(',');
-          S.name = pts.slice(0, 3).join(',').trim();
+          S.name = hitDisplayName(r[0]);
           learnCenter(S.name, S.lat, S.lon);
         } catch (e) { console.warn('Adresssuche:', e.message); await showRescue(q, 'down'); hideLoad(); return; }
       }
@@ -6361,14 +6629,18 @@
        API: KP-INDEX
        GFZ Potsdam via corsproxy.io (CORS-frei), NOAA als Fallback
     ================================================================ */
-    async function safeFetch(url, timeout = 8000) {
+    async function safeFetch(url, timeout = 8000, signal) {
       const ctrl = new AbortController();
+      if (signal && signal.aborted) throw new Error('aborted');
       const tid = setTimeout(() => ctrl.abort(), timeout);
+      const onAbort = () => ctrl.abort();
+      if (signal) signal.addEventListener('abort', onAbort);
       try {
         const r = await fetch(url, { signal: ctrl.signal });
         clearTimeout(tid);
+        if (signal) signal.removeEventListener('abort', onAbort);
         return r;
-      } catch (e) { clearTimeout(tid); throw e; }
+      } catch (e) { clearTimeout(tid); if (signal) signal.removeEventListener('abort', onAbort); throw e; }
     }
 
     async function gfzFetch(startMs, endMs, index = 'Kp') {

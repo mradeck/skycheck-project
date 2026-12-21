@@ -12,6 +12,7 @@ exports.LIMITS = LIMITS;
 const COUNTRIES = ['de', 'fr', 'at', 'ch', 'es', 'dk', 'ie', 'nl', 'pt', 'lu', 'no', 'ee', 'se', 'be', 'ro', 'fi', 'li', 'is', 'bg'];
 const ALLOWED_HOSTS = [...COUNTRIES.map(c => `skycheck-${c}.netlify.app`), 'enchanting-stardust-f713da.netlify.app'];
 exports.ALLOWED_HOSTS = ALLOWED_HOSTS;
+exports.COUNTRIES = COUNTRIES;   // auch vom geocode-Herkunftsschutz genutzt
 const LOCAL_RE = /^http:\/\/(?:localhost|127\.0\.0\.1):\d{1,5}$/;
 
 function originAllowed(origin) {
@@ -19,6 +20,8 @@ function originAllowed(origin) {
   const m = /^https:\/\/([^/:?#@]+)$/.exec(origin);
   return !!m && ALLOWED_HOSTS.includes(m[1]);
 }
+
+exports.originAllowed = originAllowed;
 
 function headerOf(headers, name) {
   if (!headers || typeof headers !== 'object') return undefined;
