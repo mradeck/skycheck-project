@@ -960,8 +960,8 @@ test('BG: Abbrüche', () => {
   assert.throws(() => bgBuild([bgCaa()], [bgAtc({ name: '' })]), /bg:/);
   assert.throws(() => bgBuild([bgCaa()], [bgAtc({}, { type: 'MultiPolygon', coordinates: [[bgRing]] })]), /bg:/);
   assert.throws(() => bgBuild([bgCaa()], [], {}), /zu wenige/);
-  const lost = bgCaa({ zone_id: 99, name: 'LOST' }, { type: 'Polygon', coordinates: [[[1, 1], [1, 1]]] });
-  assert.throws(() => bgBuild([bgCaa(), lost]), /verlieren beim Säubern/);
+  const lost = bgCaa({ zone_id: 99, name: 'LOST' }, { type: 'Polygon', coordinates: [[]] });
+  assert.throws(() => bgBuild([bgCaa(), lost]), /bg: Polygon ohne Koordinaten/);
   assert.throws(() => buildZones('bg', '{}', { min: 1 }), /Verzeichnis/);
   assert.throws(() => buildZonesFromDir('bg', mkdtempSync(join(tmpdir(), 'bg-empty-'))), /fehlt/);
 });
@@ -984,4 +984,48 @@ test('IS: verlorener Teil eines MultiPolygons bricht ab', () => {
   const bad = [[-21.9, 64.1], [-21.9, 64.1]];
   assert.throws(() => isBuild([isF({}, { type: 'MultiPolygon', coordinates: [[ring], [bad]] })]), /verlieren beim Säubern/);
   assert.equal(isBuild([isF({}, { type: 'MultiPolygon', coordinates: [[ring], [ring]] })])[0].geometry.length, 2);
+});
+
+// ── BG: flächenlose CAA-Zonen (Punkt/Linie) → Kreis ──
+const bgPt = (id, ring) => bgCaa({ zone_id: id, name: `PT-${id}` }, { type: 'Polygon', coordinates: [ring] });
+const mKx = Math.cos(43.3 * Math.PI / 180) * 111320;
+
+test('BG: Punkt-Zone → Kreis mit Radius 25, pointGeometry, Satz vor „Official text“', () => {
+  const p = [23.5912, 43.3378];
+  const z = bgBuild([bgCaa(), bgPt(5, [p, p, p, p, p])]).find(x => x.identifier === 'BG-5');
+  const hp = z.geometry[0].horizontalProjection;
+  assert.deepEqual(hp, { type: 'Circle', center: [23.5912, 43.3378], radius: 25 });
+  assert.equal(z.extendedProperties.pointGeometry, true);
+  assert.equal(z.geometry[0].upperLimit, 120);
+  assert.match(z.message, /apply several working days ahead\. The official geometry is a point or line; shown as a small circle\. Official text \(Bulgarian\): /);
+  const normal = bgBuild([bgCaa()])[0];
+  assert.equal(normal.extendedProperties.pointGeometry, undefined);
+  assert.equal(normal.geometry[0].horizontalProjection.type, 'Polygon');
+});
+
+test('BG: Linien-Zone → Kreis um die Mitte, Radius = halbe Länge (aufgerundet) + 25', () => {
+  const a = [23.6095, 43.3486], b = [23.6095, 43.3487];
+  const z = bgBuild([bgCaa(), bgPt(6, [b, a, b, b, b])]).find(x => x.identifier === 'BG-6');
+  const hp = z.geometry[0].horizontalProjection;
+  assert.equal(hp.type, 'Circle');
+  assert.deepEqual(hp.center, [23.6095, 43.34865]);
+  assert.equal(hp.radius, Math.ceil(0.00005 * 111320) + 25);
+  const ew = bgBuild([bgCaa(), bgPt(7, [[23.6124, 43.3383], [23.6125, 43.3383], [23.6125, 43.3383], [23.6124, 43.3383]])]).find(x => x.identifier === 'BG-7');
+  assert.equal(ew.geometry[0].horizontalProjection.radius, Math.ceil(0.00005 * mKx) + 25);
+});
+
+test('BG: mehr als 30 flächenlose Zonen brechen ab, 30 genügen', () => {
+  const p = [23.5, 43.3];
+  const many = n => [bgCaa(), ...Array.from({ length: n }, (_, i) => bgPt(100 + i, [p, p, p, p, p]))];
+  assert.equal(bgBuild(many(30)).length, 31);
+  assert.throws(() => bgBuild(many(31)), /bg: zu viele flächenlose Zonen/);
+  assert.throws(() => bgBuild([bgCaa(), bgCaa({ zone_id: 9, name: 'E' }, { type: 'Polygon', coordinates: [[]] })]), /bg:/);
+});
+
+test('BG CLI: Zeile „flächenlose Zonen als Kreis“', () => {
+  const p = [23.5, 43.3];
+  const dir = bgDir([bgCaa(), bgPt(5, [p, p, p, p, p])], []);
+  const out = join(mkdtempSync(join(tmpdir(), 'bgc-')), 'o.json');
+  const o = execFileSync('node', [SCRIPT, 'bg', dir, out, '--min', '1']).toString();
+  assert.match(o, /bg flächenlose Zonen als Kreis: 1/);
 });

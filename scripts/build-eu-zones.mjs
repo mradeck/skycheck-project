@@ -580,8 +580,29 @@ function bgPolygon(g, id) {
   return g.coordinates;
 }
 
-function bgText(group, official) {
-  return official ? `${BG_TEXT[group]} Official text (Bulgarian): ${official}` : BG_TEXT[group];
+const BG_POINT_NOTE = ' The official geometry is a point or line; shown as a small circle.';
+function bgText(group, official, pointGeometry = false) {
+  const base = BG_TEXT[group] + (pointGeometry ? BG_POINT_NOTE : '');
+  return official ? `${base} Official text (Bulgarian): ${official}` : base;
+}
+
+// Flächenlose Außenringe (nach dem Säubern < 4 Punkte, d. h. Punkt oder Linie) → Kreis um den Mittelpunkt der
+// verschiedenen Punkte; Radius = größter Abstand (m, aufgerundet) + 25 m. null, wenn der Ring eine Fläche hat.
+const BG_CIRCLE_MARGIN_M = 25;
+const BG_MAX_POINT_ZONES = 30;
+function bgCircleOf(ring, name) {
+  if (cleanRing(ring)) return null;
+  const pts = [];
+  for (const p of ring || []) {
+    if (!Array.isArray(p) || !Number.isFinite(p[0]) || !Number.isFinite(p[1])) continue;
+    const q = [r5(p[0]), r5(p[1])];
+    if (!pts.some(x => x[0] === q[0] && x[1] === q[1])) pts.push(q);
+  }
+  if (!pts.length) throw new Error(`bg: Polygon ohne Koordinaten bei ${name}`);
+  const cx = pts.reduce((n, p) => n + p[0], 0) / pts.length, cy = pts.reduce((n, p) => n + p[1], 0) / pts.length;
+  const kx = Math.cos(cy * Math.PI / 180) * 111320;
+  const far = Math.max(...pts.map(p => Math.hypot((p[0] - cx) * kx, (p[1] - cy) * 111320)));
+  return { type: 'Circle', center: [cx, cy], radius: Math.ceil(far - 1e-6) + BG_CIRCLE_MARGIN_M };
 }
 
 // Nur Leerraum normalisieren; E-Mail-Adressen im amtlichen Text würden den Datenschutz verletzen und werden entfernt.
@@ -606,6 +627,7 @@ function bgCaaZone(f) {
   const group = BG_GROUP[p.restriction_code];
   if (!group) throw new Error(`bg: unbekannter restriction_code ${JSON.stringify(p.restriction_code)} bei ${c.name}`);
   const parts = bgPolygon(f.geometry, c.name);
+  const circle = bgCircleOf(parts[0], c.name);
   for (const k of ['vertical_min_agl', 'vertical_max_agl']) {
     if (typeof p[k] !== 'number' || !Number.isFinite(p[k])) throw new Error(`bg: ${k} nicht numerisch bei ${c.name}`);
   }
@@ -617,8 +639,8 @@ function bgCaaZone(f) {
     identifier: c.id, country: 'BGR', name: c.name, type: 'COMMON', restriction: BG_RESTRICTION[group],
     applicability: [applicability], zoneAuthority: BG_AUTHORITY,
     geometry: [{ uomDimensions: 'M', lowerLimit: p.vertical_min_agl, upperLimit: p.vertical_max_agl,
-      lowerVerticalReference: 'AGL', upperVerticalReference: 'AGL', horizontalProjection: { type: 'Polygon', coordinates: parts } }],
-    extendedProperties: { group, official }, message: bgText(group, official),
+      lowerVerticalReference: 'AGL', upperVerticalReference: 'AGL', horizontalProjection: circle || { type: 'Polygon', coordinates: parts } }],
+    extendedProperties: circle ? { group, official, pointGeometry: true } : { group, official }, message: bgText(group, official, !!circle),
   } };
 }
 
@@ -655,6 +677,8 @@ export function buildBgZones(files, opts = {}) {
     seen.add(r.zid);
     return r.zone;
   });
+  const pointZones = mapped.filter(z => z.extendedProperties.pointGeometry).length;
+  if (pointZones > BG_MAX_POINT_ZONES) throw new Error(`bg: zu viele flächenlose Zonen (${pointZones} > ${BG_MAX_POINT_ZONES})`);
   mapped.push(...atc.map(bgAtcZone));
   const zones = finish('bg', mapped, opts);
   if (zones.length < mapped.length) throw new Error(`bg: ${mapped.length - zones.length} Zone(n) verlieren beim Säubern ihre Geometrie`);
@@ -748,6 +772,7 @@ function main(argv) {
     const n = {};
     for (const z of zones) n[z.extendedProperties.group] = (n[z.extendedProperties.group] || 0) + 1;
     console.log('bg Gruppen: ' + ['bgProhibited', 'bgAuth', 'bgNotify', 'bgAtc'].map(k => `${k} ${n[k] || 0}`).join(', '));
+    console.log(`bg flächenlose Zonen als Kreis: ${zones.filter(z => z.extendedProperties.pointGeometry).length}`);
   }
 }
 

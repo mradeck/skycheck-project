@@ -192,6 +192,7 @@ GeoServer-WFS `https://uas.caa.bg/geoserver/caa-uas/wfs` (GeoJSON, lon/lat):
   ahead.“ · `bgNotify` „UAS zone with a notification duty. Inform the zone's contact in advance;
   the contact is shown on the official map at uas.caa.bg.“ · `bgAtc` „Air traffic services zone.
   It can be activated at short notice; check the official map and NOTAMs before flying.“
+- Flächenlose CAA-Zonen (nach dem Säubern auf 5 Stellen weniger als 4 verschiedene Punkte, also Punkt oder Linie; heute 11) werden als Kreis ausgegeben: Mittelpunkt der verschiedenen Punkte, Radius = größter Abstand (m, aufgerundet) + 25 m, `extendedProperties.pointGeometry = true`, an die `message` der Satz „The official geometry is a point or line; shown as a small circle.“; mehr als 30 solche Zonen brechen den Bau ab. (`buffer_wkt` ist bei allen 11 leer und wird ignoriert.)
 - Reihenfolge: erst nicht-`PROHIBITED`, dann `PROHIBITED`. Konsole:
   `bg Gruppen: bgProhibited n, bgAuth n, bgNotify n, bgAtc n`.
 
@@ -219,7 +220,7 @@ nur ab Boden und nicht gelöscht, Kontaktfelder fehlen im Ergebnis, Abbrüche),
 Schlüssel `contact_*`), `tests/client-bg.test.mjs`, Ergänzungen in `tests/zones-ed269.test.mjs`,
 `tests/webcams.test.mjs`, Workflow-Test.
 
-**Bekannte Grenzen.** Genehmigungspflichtige Zonen (582) sind rot, obwohl amtlich
+**Bekannte Grenzen.** Elf Zonen haben amtlich nur eine Punkt- oder Liniengeometrie und erscheinen als kleiner Kreis (Radius ≥ 25 m), nicht in der amtlichen Form. Genehmigungspflichtige Zonen (582) sind rot, obwohl amtlich
 „genehmigungspflichtig“; Flughäfen lassen sich nicht sicher von anderen genehmigungspflichtigen
 Zonen trennen; Kontaktangaben fehlen (nur Verweis auf die amtliche Karte); Texte bulgarisch;
 keine NOTAMs; BULATSA-Zonen aus dem Wochen-Snapshot können veraltet sein; keine Lizenz genannt.

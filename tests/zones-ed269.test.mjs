@@ -689,3 +689,21 @@ test('IS: all=1 liefert beide Zonen (alle ab Boden)', async () => {
   const r = await call({ country: 'is', all: '1' });
   assert.deepEqual(r.body.zones.map(z => z.name).sort(), ['IS-AIR', 'IS-AREA']);
 });
+
+// ── BG: Kreis-Zone (Punktgeometrie) ───────────────────────────────────────
+test('BG: Kreis-Zone wird bei 50 m Abstand und 100 m Suchradius getroffen, bei 500 m nicht', async () => {
+  const fs = require('node:fs');
+  const dir = process.env.SKYCHECK_DATA_DIR;
+  const file = require('node:path').join(dir, 'uas-zones-bg.json');
+  const zones = JSON.parse(fs.readFileSync(file, 'utf8'));
+  zones.push({ identifier: 'BG-CIRCLE', country: 'BGR', name: 'BG-CIRCLE', type: 'COMMON', restriction: 'PROHIBITED', message: 'x',
+    zoneAuthority: [{ name: 'CAA', siteURL: 'https://uas.caa.bg/' }],
+    geometry: [{ uomDimensions: 'M', lowerLimit: 0, upperLimit: 120, lowerVerticalReference: 'AGL', upperVerticalReference: 'AGL',
+      horizontalProjection: { type: 'Circle', center: [24.5, 43.0], radius: 25 } }],
+    extendedProperties: { group: 'bgAuth', official: '', pointGeometry: true } });
+  fs.writeFileSync(file, JSON.stringify(zones));
+  fn._test.resetCache();
+  const at = async dLat => (await call({ country: 'bg', lat: String(43.0 + dLat), lon: '24.5', radius: '100' })).body.zones.map(z => z.name);
+  assert.ok((await at(50 / 111320)).includes('BG-CIRCLE'));
+  assert.ok(!(await at(500 / 111320)).includes('BG-CIRCLE'));
+});
