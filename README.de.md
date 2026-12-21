@@ -31,10 +31,13 @@ Wetter, Luftverkehr, METAR/TAF, Kp-Index und Geocoding sind überall identisch; 
 | 🇧🇪 **Belgien** | [skycheck-be.netlify.app](https://skycheck-be.netlify.app/) | BCAA / skeyes Droneguide (map.droneguide.be) — ED-269-Snapshot (wöchentlich aktualisiert); NOTAM-Zonen und temporäre Flugverbotszonen per Klick; BCAA-Hinweis dauerhaft unter der Zonenliste |
 | 🇷🇴 **Rumänien** | [skycheck-ro.netlify.app](https://skycheck-ro.netlify.app/) | ROMATSA — amtliche Zonendatei (Snapshot, wöchentlich aktualisiert); NOTAM-Gebiete werden automatisch geladen |
 | 🇫🇮 **Finnland** | [skycheck-fi.netlify.app](https://skycheck-fi.netlify.app/) | Traficom — amtliche Zonendatei (Snapshot, wöchentlich aktualisiert); keine NOTAMs und keine Militärgebiete |
+| 🇱🇮 **Liechtenstein** | [skycheck-li.netlify.app](https://skycheck-li.netlify.app/) | BAZL / geo.admin.ch — der Schweizer Zonendienst deckt Liechtenstein mit ab (live) |
+| 🇮🇸 **Island** | [skycheck-is.netlify.app](https://skycheck-is.netlify.app/) | Samgöngustofa — amtliche Zonendatei (Snapshot, wöchentlich aktualisiert); kurzfristige Sperrungen werden automatisch geladen |
+| 🇧🇬 **Bulgarien** | [skycheck-bg.netlify.app](https://skycheck-bg.netlify.app/) | Zivilluftfahrtbehörde CAA — amtliche Zonen (Snapshot, wöchentlich aktualisiert); keine NOTAMs |
 
-> Alle sechzehn sind **dasselbe** Deployment von `skycheck.html` aus diesem Repo, jeweils auf einer eigenen Netlify-Site ausgeliefert. Länder-Erkennung: Hostname (`skycheck-<xx>.netlify.app`) oder der URL-Parameter `?country=de|fr|at|ch|es|dk|ie|nl|pt|lu|no|ee|se|be|ro|fi`. Default: `de`. Jede Länder-Variante setzt zusätzlich die **UI-Sprache**, einen **Hauptstadt-Wahrzeichen-Suchhinweis** sowie eine **länderabhängige Adresssuche** voreingestellt.
+> Alle neunzehn sind **dasselbe** Deployment von `skycheck.html` aus diesem Repo, jeweils auf einer eigenen Netlify-Site ausgeliefert. Länder-Erkennung: Hostname (`skycheck-<xx>.netlify.app`) oder der URL-Parameter `?country=de|fr|at|ch|es|dk|ie|nl|pt|lu|no|ee|se|be|ro|fi|li|is|bg`. Default: `de`. Jede Länder-Variante setzt zusätzlich die **UI-Sprache**, einen **Hauptstadt-Wahrzeichen-Suchhinweis** sowie eine **länderabhängige Adresssuche** voreingestellt.
 
-📦 **Aktuelle Version:** v26.12.124.0
+📦 **Aktuelle Version:** v26.12.125.0
 
 ---
 
@@ -98,6 +101,9 @@ Wetter, Luftverkehr, METAR/TAF, Kp-Index und Geocoding sind überall identisch; 
 | **Geozonen 🇧🇪** [BCAA / skeyes Droneguide](https://map.droneguide.be/) | Belgische UAS-Zonen, ED-269-Snapshot (`data/uas-zones-be.json`, 582 Zonen; Lizenz: vom Herausgeber nicht angegeben); Zonen mit Untergrenze über 120 m AGL entfallen, wie in der Standardansicht der amtlichen Karte; Weiterverwendung laut dokumentierter BCAA-Auskunft (Az. G26-187 vom 2026-09-16), mit vier Hinweisen, die dauerhaft unter der Zonenliste stehen; NOTAM-Zonen und temporäre Flugverbotszonen per Klick geladen (`notam-be.js`) | via `zones-ed269.js` |
 | **Geozonen 🇷🇴** [ROMATSA](https://flightplan.romatsa.ro/init/drones) | Rumänische UAS-Zonen, amtliche Datei als Snapshot (`data/uas-zones-ro.json`, 1272 Zonen); NOTAM-Gebiete werden automatisch geladen (`notam-ro.js`) | über `zones-ed269.js` |
 | **Geozonen 🇫🇮** [Traficom](https://www.traficom.fi/fi/miehittamaton-ilmailu/uas-ilmatilavyohykkeet-koneluettavassa-muodossa) | Finnische UAS-Zonen, amtliche maschinenlesbare Datei als Snapshot (`data/uas-zones-fi.json`, 746 Zonen) | über `zones-ed269.js` |
+| **Geozonen 🇱🇮** [BAZL / geo.admin.ch](https://www.bazl.admin.ch/de/geografische-uas-gebiete) | Liechtenstein nutzt den Schweizer Zonendienst (WMS und Identify), der laut BAZL „Schweiz und Liechtenstein“ abdeckt | ✅ |
+| **Geozonen 🇮🇸** [Samgöngustofa](https://island.is/dronakort) | Isländische UAS-Zonen, GeoServer der Verkehrsbehörde als Snapshot (`data/uas-zones-is.json`, 171 Zonen); kurzfristige Sperrungen automatisch über `notam-is.js` | über `zones-ed269.js` |
+| **Geozonen 🇧🇬** [CAA Bulgarien](https://uas.caa.bg/) | Bulgarische UAS-Zonen, WFS der Zivilluftfahrtbehörde (zwei Ebenen) als Snapshot (`data/uas-zones-bg.json`, 894 Zonen) | über `zones-ed269.js` |
 
 ---
 
@@ -127,6 +133,7 @@ netlify/
     notam-se.js             ← Schweden: Live-Proxy für NOTAM- und AIP-SUP-Sperrgebiete (LFV, nur auf Klick)
     notam-be.js             ← Belgien: Live-Proxy für NOTAM-Zonen und temporäre Flugverbotszonen (Droneguide, nur auf Klick)
     notam-ro.js             ← Rumänien: Live-Proxy für NOTAM-Gebiete (ROMATSA-WFS, bei jeder Zonenabfrage automatisch)
+    notam-is.js             ← Island: Live-Proxy für kurzfristige Sperrungen (GeoServer der Samgöngustofa, bei jeder Zonenabfrage automatisch)
     webcams.js              ← Webcams: Proxy für die Windy Webcams API (Windy Webcams im Umkreis von 30 km; Schlüssel nur bei skycheck-de; nur auf Knopfdruck)
 data/
   uas-zones-fr.json         ← ED-269 Frankreich UAS-Zonen (monatlicher Snapshot, austauschbar)
@@ -134,7 +141,7 @@ data/
   context/fr/               ← gebündelte Viewport-Kacheln der vier Frankreich-Kontextlayer
   uas-zones-at.json         ← ED-269 Österreich UAS-Zonen (ca. 290 Zonen, automatisch aktualisiert)
   uas-zones-at.version      ← Marker des zuletzt importierten Austro-Control-Release (Idempotenz)
-  uas-zones-{lu,no,ee,se,be,nl,ro,fi}.json ← ED-269 UAS-Zonen Luxemburg / Norwegen / Estland / Schweden / Belgien / Niederlande / Rumänien / Finnland (wöchentliche Snapshots)
+  uas-zones-{lu,no,ee,se,be,nl,ro,fi,is,bg}.json ← ED-269 UAS-Zonen Luxemburg / Norwegen / Estland / Schweden / Belgien / Niederlande / Rumänien / Finnland / Island / Bulgarien (wöchentliche Snapshots)
   uas-zones-{lu,no,ee,se,be,nl}.version ← Marker des zuletzt importierten Snapshots je Land (Idempotenz)
   dipul-airac/              ← extrahierte DiPUL-AIRAC-Luftverkehrslayer (wöchentliche Prüfung)
   <cc>-protected.json       ← Kontext: Schutzgebiete (OSM, ODbL) — cc ∈ at,ch,es,dk,ie,fr
@@ -165,7 +172,7 @@ redirect.html               ← optionale Weiterleitungsseite
 
 ### Multi-Country-Support (seit v0.73)
 
-SkyCheck nutzt ein **Adapter-Pattern** für länderspezifische Geozonen-Quellen. Das Land wird aus dem Hostname (z. B. `skycheck-ch.netlify.app`) oder dem URL-Parameter `?country=de|fr|at|ch|es|dk|ie|nl|pt|lu|no|ee|se|be|ro|fi` erkannt. Default: `de`. Wetter, ADS-B, METAR/TAF und Kp-Index sind global; die **UI-Sprache, das Suchhinweis-Wahrzeichen und die Geocoding-Bounding-Box** werden pro Land gesetzt.
+SkyCheck nutzt ein **Adapter-Pattern** für länderspezifische Geozonen-Quellen. Das Land wird aus dem Hostname (z. B. `skycheck-ch.netlify.app`) oder dem URL-Parameter `?country=de|fr|at|ch|es|dk|ie|nl|pt|lu|no|ee|se|be|ro|fi|li|is|bg` erkannt. Default: `de`. Wetter, ADS-B, METAR/TAF und Kp-Index sind global; die **UI-Sprache, das Suchhinweis-Wahrzeichen und die Geocoding-Bounding-Box** werden pro Land gesetzt.
 
 | Land | Geozonen-Quelle | Overlay | Detailliste / Status | Daten & Updates |
 |---|---|---|---|---|
@@ -184,6 +191,9 @@ SkyCheck nutzt ein **Adapter-Pattern** für länderspezifische Geozonen-Quellen.
 | 🇸🇪 **SE** | LFV / Transportstyrelsen ED-269 (CC BY 4.0) | alle Zonen client-seitig gezeichnet (390) | `zones-ed269.js` (exakter Flächentest) | `data/uas-zones-se.json` — **wöchentlich automatisch aktualisiert** via GitHub Actions (`update-eu-zones.yml`); NOTAM- und AIP-SUP-Gebiete live per Klick (`notam-se.js`) |
 | 🇧🇪 **BE** | BCAA / skeyes Droneguide | alle Zonen client-seitig gezeichnet (582) | `zones-ed269.js` (exakter Flächentest) | `data/uas-zones-be.json` — **wöchentlich automatisch aktualisiert** via GitHub Actions (`update-eu-zones.yml`); NOTAM- und temporäre Flugverbotszonen live per Klick (`notam-be.js`); Hinweis unter der Zonenliste |
 | 🇫🇮 **FI** | Traficom UAS-Zonen (amtliche Datei) | Zonen client-seitig aus dem Snapshot gezeichnet (Untergrenze ab 120 m nicht gezeichnet) | `zones-ed269.js` (exakter Flächentest) | `data/uas-zones-fi.json` — **wöchentlich automatisch aktualisiert** via GitHub Actions (`update-eu-zones.yml`); keine NOTAMs |
+| 🇱🇮 **LI** | BAZL (Schweizer Zonendienst, deckt Liechtenstein mit ab) | WMS-Overlay | geo.admin.ch Identify | kein Snapshot; wie CH, live |
+| 🇮🇸 **IS** | Samgöngustofa UAS-Zonen (GeoServer) | Zonen client-seitig aus dem Snapshot gezeichnet | `zones-ed269.js` (exakter Flächentest) | `data/uas-zones-is.json` — **wöchentlich automatisch aktualisiert** via GitHub Actions (`update-eu-zones.yml`); kurzfristige Sperrungen live über `notam-is.js` |
+| 🇧🇬 **BG** | CAA Bulgarien UAS-Zonen (WFS, zwei Ebenen) | Zonen client-seitig aus dem Snapshot gezeichnet (Punkt- und Linienzonen als Kreis) | `zones-ed269.js` (exakter Flächentest) | `data/uas-zones-bg.json` — **wöchentlich automatisch aktualisiert** via GitHub Actions (`update-eu-zones.yml`); keine NOTAMs |
 
 Drei Integrationsstile: **WMS + Punktabfrage** (DE, CH, ES — offizielle Live-Dienste rendern das ganze Land und beantworten Punktabfragen direkt), **client-seitiger ArcGIS-Vektor** (DK, IE, PT — GeoJSON live von einem ArcGIS-FeatureServer geladen, als farbkodierte Polygone gezeichnet) und **gehostete ED-269-Datei + Netlify-Function** (FR, AT, LU, NO, EE, SE, BE, NL — ein JSON-Datensatz im Repo, server-seitig gefiltert; AT aktualisiert sich monatlich selbst, LU/NO/EE/SE/BE/NL wöchentlich).
 
@@ -269,6 +279,7 @@ netlify dev
 
 | Version | Änderung |
 |---|---|
+| v26.12.125.0 | 🇱🇮🇮🇸🇧🇬 **Liechtenstein, Island und Bulgarien.** Drei neue Länder-Varianten (`skycheck-li`, `skycheck-is`, `skycheck-bg`), damit neunzehn. Liechtenstein nutzt den Schweizer BAZL-Dienst unverändert (`usesSwissZones()`). Island: Snapshot `data/uas-zones-is.json` (171 Zonen) aus dem GeoServer der Samgöngustofa, Flugplätze gelb, übrige Zonen rot; kurzfristige Sperrungen automatisch über die neue Function `notam-is`. Bulgarien: Snapshot `data/uas-zones-bg.json` (894 Zonen) aus dem WFS der Zivilluftfahrtbehörde in fünf Gruppen (verboten und genehmigungspflichtig ab Boden rot, übrige gelb); elf Punkt- und Linienzonen als kleiner Kreis; Kontaktfelder der Quelle werden nicht übernommen. Build `scripts/build-eu-zones.mjs is` und `bg`, `zones-ed269` erweitert, Wochenlauf mit zehn Ländern. 751 Node-Tests. Bekannte Grenzen: Bulgarien Genehmigungszonen ab Boden rot (auch Flughäfen), keine höhenabhängige Ampel, Texte nur bulgarisch, keine NOTAMs; Island ohne Höhen, Kurzzeit-Ebene nur per Test erprobt, EWR-Rechtslage nicht belegt; fr, es, pl ohne Muttersprachler-Prüfung. Versionssprung auf 26.12.125.0 als neuer Funktionsstand. Vorgänger: v26.12.124.0 (Finnland). |
 | v26.12.124.0 | 🇫🇮 **Finnland (`skycheck-fi`) mit den amtlichen Traficom-Zonen.** Sechzehnte Länder-Variante (`?country=fi`). Snapshot `data/uas-zones-fi.json` (746 Zonen) aus der amtlichen maschinenlesbaren Datei der Verkehrsbehörde Traficom; Ampel nach vier Gruppen (verbietende und sensible Orte rot, Flugplatz-Zonen gelb, erlaubende Modellflug-Zonen blau nur als Information); Zonen ab 120 m Untergrenze nicht auf der Karte; fester Hinweis (keine NOTAMs, Militärgebiete oder Luftbild-Verbote). Build `scripts/build-eu-zones.mjs fi`, `zones-ed269` erweitert, amtlicher finnischer Text je Zone. 680 Node-Tests. Bekannte Grenzen: amtliche Texte nur Finnisch; keine NOTAMs und Militärgebiete; keine höhenabhängige Ampel. Versionssprung auf 26.12.124.0 als neuer Funktionsstand. Vorgänger: v26.12.123.0 (Rumänien). |
 | v26.12.123.0 | 🇷🇴 **Rumänien (`skycheck-ro`) mit den amtlichen ROMATSA-Zonen und automatischen NOTAMs.** Rumänien ist die fünfzehnte Länder-Variante (`?country=ro`). Die Zonen stammen aus der amtlichen Datei der Flugsicherung ROMATSA als Snapshot (1272 Zonen, rund 400 KB gzip). Die Ampel folgt den vier Gruppen der amtlichen Karte: Flughafen-Kontrollzonen und Militärzonen nur bei NOTAM sind gelb, Sperrzonen rot. NOTAM-Gebiete sind rot für ihr Zeitfenster und werden bei jeder Zonenabfrage automatisch geladen; ohne frische Daten (jünger als 5 Minuten) zeigt die App mindestens Gelb statt Grün. Bekannte Grenzen: Zonen haben nur Kennungen, keine Namen; NOTAM-Gebiete gelten für ihr ganzes Zeitfenster, Tageszeiten und Höhen im NOTAM-Text werden nicht ausgewertet; die „nur bei NOTAM“-Zonen sind nicht mit NOTAMs verknüpft; die Aktualisierung hängt an einem Server mit veralteter Verschlüsselung (der Umweg ist lokal erprobt, bei Netlify und im Wochenlauf erst nach dem Release); die Netlify-Site `skycheck-ro` ist noch anzulegen. Versionssprung auf 26.12.123.0 als neuer Funktionsstand. |
 | v26.12.122.0 | 🇳🇱 **Regelseite für die niederländischen Flughafen-Zonen.** Neue Seite `nl-ctr-drone-rules.html` (Gegenstück zu `ctr-hoehenregeln.html`) erklärt die seit 2026-11-26 geltende Zonierung der CTR von Schiphol, Rotterdam, Lelystad, Maastricht und Groningen Eelde (Zonen 1, 2A, 2B, 3, 4) für Touristen und Hobby-Piloten (offene Kategorie): Kurzantwort, Querschnitts-Grafik (Tower, Zone 3 grün, Zone 4 orange), Zonentabelle, Regelkarten mit Verweisen auf Artikel 3a–3c der Regeling zonering onbemande luchtvaartuigen (BWBR0044597, Staatscourant 2026, 33389), neun amtliche Quellen, Knopf zur Live-Karte. Sieben Sprachen (en, de, fr, es, it, nl, pl; Englisch Rückfall), Hell/Dunkel, Speicher-Schlüssel `nlctr-lang`/`nlctr-theme`. App: nur `skycheck-nl` zeigt auf der Startseite „CTR drone rules“ (`ctrRulesLink`, i18n `ctrRulesNl`); `ctr-hoehenregeln.html` verlinkt die neue Seite in der Fußzeile. Tests `tests/nl-ctr-page.test.mjs`, `tests/client-nl-ctr-link.test.mjs`; 591 Node-Tests. Bekannte Grenzen: Entfernungen aus der Begründung statt aus den amtlichen Karten; fr, es, it, nl, pl ohne Muttersprachler-Prüfung; keine Kartenbilder je Flughafen; Seite altert bei Rechtsänderung; Farben weichen von der Live-Karte ab. |

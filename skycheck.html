@@ -3507,7 +3507,7 @@
   <script>
     'use strict';
 
-    const APP_VER = '26.12.124.0';
+    const APP_VER = '26.12.125.0';
     const APP_VERSION_CODE = 'v' + APP_VER;
 
     // [COUNTRY] Adapter-Layer für länderspezifische Datenquellen (Geozonen etc.)
@@ -3534,6 +3534,9 @@
         if (host.includes('skycheck-be') || host.endsWith('skycheck.be')) return 'be';
         if (host.includes('skycheck-ro') || host.endsWith('skycheck.ro')) return 'ro';
         if (host.includes('skycheck-fi') || host.endsWith('skycheck.fi')) return 'fi';
+        if (host.includes('skycheck-li') || host.endsWith('skycheck.li')) return 'li';
+        if (host.includes('skycheck-is') || host.endsWith('skycheck.is')) return 'is';
+        if (host.includes('skycheck-bg') || host.endsWith('skycheck.bg')) return 'bg';
         return 'de';
       } catch (_) { return 'de'; }
     })();
@@ -3688,6 +3691,24 @@
         fiAirfieldReason: 'Flugplatz-Zone — Vereinbarung mit Betreiber oder Flugsicherung nötig',
         fiSensitiveReason: 'Beschränkte Zone — nur mit Zustimmung der genannten Stelle',
         fiNotice: 'Quelle: Traficom (keine Nachnutzungslizenz genannt); Stand bis zu 7 Tage alt. Nicht enthalten: militärische Sperr- und Beschränkungsgebiete, Luftbild-Verbotszonen und NOTAMs — vor dem Flug bei ais.fi prüfen. In beschränkenden Zonen ist die Zustimmung der genannten Stelle nötig.',
+        isAirfield: 'UAS-Zone um einen Flugplatz. Ein Flug braucht die Genehmigung des Flugplatzbetreibers oder der Flugsicherung.',
+        isArea: 'Geografische UAS-Zone. Drohnenflüge sind hier ohne Genehmigung der zuständigen Stelle nicht erlaubt.',
+        isOfficial: 'Amtlicher Text:',
+        isAirfieldReason: 'Flugplatz-Zone — Genehmigung von Betreiber oder Flugsicherung nötig',
+        isAreaReason: 'Geografische UAS-Zone — nur mit Genehmigung der zuständigen Stelle',
+        isNotice: 'Quelle: Samgöngustofa (keine Nachnutzungslizenz genannt); Stand der Dauerzonen bis zu 7 Tage alt, Kurzzeit-Sperrungen werden bei jeder Prüfung geladen. Die Daten nennen keine Höhen. In jeder Zone ist die Genehmigung der zuständigen Stelle nötig; maßgeblich ist die amtliche Drohnenkarte.',
+        bgProhibited: 'Verbotene UAS-Zone. Drohnenflüge sind nicht erlaubt.',
+        bgAuth: 'UAS-Zone mit Genehmigungspflicht. Ein Flug braucht die vorherige Erlaubnis der bulgarischen Zivilluftfahrtbehörde; einige Arbeitstage vorher beantragen.',
+        bgNotify: 'UAS-Zone mit Meldepflicht. Die Kontaktstelle der Zone vorab informieren; sie steht in der amtlichen Karte unter uas.caa.bg.',
+        bgAtc: 'Zone der Flugsicherung. Sie kann kurzfristig aktiviert werden; vor dem Flug die amtliche Karte und NOTAMs prüfen.',
+        bgOfficial: 'Amtlicher Text (Bulgarisch):',
+        bgAuthReason: 'Genehmigungspflichtige Zone — nur mit Erlaubnis der Luftfahrtbehörde',
+        bgNotifyReason: 'Meldepflichtige Zone — Kontaktstelle vorab informieren',
+        bgAtcReason: 'Zone der Flugsicherung — kann kurzfristig aktiviert werden',
+        bgNotice: 'Quelle: bulgarische Zivilluftfahrtbehörde (keine Nachnutzungslizenz genannt); Stand bis zu 7 Tage alt. Amtliche Texte nur auf Bulgarisch; die Kontaktstelle einer Zone steht in der amtlichen Karte unter uas.caa.bg. NOTAMs sind nicht enthalten.',
+        bgAuthHigh: 'UAS-Zone mit Genehmigungspflicht oberhalb ihrer Untergrenze. Unterhalb dieser Höhe schränkt die Zone Flüge nicht ein; darüber braucht ein Flug die vorherige Erlaubnis der bulgarischen Zivilluftfahrtbehörde.',
+        bgPoint: 'Die amtliche Geometrie ist ein Punkt oder eine Linie; gezeigt wird ein kleiner Kreis.',
+        bgAuthHighReason: l => `Genehmigungspflichtig erst ab ${l}`,
         beNotice: 'Quelle: Droneguide (skeyes, im Auftrag der BCAA). SkyCheck ist keine offizielle Anwendung der BCAA oder belgischer Behörden. Maßgeblich sind allein die amtlichen Kanäle (Droneguide, AIP/NOTAM, CIS). Die Verantwortung für die Einhaltung der Vorschriften bleibt beim Fernpiloten und beim UAS-Betreiber.',
         beNoticeShort: 'Keine offizielle Anwendung der BCAA — Hinweise unter der Zonenliste.',
         zoneDataUnavailable: 'Zonendaten nicht verfügbar — Luftraum nicht geprüft',
@@ -3910,6 +3931,24 @@
         fiAirfieldReason: 'Aerodrome zone — agreement with operator or air traffic services needed',
         fiSensitiveReason: 'Restricted zone — only with the consent of the named body',
         fiNotice: 'Source: Traficom (no reuse licence stated); data can be up to 7 days old. Not included: military prohibited and restricted areas, aerial-photography ban zones and NOTAMs — check ais.fi before flying. In restricted zones the consent of the named body is required.',
+        isAirfield: 'UAS zone around an aerodrome. A flight needs the permission of the aerodrome operator or air traffic services.',
+        isArea: 'UAS geographical zone. Drone flights are not allowed here without the permission of the responsible body.',
+        isOfficial: 'Official text:',
+        isAirfieldReason: 'Aerodrome zone — permission of operator or air traffic services needed',
+        isAreaReason: 'UAS geographical zone — only with the permission of the responsible body',
+        isNotice: 'Source: Samgöngustofa (no reuse licence stated); permanent zones can be up to 7 days old, short-term closures are loaded with every check. The data state no heights. Every zone needs the permission of the responsible body; the official drone map is authoritative.',
+        bgProhibited: 'Prohibited UAS zone. Drone flights are not allowed.',
+        bgAuth: 'UAS zone requiring authorisation. A flight needs the prior permission of the Bulgarian Civil Aviation Administration; apply several working days ahead.',
+        bgNotify: "UAS zone with a notification duty. Inform the zone's contact in advance; the contact is shown on the official map at uas.caa.bg.",
+        bgAtc: 'Air traffic services zone. It can be activated at short notice; check the official map and NOTAMs before flying.',
+        bgOfficial: 'Official text (Bulgarian):',
+        bgAuthReason: 'Zone requiring authorisation — only with permission of the aviation authority',
+        bgNotifyReason: 'Notification zone — inform the zone contact in advance',
+        bgAtcReason: 'Air traffic services zone — can be activated at short notice',
+        bgNotice: "Source: Bulgarian Civil Aviation Administration (no reuse licence stated); data can be up to 7 days old. Official texts are in Bulgarian only; a zone's contact is shown on the official map at uas.caa.bg. NOTAMs are not included.",
+        bgAuthHigh: 'UAS zone requiring authorisation above its lower limit. Below that height the zone does not restrict flights; above it a flight needs the prior permission of the Bulgarian Civil Aviation Administration.',
+        bgPoint: 'The official geometry is a point or line; shown as a small circle.',
+        bgAuthHighReason: l => `Authorisation needed only above ${l}`,
         beNotice: 'Source: Droneguide (skeyes, on behalf of the BCAA). SkyCheck is not an official application of the BCAA or the Belgian authorities. Only the official channels (Droneguide, AIP/NOTAM, CIS) are authoritative. Responsibility for regulatory compliance remains with the remote pilot and the UAS operator.',
         beNoticeShort: 'Not an official BCAA application — see the notice below the zone list.',
         zoneDataUnavailable: 'Zone data unavailable — airspace not checked',
@@ -4124,6 +4163,24 @@
         fiAirfieldReason: 'Zone d’aérodrome — accord avec l’exploitant ou les services de la circulation aérienne requis',
         fiSensitiveReason: 'Zone restreinte — uniquement avec l’accord de l’organisme indiqué',
         fiNotice: 'Source : Traficom (aucune licence de réutilisation indiquée) ; données jusqu’à 7 jours d’âge. Non inclus : zones militaires interdites et réglementées, zones d’interdiction de prises de vues aériennes et NOTAM — vérifier sur ais.fi avant le vol. Dans les zones restreintes, le consentement de l’organisme nommé est requis.',
+        isAirfield: 'Zone UAS autour d’un aérodrome. Un vol exige l’autorisation de l’exploitant de l’aérodrome ou des services de la circulation aérienne.',
+        isArea: 'Zone géographique UAS. Les vols de drones n’y sont pas autorisés sans l’accord de l’organisme responsable.',
+        isOfficial: 'Texte officiel :',
+        isAirfieldReason: 'Zone d’aérodrome — autorisation de l’exploitant ou des services de la circulation aérienne requise',
+        isAreaReason: 'Zone géographique UAS — uniquement avec l’autorisation de l’organisme responsable',
+        isNotice: 'Source : Samgöngustofa (aucune licence de réutilisation indiquée) ; les zones permanentes peuvent avoir jusqu’à 7 jours, les fermetures de courte durée sont chargées à chaque vérification. Les données n’indiquent aucune hauteur. Chaque zone exige l’autorisation de l’organisme responsable ; la carte officielle des drones fait foi.',
+        bgProhibited: 'Zone UAS interdite. Les vols de drones ne sont pas autorisés.',
+        bgAuth: 'Zone UAS soumise à autorisation. Un vol exige l’autorisation préalable de l’Administration bulgare de l’aviation civile ; faire la demande plusieurs jours ouvrables à l’avance.',
+        bgNotify: 'Zone UAS avec obligation d’information. Informer à l’avance le contact de la zone ; il figure sur la carte officielle à l’adresse uas.caa.bg.',
+        bgAtc: 'Zone des services de la circulation aérienne. Elle peut être activée à court terme ; vérifier la carte officielle et les NOTAM avant le vol.',
+        bgOfficial: 'Texte officiel (bulgare) :',
+        bgAuthReason: 'Zone soumise à autorisation — uniquement avec l’accord de l’autorité de l’aviation',
+        bgNotifyReason: 'Zone à obligation d’information — informer le contact de la zone à l’avance',
+        bgAtcReason: 'Zone des services de la circulation aérienne — peut être activée à court terme',
+        bgNotice: 'Source : Administration bulgare de l’aviation civile (aucune licence de réutilisation indiquée) ; données jusqu’à 7 jours d’âge. Les textes officiels sont uniquement en bulgare ; le contact d’une zone figure sur la carte officielle à l’adresse uas.caa.bg. Les NOTAM ne sont pas inclus.',
+        bgAuthHigh: 'Zone UAS soumise à autorisation au-dessus de sa limite inférieure. En dessous de cette hauteur, la zone ne restreint pas les vols ; au-dessus, un vol exige l’autorisation préalable de l’Administration bulgare de l’aviation civile.',
+        bgPoint: 'La géométrie officielle est un point ou une ligne ; un petit cercle est affiché.',
+        bgAuthHighReason: l => `Autorisation requise uniquement au-dessus de ${l}`,
         beNotice: 'Source : Droneguide (skeyes, pour le compte de la BCAA). SkyCheck n\'est pas une application officielle de la BCAA ni des autorités belges. Seuls les canaux officiels (Droneguide, AIP/NOTAM, CIS) font foi. Le respect de la réglementation reste de la responsabilité du télépilote et de l\'exploitant d\'UAS.',
         beNoticeShort: 'Application non officielle de la BCAA — voir la mention sous la liste des zones.',
         zoneDataUnavailable: 'Données de zones indisponibles — espace aérien non vérifié',
@@ -4346,6 +4403,24 @@
         fiAirfieldReason: 'Zona de aeródromo — se requiere acuerdo con el gestor o los servicios de tránsito aéreo',
         fiSensitiveReason: 'Zona restringida — solo con el consentimiento del organismo indicado',
         fiNotice: 'Fuente: Traficom (sin licencia de reutilización indicada); datos de hasta 7 días de antigüedad. No incluidos: zonas militares prohibidas y restringidas, zonas con prohibición de fotografía aérea y NOTAM — comprobar en ais.fi antes del vuelo. En las zonas restringidas se requiere el consentimiento del organismo indicado.',
+        isAirfield: 'Zona UAS alrededor de un aeródromo. Un vuelo requiere el permiso del gestor del aeródromo o de los servicios de tránsito aéreo.',
+        isArea: 'Zona geográfica UAS. Aquí no se permiten vuelos de drones sin el permiso del organismo responsable.',
+        isOfficial: 'Texto oficial:',
+        isAirfieldReason: 'Zona de aeródromo — se requiere permiso del gestor o de los servicios de tránsito aéreo',
+        isAreaReason: 'Zona geográfica UAS — solo con el permiso del organismo responsable',
+        isNotice: 'Fuente: Samgöngustofa (sin licencia de reutilización indicada); las zonas permanentes pueden tener hasta 7 días, los cierres de corta duración se cargan en cada comprobación. Los datos no indican alturas. Cada zona requiere el permiso del organismo responsable; el mapa oficial de drones es el que vale.',
+        bgProhibited: 'Zona UAS prohibida. No se permiten vuelos de drones.',
+        bgAuth: 'Zona UAS que requiere autorización. Un vuelo necesita el permiso previo de la Administración de Aviación Civil de Bulgaria; solicitarlo con varios días hábiles de antelación.',
+        bgNotify: 'Zona UAS con obligación de notificación. Informar con antelación al contacto de la zona; figura en el mapa oficial en uas.caa.bg.',
+        bgAtc: 'Zona de los servicios de tránsito aéreo. Puede activarse con poca antelación; comprobar el mapa oficial y los NOTAM antes del vuelo.',
+        bgOfficial: 'Texto oficial (búlgaro):',
+        bgAuthReason: 'Zona que requiere autorización — solo con el permiso de la autoridad de aviación',
+        bgNotifyReason: 'Zona con obligación de notificación — informar antes al contacto de la zona',
+        bgAtcReason: 'Zona de los servicios de tránsito aéreo — puede activarse con poca antelación',
+        bgNotice: 'Fuente: Administración de Aviación Civil de Bulgaria (sin licencia de reutilización indicada); datos de hasta 7 días de antigüedad. Los textos oficiales solo están en búlgaro; el contacto de una zona figura en el mapa oficial en uas.caa.bg. Los NOTAM no están incluidos.',
+        bgAuthHigh: 'Zona UAS que requiere autorización por encima de su límite inferior. Por debajo de esa altura la zona no restringe los vuelos; por encima, un vuelo necesita el permiso previo de la Administración de Aviación Civil de Bulgaria.',
+        bgPoint: 'La geometría oficial es un punto o una línea; se muestra un círculo pequeño.',
+        bgAuthHighReason: l => `Autorización necesaria solo por encima de ${l}`,
         beNotice: 'Fuente: Droneguide (skeyes, por cuenta de la BCAA). SkyCheck no es una aplicación oficial de la BCAA ni de las autoridades belgas. Solo los canales oficiales (Droneguide, AIP/NOTAM, CIS) son vinculantes. La responsabilidad del cumplimiento normativo sigue siendo del piloto a distancia y del operador de UAS.',
         beNoticeShort: 'No es una aplicación oficial de la BCAA — véase el aviso bajo la lista de zonas.',
         zoneDataUnavailable: 'Datos de zonas no disponibles — espacio aéreo no comprobado',
@@ -4568,6 +4643,24 @@
         fiAirfieldReason: 'Strefa lotniska — wymagane porozumienie z operatorem lub służbami ruchu lotniczego',
         fiSensitiveReason: 'Strefa ograniczona — tylko za zgodą wskazanego organu',
         fiNotice: 'Źródło: Traficom (brak podanej licencji na ponowne wykorzystanie); dane mogą mieć do 7 dni. Nie obejmuje: wojskowych stref zakazanych i ograniczonych, stref zakazu zdjęć lotniczych oraz NOTAM — przed lotem sprawdź ais.fi. W strefach ograniczonych wymagana jest zgoda wskazanego organu.',
+        isAirfield: 'Strefa UAS wokół lotniska. Lot wymaga zezwolenia operatora lotniska lub służb ruchu lotniczego.',
+        isArea: 'Geograficzna strefa UAS. Loty dronów są tu niedozwolone bez zezwolenia odpowiedniego organu.',
+        isOfficial: 'Tekst urzędowy:',
+        isAirfieldReason: 'Strefa lotniska — wymagane zezwolenie operatora lub służb ruchu lotniczego',
+        isAreaReason: 'Geograficzna strefa UAS — tylko za zezwoleniem odpowiedniego organu',
+        isNotice: 'Źródło: Samgöngustofa (brak podanej licencji na ponowne wykorzystanie); strefy stałe mogą mieć do 7 dni, krótkotrwałe zamknięcia są ładowane przy każdej kontroli. Dane nie podają wysokości. Każda strefa wymaga zezwolenia odpowiedniego organu; miarodajna jest oficjalna mapa dronów.',
+        bgProhibited: 'Zakazana strefa UAS. Loty dronów są niedozwolone.',
+        bgAuth: 'Strefa UAS wymagająca zezwolenia. Lot wymaga uprzedniej zgody bułgarskiego Urzędu Lotnictwa Cywilnego; wniosek złożyć z kilkudniowym wyprzedzeniem roboczym.',
+        bgNotify: 'Strefa UAS z obowiązkiem powiadomienia. Wcześniej poinformuj kontakt strefy; jest on podany na oficjalnej mapie pod adresem uas.caa.bg.',
+        bgAtc: 'Strefa służb ruchu lotniczego. Może zostać aktywowana w krótkim czasie; przed lotem sprawdź oficjalną mapę i NOTAM.',
+        bgOfficial: 'Tekst urzędowy (bułgarski):',
+        bgAuthReason: 'Strefa wymagająca zezwolenia — tylko za zgodą urzędu lotnictwa',
+        bgNotifyReason: 'Strefa z obowiązkiem powiadomienia — wcześniej poinformuj kontakt strefy',
+        bgAtcReason: 'Strefa służb ruchu lotniczego — może zostać aktywowana w krótkim czasie',
+        bgNotice: 'Źródło: bułgarski Urząd Lotnictwa Cywilnego (brak podanej licencji na ponowne wykorzystanie); dane mogą mieć do 7 dni. Teksty urzędowe są tylko po bułgarsku; kontakt strefy jest na oficjalnej mapie pod adresem uas.caa.bg. NOTAM nie są uwzględnione.',
+        bgAuthHigh: 'Strefa UAS wymagająca zezwolenia powyżej swojej dolnej granicy. Poniżej tej wysokości strefa nie ogranicza lotów; powyżej lot wymaga uprzedniej zgody bułgarskiego Urzędu Lotnictwa Cywilnego.',
+        bgPoint: 'Oficjalna geometria to punkt lub linia; pokazano mały okrąg.',
+        bgAuthHighReason: l => `Zezwolenie wymagane dopiero powyżej ${l}`,
         beNotice: 'Źródło: Droneguide (skeyes, w imieniu BCAA). SkyCheck nie jest oficjalną aplikacją BCAA ani władz belgijskich. Wiążące są wyłącznie oficjalne kanały (Droneguide, AIP/NOTAM, CIS). Odpowiedzialność za zgodność z przepisami spoczywa na pilocie bezzałogowego statku powietrznego i operatorze UAS.',
         beNoticeShort: 'Nieoficjalna aplikacja BCAA — zob. informację pod listą stref.',
         zoneDataUnavailable: 'Dane stref niedostępne — przestrzeń nie została sprawdzona',
@@ -4658,7 +4751,7 @@
       }
     };
     // Standard-UI-Sprache pro Land (nur beim Erstbesuch; eine gespeicherte Wahl hat Vorrang).
-    const COUNTRY_DEFAULT_LANG = { de: 'de', fr: 'fr', at: 'de', ch: 'de', es: 'es', dk: 'en', ie: 'en', nl: 'en', pt: 'en', lu: 'en', no: 'en', ee: 'en', se: 'en', be: 'en', ro: 'en', fi: 'en' };
+    const COUNTRY_DEFAULT_LANG = { de: 'de', fr: 'fr', at: 'de', ch: 'de', es: 'es', dk: 'en', ie: 'en', nl: 'en', pt: 'en', lu: 'en', no: 'en', ee: 'en', se: 'en', be: 'en', ro: 'en', fi: 'en', li: 'de', is: 'en', bg: 'en' };
     // Adressvorschlag: bekanntes Wahrzeichen der jeweiligen Hauptstadt (sprachneutrale Eigennamen).
     const COUNTRY_LANDMARK = {
       de: 'Brandenburger Tor, Berlin',
@@ -4677,6 +4770,9 @@
       be: 'Grand-Place, Bruxelles',
       ro: 'Palatul Parlamentului, București',
       fi: 'Senaatintori, Helsinki',
+      li: 'Regierungsgebäude, Vaduz',
+      is: 'Hallgrímskirkja, Reykjavík',
+      bg: 'Alexander Nevsky Cathedral, Sofia',
     };
     // Sprachabhängiges „z. B."-Präfix für den Platzhalter.
     const SEARCH_PREFIX = { de: 'z. B. ', en: 'e.g. ', fr: 'ex. ', es: 'p. ej. ', pl: 'np. ' };
@@ -4699,12 +4795,15 @@
       be: '2.5,49.4,6.5,51.6',
       ro: '20.2,43.5,29.8,48.3',
       fi: '19.0,59.4,31.7,70.2',
+      li: '9.47,47.04,9.64,47.28',
+      is: '-24.7,63.2,-13.2,66.7',
+      bg: '22.3,41.2,28.7,44.3',
     };
     // Photon unterstützt nur de/en/fr/it — sonst Fallback auf en.
     const _photonLang = () => (({ de: 'de', en: 'en', fr: 'fr', it: 'it' })[LANG] || 'en');
     // ISO-Ländercode pro Land — für exakten Photon-`countrycode`-Filter (die Bbox überlappt
     // an Grenzen leicht mit Nachbarländern; der Code entfernt diese Fremdtreffer).
-    const COUNTRY_CC = { de: 'DE', fr: 'FR', at: 'AT', ch: 'CH', es: 'ES', dk: 'DK', ie: 'IE', nl: 'NL', pt: 'PT', lu: 'LU', no: 'NO', ee: 'EE', se: 'SE', be: 'BE', ro: 'RO', fi: 'FI' };
+    const COUNTRY_CC = { de: 'DE', fr: 'FR', at: 'AT', ch: 'CH', es: 'ES', dk: 'DK', ie: 'IE', nl: 'NL', pt: 'PT', lu: 'LU', no: 'NO', ee: 'EE', se: 'SE', be: 'BE', ro: 'RO', fi: 'FI', li: 'LI', is: 'IS', bg: 'BG' };
     function searchPlaceholder() {
       return (SEARCH_PREFIX[LANG] || SEARCH_PREFIX.de) + (COUNTRY_LANDMARK[COUNTRY] || COUNTRY_LANDMARK.de);
     }
@@ -4733,6 +4832,9 @@
       be: { de: 'Belgien',     en: 'Belgium',     fr: 'Belgique', es: 'Bélgica',  pl: 'Belgia' },
       ro: { de: 'Rumänien',    en: 'Romania',     fr: 'Roumanie', es: 'Rumanía',  pl: 'Rumunia' },
       fi: { de: 'Finnland',    en: 'Finland',     fr: 'Finlande', es: 'Finlandia', pl: 'Finlandia' },
+      li: { de: 'Liechtenstein', en: 'Liechtenstein', fr: 'Liechtenstein', es: 'Liechtenstein', pl: 'Liechtenstein' },
+      is: { de: 'Island', en: 'Iceland', fr: 'Islande', es: 'Islandia', pl: 'Islandia' },
+      bg: { de: 'Bulgarien', en: 'Bulgaria', fr: 'Bulgarie', es: 'Bulgaria', pl: 'Bułgaria' },
     };
     function _country() {
       const t = COUNTRY_NAMES[COUNTRY] || COUNTRY_NAMES.de;
@@ -4761,6 +4863,9 @@
       be: [{ label: 'BCAA / skeyes Droneguide', url: 'https://map.droneguide.be/' }],
       ro: [{ label: 'ROMATSA', url: 'https://flightplan.romatsa.ro/init/drones' }],
       fi: [{ label: 'Traficom', url: 'https://www.traficom.fi/fi/miehittamaton-ilmailu/uas-ilmatilavyohykkeet-koneluettavassa-muodossa' }],
+      li: [{ label: 'BAZL / geo.admin.ch', url: 'https://www.bazl.admin.ch/de/geografische-uas-gebiete' }],
+      is: [{ label: 'Samgöngustofa', url: 'https://island.is/dronakort' }],
+      bg: [{ label: 'CAA Bulgaria', url: 'https://uas.caa.bg/' }],
     };
     // Reihenfolge der Länder-Varianten in der Landing-Kachel „SkyCheck in anderen Ländern".
     const COUNTRY_VARIANTS = [
@@ -4768,10 +4873,10 @@
       { c: 'ch', flag: '🇨🇭' }, { c: 'es', flag: '🇪🇸' }, { c: 'dk', flag: '🇩🇰' }, { c: 'ie', flag: '🇮🇪' },
       { c: 'nl', flag: '🇳🇱' }, { c: 'pt', flag: '🇵🇹' },
       { c: 'lu', flag: '🇱🇺' }, { c: 'no', flag: '🇳🇴' }, { c: 'ee', flag: '🇪🇪' },
-      { c: 'se', flag: '🇸🇪' }, { c: 'be', flag: '🇧🇪' }, { c: 'ro', flag: '🇷🇴' }, { c: 'fi', flag: '🇫🇮' },
+      { c: 'se', flag: '🇸🇪' }, { c: 'be', flag: '🇧🇪' }, { c: 'ro', flag: '🇷🇴' }, { c: 'fi', flag: '🇫🇮' }, { c: 'li', flag: '🇱🇮' }, { c: 'is', flag: '🇮🇸' }, { c: 'bg', flag: '🇧🇬' },
     ];
     // Quellenangabe in der Leaflet-Attribution der Karten (feste, vertrauenswürdige Texte — keine Remote-Daten).
-    const ZONE_ATTRIBUTION = { lu: '© DAC Luxembourg (CC0)', no: 'Kilde: Luftfartstilsynet / dronesoner.no (NLOD)', ee: '© EANS', se: '© LFV / Transportstyrelsen, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted', be: '© BCAA / skeyes (Droneguide)', nl: '© Ministerie van Infrastructuur en Waterstaat (CC0)', ro: '© ROMATSA', fi: '© Traficom' };
+    const ZONE_ATTRIBUTION = { lu: '© DAC Luxembourg (CC0)', no: 'Kilde: Luftfartstilsynet / dronesoner.no (NLOD)', ee: '© EANS', se: '© LFV / Transportstyrelsen, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted', be: '© BCAA / skeyes (Droneguide)', nl: '© Ministerie van Infrastructuur en Waterstaat (CC0)', ro: '© ROMATSA', fi: '© Traficom', is: '© Samgöngustofa', bg: '© CAA Bulgaria' };
     function renderZoneSources() {
       const links = (COUNTRY_ZONE_SOURCES[COUNTRY] || COUNTRY_ZONE_SOURCES.de)
         .map(s => `<a href="${s.url}" target="_blank" rel="noopener" class="l-src">${escapeHtml(s.label)}</a>`).join('');
@@ -7104,10 +7209,12 @@
     // Zeitlimit für den Zonenabruf: ein hängender Dienst wird nach dieser Zeit wie ein Ausfall behandelt
     // (Platzhalter), damit das Banner nicht endlos auf „Luftraum wird geprüft …" stehen bleibt.
     const ZONE_LOOKUP_TIMEOUT_MS = 20000;
+    // Liechtenstein wird vom Schweizer BAZL mitgeführt (gleicher WMS-Layer, gleiche Identify-Abfrage).
+    function usesSwissZones() { return COUNTRY === 'ch' || COUNTRY === 'li'; }
     async function fetchZones(lat, lon, radiusM = 100) {
       // Länderauswahl; jeder Adapter WIRFT bei fehlgeschlagenem Abruf (nie [] als Fehlerersatz).
       const adapter = async () => {
-        if (COUNTRY === 'ch') return fetchZonesCH(lat, lon, radiusM);
+        if (usesSwissZones()) return fetchZonesCH(lat, lon, radiusM);
         if (COUNTRY === 'es') return esEasa() ? fetchZonesESEasa(lat, lon, radiusM) : fetchZonesES(lat, lon, radiusM);
         if (COUNTRY === 'at') return fetchZonesAT(lat, lon, radiusM);
         if (COUNTRY === 'dk') return fetchZonesDK(lat, lon, radiusM);
@@ -7683,7 +7790,7 @@
     // Snapshots data/uas-zones-<cc>.json). Gleiche Zonenform wie AT; Name kommt aus `name`
     // (message ist hier ein Langtext), NO_RESTRICTION-Zonen sind gewöhnliche blaue Zonen
     // (gelbe Ampel). Lokale Vorschau ohne Function liest die Datei direkt.
-    const ED269_COUNTRIES = { lu: 1, no: 1, ee: 1, se: 1, be: 1, nl: 1, ro: 1, fi: 1 };
+    const ED269_COUNTRIES = { lu: 1, no: 1, ee: 1, se: 1, be: 1, nl: 1, ro: 1, fi: 1, is: 1, bg: 1 };
     let ed269LocalEntriesPromise = null;
 
     function _pointInRing(lat, lon, ring) {
@@ -7762,6 +7869,8 @@
       if (ext.group) zone.group = String(ext.group);
       if (ext.contact) zone.contact = String(ext.contact);
       if (ext.official) zone.official = String(ext.official);
+      if (ext.pointGeometry === true) zone.pointGeometry = true;
+      if (ext.group === 'bgAtc' && ext.upperText) zone.upper = String(ext.upperText);   // BULATSA-Obergrenze im amtlichen Wortlaut
       zone.legal = authority.name || '—';
       zone.legalUrl = /^https?:\/\//i.test(authority.siteURL || '') ? authority.siteURL : '';
       // Ohne Beschreibung dient der lesbare Zonenart-Code (Belgien: CIV_HELISTRIP → CIV HELISTRIP).
@@ -7854,7 +7963,7 @@
     // weiterhin nur Detailliste + Flugstatus. Promise wird gecacht (kein Doppel-Fetch).
     // Flächiges „alle Zonen"-Overlay (AT-Datei, DK/IE-ArcGIS) — einmal geladen, Promise gecacht.
     const _overlayPromise = {};
-    const OVERLAY_ALL = { at: 1, dk: 1, ie: 1, nl: 1, pt: 1, lu: 1, no: 1, ee: 1, se: 1, be: 1, ro: 1, fi: 1 };   // Länder mit flächigem Client-Vektor-Overlay
+    const OVERLAY_ALL = { at: 1, dk: 1, ie: 1, nl: 1, pt: 1, lu: 1, no: 1, ee: 1, se: 1, be: 1, ro: 1, fi: 1, is: 1, bg: 1 };   // Länder mit flächigem Client-Vektor-Overlay
     function ensureAllZones() {
       if (_overlayPromise[COUNTRY]) return _overlayPromise[COUNTRY];
       let p;
@@ -7888,7 +7997,7 @@
     // Karten-Overlay aktualisieren: WMS-Länder rendern selbst; AT/DK/IE zeichnen alle Zonen
     // flächig (einmal, bleibt); ES-EASA zeichnet den Kartenausschnitt; FR/übrige die Punktzonen.
     function updateZoneOverlay(pointZones) {
-      if (COUNTRY === 'de' || COUNTRY === 'ch' || (COUNTRY === 'es' && !esEasa())) return; // WMS-Kachel-Layer rendert selbst
+      if (COUNTRY === 'de' || usesSwissZones() || (COUNTRY === 'es' && !esEasa())) return; // WMS-Kachel-Layer rendert selbst
       if (esEasa()) { drawEsEasaViewport(); return; }
       if (OVERLAY_ALL[COUNTRY]) {
         if (S.layers.dipul && S.layers.dipul.getLayers && S.layers.dipul.getLayers().length === 0)
@@ -7909,6 +8018,8 @@
       be: { url: '/.netlify/functions/notam-be', source: 'https://map.droneguide.be/' },
       // Rumänien: auto — die NOTAM-Gebiete werden bei jeder Zonenabfrage geladen (fetchZones), ohne Knopf.
       ro: { url: '/.netlify/functions/notam-ro', source: 'https://flightplan.romatsa.ro/init/drones', auto: true },
+      // Island: auto wie Rumänien — die Kurzzeit-Sperrungen (leer, solange keine besteht) werden bei jeder Zonenabfrage geladen.
+      is: { url: '/.netlify/functions/notam-is', source: 'https://island.is/dronakort', auto: true },
     };
     const NOTAM_TTL_MS = 5 * 60 * 1000;
     // Höchstens so lange wartet fetchZones in auto-Ländern auf den NOTAM-Abruf; der Abruf läuft danach weiter.
@@ -8607,6 +8718,31 @@
       };
     }
 
+    // Island: Text je Zonengruppe aus i18n; reiner Text, unmaskiert. Amtlicher Text nur, wenn vorhanden.
+    function isZoneText(zone) {
+      const g = zone && zone.group;
+      if (g !== 'isAirfield' && g !== 'isArea') return { desc: '', reason: '' };
+      const official = String(zone.official || '').trim();
+      return {
+        desc: _t(g) + (official ? ' ' + _t('isOfficial') + ' ' + official : ''),
+        reason: _t(g === 'isAirfield' ? 'isAirfieldReason' : 'isAreaReason')
+      };
+    }
+
+    // Bulgarien: Text je Zonengruppe aus i18n; reiner Text, unmaskiert. Amtlicher (bulgarischer) Text nur, wenn vorhanden.
+    function bgZoneText(zone) {
+      const g = zone && zone.group;
+      if (!['bgProhibited', 'bgAuth', 'bgAuthHigh', 'bgNotify', 'bgAtc'].includes(g)) return { desc: '', reason: '' };
+      const official = String(zone.official || '').trim();
+      const reasonKey = { bgAuth: 'bgAuthReason', bgNotify: 'bgNotifyReason', bgAtc: 'bgAtcReason' }[g];
+      // bgAuthHigh: Grund nennt die Untergrenze (Fremddaten, landet in innerHTML) → maskiert.
+      const reason = g === 'bgAuthHigh' ? _t('bgAuthHighReason')(escapeHtml(zone.lower || '')) : (reasonKey ? _t(reasonKey) : '');
+      return {
+        desc: _t(g) + (zone.pointGeometry === true ? ' ' + _t('bgPoint') : '') + (official ? ' ' + _t('bgOfficial') + ' ' + official : ''),
+        reason
+      };
+    }
+
     function evalZoneStatus(zones) {
       if (!zones || zones.length === 0) return { lvl: 'go', reasons: [] };
       const reasons = [], nogoReasons = [], front = []; let lvl = 'go';
@@ -8644,6 +8780,13 @@
         } else if (z.group === 'fiSensitive') {
           // Finnland: beschränkte Zone — rot, eigener Grund statt „Flugverbot“ (fiProhibited behält zoneNoFly).
           zLvl = 'nogo'; msg = _t('fiSensitiveReason');
+        } else if (z.group === 'isAirfield' || z.group === 'isArea') {
+          // Island: Flugplatz-Zone gelb, Gebiet rot; feste Gründe ohne Zonennamen (ein Grund je Gruppe).
+          zLvl = z.group === 'isArea' ? 'nogo' : 'warn'; msg = isZoneText(z).reason;
+        } else if (z.group === 'bgAuth' || z.group === 'bgAuthHigh' || z.group === 'bgNotify' || z.group === 'bgAtc') {
+          // Bulgarien: genehmigungspflichtig rot, Genehmigungspflicht erst ab Untergrenze, Meldepflicht und Flugsicherungszone gelb; feste Gründe ohne Zonennamen
+          // (bgProhibited läuft über den PROHIBITED-Zweig und behält zoneNoFly).
+          zLvl = z.group === 'bgAuth' ? 'nogo' : 'warn'; msg = bgZoneText(z).reason;
         } else if (isCtrZone(z)) {
           const f = z.ctrFlight;
           if (z.zoneNum === 1) {
@@ -9261,7 +9404,7 @@
 
       $('zones-body').innerHTML = unavailHtml + (cnt === 0
         ? ''
-        : real.map(z => ({ ...z, desc: (z.group && !z.inactive) ? ((String(z.group).startsWith('fi') ? fiZoneText(z) : roZoneText(z)).desc || z.desc) : z.desc })).map(z => `<div class="z-item">
+        : real.map(z => ({ ...z, desc: (z.group && !z.inactive) ? ((String(z.group).startsWith('fi') ? fiZoneText(z) : String(z.group).startsWith('is') ? isZoneText(z) : String(z.group).startsWith('bg') ? bgZoneText(z) : roZoneText(z)).desc || z.desc) : z.desc })).map(z => `<div class="z-item">
         <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.4rem;">
           <div style="background:${safeHexColor(z.color, '#64748b')}; width:10px; height:10px; border-radius:50%; flex-shrink:0;"></div>
           <div class="z-name">${z.notam ? `<span class="z-notam">${escapeHtml(_t('notamBadge'))}</span>` : ''}${escapeHtml(z.name)}</div>
@@ -9704,9 +9847,13 @@
         ? `<div class="ms-notam-hint">${escapeHtml(_t('roNotice'))}</div>` : '';
       const fiNoticeHtml = COUNTRY === 'fi'
         ? `<div class="ms-notam-hint">${escapeHtml(_t('fiNotice'))}</div>` : '';
+      const isNoticeHtml = COUNTRY === 'is'
+        ? `<div class="ms-notam-hint">${escapeHtml(_t('isNotice'))}</div>` : '';
+      const bgNoticeHtml = COUNTRY === 'bg'
+        ? `<div class="ms-notam-hint">${escapeHtml(_t('bgNotice'))}</div>` : '';
       const beNoticeHtml = COUNTRY === 'be'
         ? `<div class="ms-notam-hint">${escapeHtml(_t('beNoticeShort'))}</div>` : '';
-      el.innerHTML = `<div class="ms-zone-list">${zoneHtml}${beNoticeHtml}${notamHintHtml}${eeHintHtml}${roNoticeHtml}${fiNoticeHtml}${targetEl ? '' : webcamsHintHtml()}</div>
+      el.innerHTML = `<div class="ms-zone-list">${zoneHtml}${beNoticeHtml}${notamHintHtml}${eeHintHtml}${roNoticeHtml}${fiNoticeHtml}${isNoticeHtml}${bgNoticeHtml}${targetEl ? '' : webcamsHintHtml()}</div>
         <details class="ms-more"${expanded ? ' open' : ''}>
           <summary>${_t('mapMoreDetails')}</summary>
           <div class="ms-more-body">${detailHtml}</div>
@@ -9831,7 +9978,7 @@
             opacity: 0.55,
             attribution: 'DiPUL / DFS',
           });
-        } else if (COUNTRY === 'ch') {
+        } else if (usesSwissZones()) {
           S.layers.dipul = L.tileLayer.wms(GEOADMIN_WMS_URL, {
             layers: CH_ZONE_LAYER,
             format: 'image/png',
@@ -9876,7 +10023,7 @@
           drawAllOverlay(S.layers.dipul);   // AT/DK/IE: alle Zonen flächig zeichnen
         } else if (esEasa()) {
           drawEsEasaViewport();   // ES-EASA: aktuellen Kartenausschnitt zeichnen
-        } else if (COUNTRY !== 'de' && COUNTRY !== 'ch' && COUNTRY !== 'es' && Array.isArray(lastZones) && lastZones.length > 0) {
+        } else if (COUNTRY !== 'de' && !usesSwissZones() && COUNTRY !== 'es' && Array.isArray(lastZones) && lastZones.length > 0) {
           drawZoneOverlay(lastZones, S.layers.dipul);
         }
 

@@ -92,7 +92,7 @@ Offene Ideen und geplante Verbesserungen. Kein festes Datum; Priorität nach Bed
   - [x] **Finnland** — Quelle gefunden, siehe „Neun weitere Länder“ unten (Stufe 1). erledigt mit v26.12.124.0.
 
 - [ ] **Neun weitere Länder gegenüber Hoverpoint (LI, FI, IS, BG, SI, GB, CZ, LV, SK) — Quellenrecherche 2026-12-21.**
-      Anlass: hoverpoint.info nennt „amtliche Geozonen aus 24 Ländern“; SkyCheck hat seit v26.12.124.0 sechzehn
+      Anlass: hoverpoint.info nennt „amtliche Geozonen aus 24 Ländern“; SkyCheck hat seit v26.12.125.0 neunzehn
       (DE, FR, AT, CH, ES, DK, IE, NL, PT, LU, NO, EE, SE, BE, RO, FI). Es fehlen acht. Hoverpoint nennt
       seine Abruf-Adressen nicht; das EASA Common Repository enthält weiterhin nur PT, NL, DK, IE, ES
       (Dienstliste am 2026-12-21 abgerufen). Die Quellen unten stammen von den nationalen Stellen.
@@ -101,7 +101,7 @@ Offene Ideen und geplante Verbesserungen. Kein festes Datum; Priorität nach Bed
       (v124 ff.) nach dem Muster Entwurf → Freigabe → Bau → Test → „push“.
 
   **Stufe 1 — Quelle bestätigt, Format passt zum vorhandenen Muster**
-  - [ ] **Liechtenstein (kein eigener Datensatz nötig).** Das Schweizer BAZL deckt Liechtenstein
+  - [x] **Liechtenstein (kein eigener Datensatz nötig).** erledigt mit v26.12.125.0. Das Schweizer BAZL deckt Liechtenstein
         mit ab: Die Identify-Abfrage auf `api3.geo.admin.ch` (Layer `ch.bazl.einschraenkungen-drohnen`)
         liefert für das Landesgebiet u. a. „Schloss Vaduz“ und „LSXB Balzers“ (abgerufen). SkyCheck
         nutzt diesen Dienst schon für die Schweiz. Zu tun: Adresssuche und Ländergrenze von `skycheck-ch`
@@ -118,7 +118,7 @@ Offene Ideen und geplante Verbesserungen. Kein festes Datum; Priorität nach Bed
         `NO_RESTRICTION` prüfen (in Estland steht der Wert auch für genehmigungspflichtige Gebiete);
         `applicability` mit Zeitplänen (`schedule`) wird wie bisher nicht ausgewertet; Texte finnisch
         (`lang=en` liefert dieselbe Struktur — englische Texte vor dem Bau prüfen). Aufwand: klein bis mittel.
-  - [ ] **Island (skycheck-is).** Samgöngustofa, Karte `kort.gis.is/mapview/?app=dronar` (von
+  - [x] **Island (skycheck-is).** erledigt mit v26.12.125.0. Samgöngustofa, Karte `kort.gis.is/mapview/?app=dronar` (von
         `island.is/dronakort` verlinkt). Die Karte lädt vom GeoServer `gis.natt.is` die Ebenen
         `samgongustofa:dronemap_ice_geom` (Dauerzonen) und `samgongustofa:skyndilokanir_dronar`
         (Kurzzeit-Sperrungen). WFS abgerufen:
@@ -129,7 +129,7 @@ Offene Ideen und geplante Verbesserungen. Kein festes Datum; Priorität nach Bed
         dem Text oder pauschal). Umsetzung: Snapshot plus Kurzzeit-Ebene live (automatisch wie Rumänien
         oder per Knopf). Offen: keine Lizenz gefunden; Island ist EWR-, nicht EU-Mitglied (EU-Drohnenrecht
         gilt dort über das EWR-Abkommen — vor dem Bau belegen). Aufwand: klein bis mittel.
-  - [ ] **Bulgarien (skycheck-bg).** Zivilluftfahrtbehörde (ГД ГВА), Portal `https://uas.caa.bg/`
+  - [x] **Bulgarien (skycheck-bg).** erledigt mit v26.12.125.0. Zivilluftfahrtbehörde (ГД ГВА), Portal `https://uas.caa.bg/`
         („GeoJSON-Datei mit allen aktiven geografischen Zonen“). GeoServer-WFS
         `https://uas.caa.bg/geoserver/caa-uas/wfs`, Ebenen `caa-uas:VGeoCAAZonesPublic` (abgerufen:
         1,2 MB, 890 Zonen, Polygon; Felder u. a. `name, zone_type, restriction_code, is_permanent,
@@ -165,6 +165,26 @@ Offene Ideen und geplante Verbesserungen. Kein festes Datum; Priorität nach Bed
         Linienzüge angenähert) oder AIXM-Parser; Dateiname wechselt je Zyklus → Link-Suche wie bei den
         Niederlanden (`nl-link`). Eigenes Regelwerk (CAA, nicht EASA) → eigene Texte nötig.
         Aufwand: mittel bis groß.
+
+  **Nachtrag 2026-12-21 (Abgleich mit der Quellenliste des Nutzers `hoverpoint-quellen.md`):**
+  - **Tschechien ist machbar (Stufe 1 bis 2).** Die tschechische Fassung der Seite
+    (`https://aim.rlp.cz/?lang=cz&p=uas-gz`) verlinkt die Dateien; nur die englische Fassung hat die
+    Tabelle auskommentiert. Abgerufen: je Zone eine Datei unter
+    `/data/uas/<AIRAC-Datum>/actual/` (z. B. `LKR311A.json` … `LKR320A.json`, `GRID_ATZ.json`,
+    `GRID_CTR.json`, `OOPUAS-0055.json`), dazu `geozones_geojson.zip`, `ed_318_a1_a2_all.json` und
+    `ed_318_a1_a2_tiles.zip`; ein zweiter Ordner enthält den kommenden Stand. Der Pfad enthält das
+    AIRAC-Datum → Link-Suche auf der Seite nötig (wie `nl-link`). Inhalt und Lizenz der Dateien
+    noch nicht ausgewertet. Der Eintrag „Tschechien“ in Stufe 3 unten ist damit überholt.
+  - **Slowakei hat eine Datei.** Die Seite der Verkehrsbehörde
+    `https://letectvo.nsat.sk/bezpilotne-letectvo/zemepisne-oblasti-uas/` verlinkt ein ZIP
+    („Aktuálne-19.11.2026.zip“, Dateiname mit Datum → Link-Suche nötig). Inhalt (vermutlich KML)
+    und Lizenz noch nicht ausgewertet. Der Eintrag „Slowakei“ in Stufe 3 unten ist damit überholt.
+  - **Lettland unverändert:** Auch `droni.caa.gov.lv/uas-geografiskas-zonas` verweist nur auf
+    `ais.lgs.lv/page/UAS_geozones`, dort gibt es keinen Download.
+  - **Liechtenstein belegt:** Die BAZL-Seite „Geografische UAS-Gebiete“ nennt als räumliche
+    Ausdehnung „Schweiz und Liechtenstein“, Aktualisierung viermal täglich.
+  - Neue Reihenfolge nach Liechtenstein, Island, Bulgarien: Tschechien, Slowakei, Slowenien,
+    Vereinigtes Königreich; Lettland wartet.
 
   **Stufe 3 — derzeit keine abrufbare amtliche Datei**
   - [ ] **Tschechien (skycheck-cz).** Stand unverändert zum Eintrag oben: `aim.rlp.cz/?lang=en&p=uas-gz`
@@ -221,3 +241,14 @@ Offene Ideen und geplante Verbesserungen. Kein festes Datum; Priorität nach Bed
 - [ ] **Finnland: höhenabhängige Ampel für gestufte Flugplatz-Zonen.** Zone C gilt erst ab 50 m, erscheint aber gelb; eine Ampel nach Höhe würde das abbilden.
 - [ ] **Finnland: eigener Typtext statt „PROHIBITED“ bei sensiblen Orten.** Die Zonenliste nennt dort bisher „PROHIBITED“, obwohl die amtliche Einstufung „beschränkend“ ist.
 - [ ] **Finnland: Wochentags-Zeitpläne auswerten.** Die Zone C Utti existiert doppelt (Wochenende ab 50 m, werktags ab Boden); beide gelten bisher dauerhaft.
+
+## Liechtenstein, Island, Bulgarien (v26.12.125.0)
+
+- [ ] **Bulgarien: Kontaktstelle für Meldepflicht-Zonen klären.** Die Kontaktfelder der Quelle (Namen, E-Mail-Adressen, Telefonnummern einzelner Personen) werden bewusst nicht übernommen; die App verweist auf die amtliche Karte. Prüfen, ob die Behörde eine allgemeine Kontaktstelle veröffentlicht, die die App nennen darf.
+- [ ] **Bulgarien: höhenabhängige Ampel.** Genehmigungspflichtige Zonen ab Boden sind rot (auch Flughäfen), die 31 Zonen ab 50 m gelb; eine Ampel nach Flughöhe würde das genauer abbilden.
+- [ ] **Bulgarien: NOTAMs und Flugsicherungs-Zonen live.** Die vier Flugsicherungs-Zonen stammen aus dem Wochen-Snapshot und können veraltet sein; NOTAMs fehlen.
+- [ ] **Bulgarien: elf Punkt- und Linienzonen.** Sie erscheinen als kleiner Kreis (25 bis 31 m) und entsprechen nicht der amtlichen Form; prüfen, ob die Quelle Flächen nachliefert.
+- [ ] **Island: Kurzzeit-Ebene beobachten.** Die Ebene `samgongustofa:skyndilokanir_dronar` war am 2026-12-21 leer und ist nur per Test erprobt; sobald sie Daten liefert (z. B. bei einem Vulkanausbruch), Darstellung, Zeitfenster und Ampel im Browser prüfen.
+- [ ] **Island: EWR-Rechtslage belegen.** Island gehört zum EWR, nicht zur EU; amtlich belegen, ob und in welcher Form EU-Drohnenrecht dort gilt, bevor die App Regeln dazu nennt.
+- [ ] **Island: Flugplätze nicht mehr am Namen erkennen.** Die 13 gelben Flugplatz-Zonen werden am Namen („flugvöllur“) erkannt; eine Quelle mit echter Typangabe würde das ersetzen. Höhen liefert die Quelle nicht.
+- [ ] **Liechtenstein: Zusatzebenen und eigene Vorschriften.** Die Variante hat keine Zusatzebenen und erklärt keine liechtensteinischen Vorschriften; die Zonentexte kommen vom BAZL.

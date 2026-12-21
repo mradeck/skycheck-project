@@ -60,6 +60,7 @@ function harness({ country = 'ro', fetchImpl, adapter = async () => [ZONE], stat
     ${grab('notamHits')}
     ${grab('fetchNotamData')}
     ${grab('loadNotam')}
+    ${grab('usesSwissZones')}
     ${grab('fetchZones')}
     return { fetchZones, fetchNotamData, loadNotam, NOTAM, stats: () => ({ drawn, refreshed }) };`)(
     async (u, ...r) => { calls.push(u); return fetchImpl(u, ...r); }, calls, adapter, state);
@@ -186,7 +187,7 @@ test('ro: Zeitlimit-Timer wird gelöscht, wenn der Abruf rechtzeitig fertig ist'
     const zoneHitsPoint = () => true; const drawNotamOverlay = () => {};
     ${src}
     ${grab('zoneDataUnavailable')} ${grab('notamUnavailable')} ${grab('notamFresh')} ${grab('notamHits')}
-    ${grab('fetchNotamData')} ${grab('fetchZones')}
+    ${grab('fetchNotamData')} ${grab('usesSwissZones')} ${grab('fetchZones')}
     return fetchZones(45, 25, 100).then(() => open.size);`)(open, ok([]));
   assert.equal(out, 0);
 });

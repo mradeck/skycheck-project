@@ -60,6 +60,26 @@ before(() => {
     fiZone('FI-D50', 25.4, 'fiSensitive', 'PROHIBITED', 50, 'x'),
     fiZone('FI-OPEN', 25.6, 'fiPermissive', 'NO_RESTRICTION', 0, ''),
   ]));
+  const isZone = (id, lon, group, restriction, official) => ({
+    identifier: id, country: 'ISL', name: id, type: 'COMMON', restriction, message: `Text ${id}`,
+    zoneAuthority: [{ name: 'Samgöngustofa', siteURL: 'https://island.is/dronakort' }],
+    geometry: [{ uomDimensions: 'M', lowerLimit: 0, lowerVerticalReference: 'AGL',
+      horizontalProjection: { type: 'Polygon', coordinates: sq(lon, 64) } }],
+    extendedProperties: { group, official } });
+  writeFileSync(join(dir, 'uas-zones-is.json'), JSON.stringify([
+    isZone('IS-AREA', -21.0, 'isArea', 'PROHIBITED', 'No drone flights allowed in this area.'),
+    isZone('IS-AIR', -20.8, 'isAirfield', 'REQ_AUTHORISATION', ''),
+  ]));
+  const bgZone = (id, lon, group, restriction, upperText) => ({
+    identifier: id, country: 'BGR', name: id, type: 'COMMON', restriction, message: `Text ${id}`,
+    zoneAuthority: [{ name: 'CAA Bulgaria (ГД ГВА)', siteURL: 'https://uas.caa.bg/' }],
+    geometry: [{ uomDimensions: 'M', lowerLimit: 0, lowerVerticalReference: 'AGL', ...(upperText ? {} : { upperLimit: 120, upperVerticalReference: 'AGL' }),
+      horizontalProjection: { type: 'Polygon', coordinates: sq(lon, 42) } }],
+    extendedProperties: { group, official: group === 'bgAuth' ? 'Само след разрешение.' : '', ...(upperText ? { upperText } : {}) } });
+  writeFileSync(join(dir, 'uas-zones-bg.json'), JSON.stringify([
+    bgZone('BG-AUTH', 23.0, 'bgAuth', 'PROHIBITED'),
+    bgZone('BG-ATC', 23.2, 'bgAtc', 'CONDITIONAL', 'FL105'),
+  ]));
   process.env.SKYCHECK_DATA_DIR = dir;
   fn = require('../netlify/functions/zones-ed269.js');
   fn._test.resetCache();
@@ -651,4 +671,42 @@ test('FI: all=1 lässt Volumen ab 120 m weg, die Punktabfrage behält sie', asyn
 test('official erscheint nur bei Ländern, die es liefern', async () => {
   const r = await call({ country: 'lu', lat: '49.875', lon: '6.165', radius: '100' });
   assert.ok(r.body.zones.every(z => !('official' in z)));
+});
+
+// ── IS ─────────────────────────────────────────────────────────────────────
+const isAt = async lon => (await call({ country: 'is', lat: '64.05', lon: String(lon), radius: '10' })).body;
+test('IS: Land, Gruppe und amtlicher Text werden durchgereicht, leerer Text entfällt', async () => {
+  const r = await isAt(-20.95);
+  assert.equal(r.country, 'IS');
+  const z = r.zones.find(x => x.name === 'IS-AREA');
+  assert.equal(z.group, 'isArea');
+  assert.equal(z.official, 'No drone flights allowed in this area.');
+  const a = (await isAt(-20.75)).zones.find(x => x.name === 'IS-AIR');
+  assert.equal(a.group, 'isAirfield');
+  assert.equal('official' in a, false);
+});
+test('IS: all=1 liefert beide Zonen (alle ab Boden)', async () => {
+  const r = await call({ country: 'is', all: '1' });
+  assert.deepEqual(r.body.zones.map(z => z.name).sort(), ['IS-AIR', 'IS-AREA']);
+});
+
+// ── BG: Kreis-Zone (Punktgeometrie) ───────────────────────────────────────
+test('BG: Kreis-Zone wird bei 50 m Abstand und 100 m Suchradius getroffen, bei 500 m nicht', async () => {
+  const fs = require('node:fs');
+  const dir = process.env.SKYCHECK_DATA_DIR;
+  const file = require('node:path').join(dir, 'uas-zones-bg.json');
+  const zones = JSON.parse(fs.readFileSync(file, 'utf8'));
+  zones.push({ identifier: 'BG-CIRCLE', country: 'BGR', name: 'BG-CIRCLE', type: 'COMMON', restriction: 'PROHIBITED', message: 'x',
+    zoneAuthority: [{ name: 'CAA', siteURL: 'https://uas.caa.bg/' }],
+    geometry: [{ uomDimensions: 'M', lowerLimit: 0, upperLimit: 120, lowerVerticalReference: 'AGL', upperVerticalReference: 'AGL',
+      horizontalProjection: { type: 'Circle', center: [24.5, 43.0], radius: 25 } }],
+    extendedProperties: { group: 'bgAuth', official: '', pointGeometry: true } });
+  fs.writeFileSync(file, JSON.stringify(zones));
+  fn._test.resetCache();
+  const at = async dLat => (await call({ country: 'bg', lat: String(43.0 + dLat), lon: '24.5', radius: '100' })).body.zones.map(z => z.name);
+  assert.ok((await at(50 / 111320)).includes('BG-CIRCLE'));
+  const hit = (await call({ country: 'bg', lat: String(43.0 + 50 / 111320), lon: '24.5', radius: '100' })).body.zones.find(z => z.name === 'BG-CIRCLE');
+  assert.equal(hit.pointGeometry, true);
+  assert.equal('pointGeometry' in (await call({ country: 'bg', lat: '42.05', lon: '23.05', radius: '10' })).body.zones[0], false);
+  assert.ok(!(await at(500 / 111320)).includes('BG-CIRCLE'));
 });

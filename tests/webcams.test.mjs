@@ -192,6 +192,14 @@ test('Finnland-Variante skycheck-fi ist als Herkunft erlaubt', async () => {
   assert.equal(r.headers['Access-Control-Allow-Origin'], o);
 });
 
+test('Liechtenstein-Variante skycheck-li ist als Herkunft erlaubt', async () => {
+  globalThis.fetch = windy([RAW]);
+  const o = 'https://skycheck-li.netlify.app';
+  const r = await call(undefined, { origin: o });
+  assert.equal(r.status, 200);
+  assert.equal(r.headers['Access-Control-Allow-Origin'], o);
+});
+
 test('fremde Herkunft → 403 forbidden_origin, Windy wird nicht gefragt', async () => {
   let n = 0;
   globalThis.fetch = async () => { n++; return windy([RAW])(); };
@@ -293,4 +301,20 @@ test('netlify.toml: CSP erlaubt Windy-Bilder (img-src) und den Webcam-Abruf von 
   assert.ok(dir('img-src').includes('https://imgproxy.windy.com'));
   assert.ok(dir('connect-src').includes('https://skycheck-de.netlify.app'));
   assert.ok(!dir('connect-src').includes('https://imgproxy.windy.com'));
+});
+
+test('Bulgarien-Variante skycheck-bg ist als Herkunft erlaubt', async () => {
+  globalThis.fetch = windy([RAW]);
+  const o = 'https://skycheck-bg.netlify.app';
+  const r = await call(undefined, { origin: o });
+  assert.equal(r.status, 200);
+  assert.equal(r.headers['Access-Control-Allow-Origin'], o);
+});
+
+test('Island-Variante skycheck-is ist als Herkunft erlaubt', async () => {
+  globalThis.fetch = windy([RAW]);
+  const o = 'https://skycheck-is.netlify.app';
+  const r = await call(undefined, { origin: o });
+  assert.equal(r.status, 200);
+  assert.equal(r.headers['Access-Control-Allow-Origin'], o);
 });
