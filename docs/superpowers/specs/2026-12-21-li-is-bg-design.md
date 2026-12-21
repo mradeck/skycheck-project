@@ -6,6 +6,8 @@ Claude (im Bericht an den Nutzer zu nennen). Drei Funktionsstände nacheinander:
 v26.12.125.0 Liechtenstein, v26.12.126.0 Island, v26.12.127.0 Bulgarien; Branches
 `feature/v125-liechtenstein`, `feature/v126-island`, `feature/v127-bulgarien` (aufeinander gestapelt).
 
+Nachtrag: Alle drei Länder werden gemeinsam als v26.12.125.0 veröffentlicht (ein Funktionsstand), weil die Korrekturen ineinandergreifen; v126 und v127 entfallen als eigene Versionen.
+
 ## Gemeinsame Regeln (für alle drei, bindend)
 
 - Keine Versionsänderung (`APP_VER`, `sw.js`), keine README/CLAUDE.md/Wiki-Edits — das macht der Release-Schritt.
