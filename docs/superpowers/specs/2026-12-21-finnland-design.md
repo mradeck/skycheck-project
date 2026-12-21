@@ -79,6 +79,7 @@ Jede andere Kombination aus `restriction` und `reason` bricht den Bau ab.
   `fiSensitive` „Restricted UAS zone. A flight needs the prior consent of the body named in the official text.“ ·
   `fiAirfield` „Restricted UAS zone around an aerodrome or heliport. A flight needs an agreement with the aerodrome operator or air traffic services, or must follow the published local procedures.“ ·
   `fiPermissive` „Permissive UAS zone. It grants special rights to its applicant (for example a model flying club); everyone else flies under the normal open category rules.“
+- Doppelte amtliche Kennung: das erste Vorkommen behält `FI-<Kennung>`, jedes weitere bekommt in Dateireihenfolge `-2`, `-3`, …; mehr als 5 Dubletten in einer Datei brechen den Bau ab (`fi: zu viele doppelte Kennungen`).
 - Reihenfolge: erst nicht-`PROHIBITED`, dann `PROHIBITED` (wie Rumänien).
 - Konsole: `fi Gruppen: fiProhibited n, fiSensitive n, fiAirfield n, fiPermissive n`.
 
@@ -124,6 +125,7 @@ Jede andere Kombination aus `restriction` und `reason` bricht den Bau ab.
 - Keine NOTAMs, R-/P-Gebiete, Luftbildzonen. Keine höhenabhängige Ampel (Zone C gilt erst ab
   50 m, erscheint trotzdem gelb). Wochentags-Zeitpläne nicht ausgewertet (2 Zonen).
 - Sensible Orte sind rot, obwohl die amtliche Einstufung „beschränkend“ ist.
+- Die Zone C Utti existiert amtlich doppelt (Wochenende ab 50 m, werktags ab Boden); weil Zeitpläne nicht ausgewertet werden, gelten beide dauerhaft.
 - Herausgeber nennt keine Lizenz. Netlify-Seite `skycheck-fi` legt der Nutzer an (vor dem Release klären).
 
 ## Dem Bauer überlassen

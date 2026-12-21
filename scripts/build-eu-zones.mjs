@@ -495,7 +495,17 @@ function fiZone(f) {
 
 function buildFiZones(data, opts) {
   const features = Array.isArray(data && data.features) ? data.features : [];
-  const zones = finish('fi', features.map(fiZone), opts);
+  const mapped = features.map(fiZone);
+  // Doppelte amtliche Kennung: erstes Vorkommen bleibt, weitere bekommen -2, -3, … (Reihenfolge der Datei).
+  const count = new Map();
+  let dups = 0;
+  for (const z of mapped) {
+    const n = (count.get(z.identifier) || 0) + 1;
+    count.set(z.identifier, n);
+    if (n > 1) { dups++; z.identifier = `${z.identifier}-${n}`; }
+  }
+  if (dups > 5) throw new Error(`fi: zu viele doppelte Kennungen (${dups})`);
+  const zones = finish('fi', mapped, opts);
   if (zones.length < features.length) throw new Error(`fi: ${features.length - zones.length} Zone(n) verlieren beim Säubern ihre Geometrie`);
   return [...zones.filter(z => z.restriction !== 'PROHIBITED'), ...zones.filter(z => z.restriction === 'PROHIBITED')];
 }

@@ -777,10 +777,20 @@ test('FI: Abbrüche', () => {
   bad({ applicability: [] });
   bad({ country: 'SWE' });
   bad({ type: 'CUSTOMIZED' });
-  assert.throws(() => fiBuild([fiZone(), fiZone()]), /nicht eindeutig/);
   assert.throws(() => fiBuild([fiZone(), fiZone({ identifier: 'B' })], {}), /zu wenige/);
   const lost = fiZone({ geometry: [fiGeom({ horizontalProjection: { type: 'Polygon', coordinates: [[[1, 1], [1, 1]]] } })] });
   assert.throws(() => fiBuild([lost]), /fi/);
+});
+
+test('FI: doppelte amtliche Kennung bekommt -2, -3; mehr als 5 Dubletten brechen ab', () => {
+  const z = fiBuild([fiZone({ identifier: 'X' }), fiZone({ identifier: 'X', name: 'zwei' }), fiZone({ identifier: 'X', name: 'drei' })]);
+  assert.deepEqual(z.map(x => x.identifier).sort(), ['FI-X', 'FI-X-2', 'FI-X-3']);
+  assert.equal(z.find(x => x.identifier === 'FI-X').name, 'UAS zone X');
+  assert.equal(z.find(x => x.identifier === 'FI-X-2').name, 'zwei');
+  const five = Array.from({ length: 6 }, () => fiZone({ identifier: 'Y' }));
+  assert.equal(fiBuild(five).length, 6);
+  const six = Array.from({ length: 7 }, () => fiZone({ identifier: 'Y' }));
+  assert.throws(() => fiBuild(six), /fi: zu viele doppelte Kennungen/);
 });
 
 test('FI: --min unterschreiten bricht ab; CLI-Lauf schreibt Snapshot und Gruppenzeile', () => {
