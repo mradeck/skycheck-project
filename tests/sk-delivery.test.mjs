@@ -22,7 +22,9 @@ test('Workflow: Schritt Slovakia lädt Seite, sk-link, ZIP, entpackt, genau eine
   assert.match(step[0], /https:\/\/letectvo\.nsat\.sk\/bezpilotne-letectvo\/zemepisne-oblasti-uas\//);
   assert.match(step[0], /url=\$\(node scripts\/build-eu-zones\.mjs sk-link "\$RUNNER_TEMP\/sk\.html"\)/);
   assert.match(step[0], /curl -fsSL --retry 2 --max-time 120 -A "\$UA" -o "\$RUNNER_TEMP\/sk\.zip" "\$url"/);
-  assert.match(step[0], /unzip -o /);
+  assert.match(step[0], /rm -rf "\$d"/);
+  assert.match(step[0], /unzip -j -o /);
+  assert.match(step[0], /find "\$d" -mindepth 1 ! -type f/);   // Symlinks und Nicht-Dateien → Fehler
   assert.match(step[0], /\*\.kml/);
   assert.match(step[0], /exit 1/);   // keine oder mehrere KML-Dateien
   assert.match(step[0], /build-eu-zones\.mjs sk "\$kml" data\/uas-zones-sk\.json/);
@@ -41,9 +43,9 @@ test('Workflow: sk in Auswahl, Plan, Ausgaben, Commit und Fehlerprüfung', () =>
   assert.match(wf, /Plan: [^\n]*sk=\$sk/);
 });
 
-test('Workflow: Job-Zeitlimit reicht für zwölf Länder à 4 Minuten, ohne Artefakte und Cache', () => {
+test('Workflow: Job-Zeitlimit 60 Minuten (zwölf Länder à 4 Minuten), ohne Artefakte und Cache', () => {
   const m = wf.match(/\n    timeout-minutes: (\d+)/);
-  assert.ok(m && Number(m[1]) >= 56);
+  assert.equal(Number(m[1]), 60);
   const uses = wf.split('\n').filter(l => /^\s*(- )?uses:/.test(l)).join('\n');
   assert.doesNotMatch(uses, /upload-artifact|cache/);
 });

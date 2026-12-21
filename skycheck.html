@@ -3781,6 +3781,8 @@
         siProhibited: 'Verbotene UAS-Zone. Flüge sind verboten, außer die im amtlichen Text genannte Ausnahme greift (meist die vorherige Zustimmung des Betreibers).',
         siCtr: 'Kontrollzone. Drohnenflüge sind bis 50 m über Grund erlaubt; darüber nur mit Freigabe der Flugsicherung (spezielle Kategorie).',
         siAirfield: 'Flugplatz-Zone. Flüge sind ohne Zustimmung des Flugplatzbetreibers verboten.',
+        siSpecific: 'Flughafen-Zone nur für die spezielle Kategorie. Die offene Kategorie ist hier nicht erlaubt; Flüge in der speziellen Kategorie brauchen die Zustimmung der Flugsicherung.',
+        siSpecificReason: 'Flughafen-Zone nur für die spezielle Kategorie — offene Kategorie nicht erlaubt',
         siNotam: 'Beschränkungs- oder Gefahrengebiet. Der Luftraum ist nur gesperrt, wenn das Gebiet per NOTAM aktiviert ist; vor dem Flug die NOTAMs prüfen.',
         siModel: 'Modellflug-Zone. Es gelten Bedingungen; siehe amtlicher Text.',
         siOfficial: 'Amtlicher Text:',
@@ -4044,6 +4046,8 @@
         siProhibited: 'Prohibited UAS zone. Flights are forbidden unless the exception in the official text applies (usually the prior approval of the operator).',
         siCtr: 'Control zone. Drone flights are allowed up to 50 m above ground; above that only with the approval of air traffic control (specific category).',
         siAirfield: 'Aerodrome zone. Flights are forbidden without the approval of the aerodrome operator.',
+        siSpecific: 'Aerodrome zone for the specific category only. The open category is not allowed here; flights in the specific category need the approval of air traffic control.',
+        siSpecificReason: 'Aerodrome zone for the specific category only — open category not allowed',
         siNotam: 'Restricted or danger area. It closes the airspace only when activated by NOTAM; check the NOTAMs before flying.',
         siModel: 'Model-flying zone. Conditions apply; see the official text.',
         siOfficial: 'Official text:',
@@ -4299,6 +4303,8 @@
         siProhibited: 'Zone UAS interdite. Les vols sont interdits sauf si l’exception du texte officiel s’applique (en général l’accord préalable de l’exploitant).',
         siCtr: 'Zone de contrôle. Les vols de drones sont autorisés jusqu’à 50 m au-dessus du sol ; au-dessus seulement avec l’accord du contrôle aérien (catégorie spécifique).',
         siAirfield: 'Zone d’aérodrome. Les vols sont interdits sans l’accord de l’exploitant de l’aérodrome.',
+        siSpecific: 'Zone d’aérodrome réservée à la catégorie spécifique. La catégorie ouverte n’y est pas autorisée ; les vols de la catégorie spécifique nécessitent l’accord du contrôle aérien.',
+        siSpecificReason: 'Zone d’aérodrome réservée à la catégorie spécifique — catégorie ouverte non autorisée',
         siNotam: 'Zone réglementée ou dangereuse. L’espace aérien n’est fermé que lorsque la zone est activée par NOTAM ; vérifier les NOTAM avant le vol.',
         siModel: 'Zone d’aéromodélisme. Des conditions s’appliquent ; voir le texte officiel.',
         siOfficial: 'Texte officiel :',
@@ -4562,6 +4568,8 @@
         siProhibited: 'Zona UAS prohibida. Los vuelos están prohibidos salvo que se aplique la excepción del texto oficial (normalmente la aprobación previa del operador).',
         siCtr: 'Zona de control. Los vuelos de drones están permitidos hasta 50 m sobre el suelo; por encima solo con la aprobación del control de tránsito aéreo (categoría específica).',
         siAirfield: 'Zona de aeródromo. Los vuelos están prohibidos sin la aprobación del gestor del aeródromo.',
+        siSpecific: 'Zona de aeródromo solo para la categoría específica. La categoría abierta no está permitida aquí; los vuelos de la categoría específica necesitan la aprobación del control de tránsito aéreo.',
+        siSpecificReason: 'Zona de aeródromo solo para la categoría específica — categoría abierta no permitida',
         siNotam: 'Zona restringida o peligrosa. El espacio aéreo solo está cerrado cuando la zona se activa mediante NOTAM; comprobar los NOTAM antes del vuelo.',
         siModel: 'Zona de aeromodelismo. Se aplican condiciones; véase el texto oficial.',
         siOfficial: 'Texto oficial:',
@@ -4825,6 +4833,8 @@
         siProhibited: 'Zakazana strefa UAS. Loty są zabronione, chyba że obowiązuje wyjątek z tekstu urzędowego (zwykle uprzednia zgoda operatora).',
         siCtr: 'Strefa kontrolowana. Loty dronów są dozwolone do 50 m nad ziemią; powyżej tylko za zgodą kontroli ruchu lotniczego (kategoria szczególna).',
         siAirfield: 'Strefa lotniska. Loty są zabronione bez zgody operatora lotniska.',
+        siSpecific: 'Strefa lotniska tylko dla kategorii szczególnej. Kategoria otwarta nie jest tu dozwolona; loty w kategorii szczególnej wymagają zgody kontroli ruchu lotniczego.',
+        siSpecificReason: 'Strefa lotniska tylko dla kategorii szczególnej — kategoria otwarta niedozwolona',
         siNotam: 'Strefa ograniczona lub niebezpieczna. Przestrzeń jest zamknięta tylko wtedy, gdy strefa zostanie aktywowana przez NOTAM; przed lotem sprawdź NOTAM.',
         siModel: 'Strefa modelarska. Obowiązują warunki; zob. tekst urzędowy.',
         siOfficial: 'Tekst urzędowy:',
@@ -6473,6 +6483,8 @@ function hitDisplayName(hit) {
           learnCenter(S.name, S.lat, S.lon);
         } catch (e) { console.warn('Adresssuche:', e.message); await showRescue(q, 'down'); hideLoad(); return; }
       }
+      // Prüfung startet: Vorschlagsliste schließen, damit sie beim Zurückgehen zur Startseite nicht offen steht.
+      $sugs.classList.remove('open');
       saveToHistory(S.name, S.lat, S.lon);
       runCheck();
     }
@@ -9138,9 +9150,9 @@ function hitDisplayName(hit) {
     // Slowenien: Text je Zonengruppe aus i18n; reiner Text, unmaskiert. Amtlicher (englischer/slowenischer) Text nur, wenn vorhanden.
     function siZoneText(zone) {
       const g = zone && zone.group;
-      if (!['siProhibited', 'siCtr', 'siAirfield', 'siNotam', 'siModel'].includes(g)) return { desc: '', reason: '' };
+      if (!['siProhibited', 'siCtr', 'siAirfield', 'siSpecific', 'siNotam', 'siModel'].includes(g)) return { desc: '', reason: '' };
       const official = String(zone.official || '').trim();
-      const reasonKey = { siCtr: 'siCtrReason', siAirfield: 'siAirfieldReason', siNotam: 'siNotamReason', siModel: 'siModelReason' }[g];
+      const reasonKey = { siCtr: 'siCtrReason', siAirfield: 'siAirfieldReason', siSpecific: 'siSpecificReason', siNotam: 'siNotamReason', siModel: 'siModelReason' }[g];
       return {
         desc: _t(g) + (official ? ' ' + _t('siOfficial') + ' ' + official : ''),
         reason: reasonKey ? _t(reasonKey) : ''
@@ -9205,9 +9217,10 @@ function hitDisplayName(hit) {
           // Slowakei: spezielle Kategorie und Zustimmungs-Zonen rot, Untergrenze und Bedingungen gelb; feste Gründe je Gruppe ohne Zonennamen
           // (skProhibited läuft über den PROHIBITED-Zweig und behält zoneNoFly).
           zLvl = (z.group === 'skSpecific' || z.group === 'skAuth') ? 'nogo' : 'warn'; msg = skZoneText(z).reason;
-        } else if (z.group === 'siCtr' || z.group === 'siAirfield' || z.group === 'siNotam' || z.group === 'siModel') {
+        } else if (z.group === 'siCtr' || z.group === 'siAirfield' || z.group === 'siSpecific' || z.group === 'siNotam' || z.group === 'siModel') {
           // Slowenien: Kontrollzone, Flugplatz-Zone, NOTAM-Gebiet und Modellflug-Zone gelb mit festem Grund ohne Zonennamen
           // (siProhibited läuft über den PROHIBITED-Zweig und behält zoneNoFly).
+          if (z.group === 'siSpecific') zLvl = 'nogo';   // IFR-Flughäfen: nur spezielle Kategorie, rot mit eigenem Grund
           msg = siZoneText(z).reason;
         } else if (isCtrZone(z)) {
           const f = z.ctrFlight;

@@ -1166,13 +1166,39 @@ test('SI: si-urls — eine Zeile je Ebene: Dateiname und Adresse', () => {
   assert.ok(out.some(l => l.startsWith('mine.json ') && l.includes('/UAS_GEO_ZONES___March_2022_WFL1/FeatureServer/7/')));
 });
 
+test('SI: Flugplatz-Ebenen — Ausnahmetext entscheidet: Betreiber → siAirfield (gelb), nur spezielle Kategorie oder nichts Passendes → siSpecific (rot)', () => {
+  const air = SI_LAYERS.filter(l => l.group === 'siAirfield');
+  assert.equal(air.length, 4);
+  const exc = { IFR: 'specific category: approval SloveniaControl', VFR: 'approval from aerodrome operator (see contact)', AFLD: 'approval from airfield operator', HELI: 'Approval from heliport + valid certificate for subcategory A2' };
+  const z = siBuild((l, d) => { if (l.group === 'siAirfield') d.features[0].properties[l.ee] = exc[l.key]; });
+  const g = Object.fromEntries(air.map(l => [l.key, siBy(z, l.key)]));
+  assert.equal(g.IFR.extendedProperties.group, 'siSpecific');
+  assert.equal(g.IFR.restriction, 'PROHIBITED');
+  assert.match(g.IFR.message, /^Aerodrome zone for the specific category only\. The open category is not allowed here; flights in the specific category need the approval of air traffic control\. Official text: /);
+  assert.equal(g.VFR.extendedProperties.group, 'siAirfield');
+  assert.equal(g.VFR.restriction, 'REQ_AUTHORISATION');
+  assert.equal(g.AFLD.extendedProperties.group, 'siAirfield');
+  assert.equal(g.HELI.extendedProperties.group, 'siSpecific');   // passt keins → strenger
+  // ohne englischen Ausnahmetext: der slowenische wird nicht gedeutet → siSpecific; ohne jede Ausnahme ebenso
+  let z2 = siBuild((l, d) => { if (l.key === 'VFR') d.features[0].properties[l.ee] = ''; });
+  assert.equal(siBy(z2, 'VFR').extendedProperties.group, 'siSpecific');
+  z2 = siBuild((l, d) => { if (l.key === 'VFR') { d.features[0].properties[l.ee] = ''; d.features[0].properties[l.es] = ''; } });
+  assert.equal(siBy(z2, 'VFR').extendedProperties.group, 'siSpecific');
+  // Betreiber und spezielle Kategorie zusammen → Betreiber gewinnt (Zustimmung des Betreibers genügt)
+  z2 = siBuild((l, d) => { if (l.key === 'IFR') d.features[0].properties[l.ee] = 'specific category: approval from operator'; });
+  assert.equal(siBy(z2, 'IFR').extendedProperties.group, 'siAirfield');
+  // die übrigen Gruppen bleiben bei ihrer Ebene
+  assert.equal(siBy(z2, 'NUKE').extendedProperties.group, 'siProhibited');
+  assert.equal(siBy(z2, 'CTR').extendedProperties.group, 'siCtr');
+});
+
 test('SI: CLI-Lauf schreibt Snapshot und Gruppenzeile; fehlende Datei lässt Zieldatei unberührt', () => {
   const dir = siDir();
   const out = join(mkdtempSync(join(tmpdir(), 'sio-')), 'uas-zones-si.json');
   assert.throws(() => execFileSync('node', [SCRIPT, 'si', dir, out, '--min', '99'], { stdio: 'pipe' }));
   const o = execFileSync('node', [SCRIPT, 'si', dir, out, '--min', '1']).toString();
   assert.match(o, /si: 18 Zonen/);
-  assert.match(o, /si Gruppen: siProhibited 10, siCtr 1, siAirfield 4, siNotam 2, siModel 1/);
+  assert.match(o, /si Gruppen: siProhibited 10, siCtr 1, siAirfield 4, siSpecific 0, siNotam 2, siModel 1/);
   assert.equal(JSON.parse(readFileSync(out, 'utf8')).length, 18);
   const empty = mkdtempSync(join(tmpdir(), 'si-none-'));
   assert.throws(() => execFileSync('node', [SCRIPT, 'si', empty, out, '--min', '1'], { stdio: 'pipe' }));
@@ -1310,11 +1336,25 @@ test('SK: skAuth — „permitted only with/on the prior authorization/approval 
     mk('E', 'x / Flight permitted with prior approval of the operator.'),
     mk('F', 'x / Flight permitted only with the prior approval of the operator.', 'GND - 120m AGL', 'ZAKÁZANÁ PREVÁDZKA UAS'),
     mk('G', 'x / Civil UAS operations are permitted only in the specific category of UAS.'),
+    mk('H', 'x / Civil UAS operations within the zone are permitted only for flights of the Zoo and subject to its prior consent, regardless of the operator'),
+    mk('I', 'x / Flight is subject to the prior authorisation of the owner.'),
+    mk('J', 'x / Flight is subject to a prior consent of the owner.'),
+    // kein Trenner „ / “: Muster gelten für den ganzen Text
+    mk('K', 'Let povolený iba s predchádzajúcim povolením. Flight permitted only with the prior authorization of the critical entity.'),
+    mk('L', 'Civilná prevádzka UAS je povolená len v osobitnej kategórii UAS. Civil UAS operations are permitted only in the specific category of UAS.'),
+    mk('M', 'Civilná prevádzka UAS je povolená len v osobitnej kategórii UAS s výnimkou. Civil UAS operations are permitted only in the specific category of UAS, with the exception of atypical airspace.'),
   ]]]));
   const g = Object.fromEntries(zs.map(z => [z.identifier, z.extendedProperties.group]));
-  assert.deepEqual(g, { A: 'skAuth', B: 'skAuth', C: 'skAuth', D: 'skHigh', E: 'skConditional', F: 'skProhibited', G: 'skSpecific' });
+  assert.deepEqual(g, { A: 'skAuth', B: 'skAuth', C: 'skAuth', D: 'skHigh', E: 'skConditional', F: 'skProhibited', G: 'skSpecific', H: 'skAuth', I: 'skAuth', J: 'skConditional', K: 'skAuth', L: 'skSpecific', M: 'skConditional' });
   for (const z of zs) assert.equal(z.restriction, ['skAuth', 'skSpecific', 'skProhibited'].includes(g[z.identifier]) ? 'PROHIBITED' : 'CONDITIONAL');
   assert.match(skBy(zs, 'A').message, /^Zone requiring prior consent\. A flight is allowed only with the prior approval of the body named in the official text\. Official text: /);
+});
+
+test('SK: Ordner-<name> muss nicht direkt nach <Folder> stehen', () => {
+  const pm = skPm('P1', skDesc({ id: 'P1', restr: 'a / b' }), skPoly(17, 48));
+  const kml = `<kml><Document><Folder><open>1</open><Snippet>x</Snippet><name>Stále</name>${pm}</Folder><Folder><Style id="q"><LineStyle><color>1</color></LineStyle></Style><name>CTR</name>${skPm('P2', skDesc({ id: 'P2', restr: 'a / b' }), skPoly(18, 48))}</Folder><Folder>${skPm('P3', skDesc({ id: 'P3', restr: 'a / b' }), skPoly(19, 48))}</Folder></Document></kml>`;
+  const zs = skBuild(kml);
+  assert.deepEqual(zs.map(z => [z.identifier, z.extendedProperties.folder]).sort(), [['P1', 'Stále'], ['P2', 'CTR'], ['P3', '']]);
 });
 
 test('SK: Dubletten bekommen -2, -3; mehr als 5 Dubletten → Abbruch; Kennung ohne amtliche Kennung = Name', () => {

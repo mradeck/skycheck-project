@@ -31,8 +31,8 @@ const I18N = (() => {
   }
 })();
 const LANGS = ['de', 'en', 'fr', 'es', 'pl'];
-const GROUPS = ['siProhibited', 'siCtr', 'siAirfield', 'siNotam', 'siModel'];
-const KEYS = [...GROUPS, 'siOfficial', 'siCtrReason', 'siAirfieldReason', 'siNotamReason', 'siModelReason', 'siNotice'];
+const GROUPS = ['siProhibited', 'siCtr', 'siAirfield', 'siSpecific', 'siNotam', 'siModel'];
+const KEYS = [...GROUPS, 'siOfficial', 'siCtrReason', 'siAirfieldReason', 'siSpecificReason', 'siNotamReason', 'siModelReason', 'siNotice'];
 
 test('Ländertabellen enthalten si', () => {
   assert.equal(table('COUNTRY_DEFAULT_LANG').si, 'en');
@@ -68,6 +68,8 @@ test('i18n: alle Schlüssel in fünf Sprachen, Wortlaut en/de', () => {
   }
   assert.equal(I18N.de.siCtrReason, 'Kontrollzone — bis 50 m über Grund erlaubt, darüber nur mit Freigabe');
   assert.equal(I18N.de.siAirfieldReason, 'Flugplatz-Zone — Zustimmung des Betreibers nötig');
+  assert.equal(I18N.de.siSpecificReason, 'Flughafen-Zone nur für die spezielle Kategorie — offene Kategorie nicht erlaubt');
+  assert.equal(I18N.en.siSpecific, 'Aerodrome zone for the specific category only. The open category is not allowed here; flights in the specific category need the approval of air traffic control.');
   assert.equal(I18N.de.siNotamReason, 'Beschränkungs- oder Gefahrengebiet — nur bei Aktivierung per NOTAM gesperrt');
   assert.equal(I18N.de.siModelReason, 'Modellflug-Zone — Bedingungen im amtlichen Text');
   assert.equal(I18N.de.siOfficial, 'Amtlicher Text:');
@@ -97,6 +99,7 @@ test('siZoneText: je Gruppe Satz, mit/ohne amtlichen Text, unbekannte Gruppe lee
   }
   assert.equal(sandbox('en', `return siZoneText({ group: 'siCtr' }).reason;`), I18N.en.siCtrReason);
   assert.equal(sandbox('en', `return siZoneText({ group: 'siAirfield' }).reason;`), I18N.en.siAirfieldReason);
+  assert.equal(sandbox('en', `return siZoneText({ group: 'siSpecific' }).reason;`), I18N.en.siSpecificReason);
   assert.equal(sandbox('en', `return siZoneText({ group: 'siNotam' }).reason;`), I18N.en.siNotamReason);
   assert.equal(sandbox('en', `return siZoneText({ group: 'siModel' }).reason;`), I18N.en.siModelReason);
   assert.equal(sandbox('en', `return siZoneText({ group: 'siProhibited' }).reason;`), '');
@@ -114,6 +117,9 @@ test('evalZoneStatus: siProhibited rot (zoneNoFly), siCtr/siAirfield/siNotam/siM
     assert.equal(r.lvl, 'warn', g);
     assert.deepEqual(r.reasons, [I18N.en[key]], g);
   }
+  r = sandbox('en', `return evalZoneStatus([{ name: 'A <b>1</b>', type: 'PROHIBITED', group: 'siSpecific' }, { name: 'B', type: 'PROHIBITED', group: 'siSpecific' }]);`);
+  assert.equal(r.lvl, 'nogo');
+  assert.deepEqual(r.reasons, [I18N.en.siSpecificReason]);
   r = sandbox('en', `return evalZoneStatus([{ name: 'C', type: 'CONDITIONAL', group: 'siCtr' }, { name: 'P', type: 'PROHIBITED', group: 'siProhibited' }]);`);
   assert.equal(r.lvl, 'nogo');
   assert.deepEqual(r.reasons, [I18N.en.zoneNoFly, I18N.en.siCtrReason]);

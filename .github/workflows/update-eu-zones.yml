@@ -254,11 +254,17 @@ jobs:
           url=$(node scripts/build-eu-zones.mjs sk-link "$RUNNER_TEMP/sk.html")
           echo "Datei: $url"
           curl -fsSL --retry 2 --max-time 120 -A "$UA" -o "$RUNNER_TEMP/sk.zip" "$url"
-          mkdir -p "$RUNNER_TEMP/sk"
-          unzip -o -q "$RUNNER_TEMP/sk.zip" -d "$RUNNER_TEMP/sk"
-          n=$(find "$RUNNER_TEMP/sk" -type f -iname '*.kml' | wc -l)
+          # Leeres Verzeichnis, Pfade im ZIP werden verworfen (-j); danach muss alles eine reguläre Datei sein
+          # (Symlinks und anderes → Fehler) und genau eine KML darunter liegen.
+          d="$RUNNER_TEMP/sk"
+          rm -rf "$d"
+          mkdir -p "$d"
+          unzip -j -o -q "$RUNNER_TEMP/sk.zip" -d "$d"
+          bad=$(find "$d" -mindepth 1 ! -type f | wc -l)
+          if [ "$bad" -ne 0 ]; then echo "::error::ZIP enthält Einträge, die keine regulären Dateien sind: $bad"; exit 1; fi
+          n=$(find "$d" -type f -iname '*.kml' | wc -l)
           if [ "$n" -ne 1 ]; then echo "::error::Erwartet genau eine KML-Datei, gefunden: $n"; exit 1; fi
-          kml=$(find "$RUNNER_TEMP/sk" -type f -iname '*.kml')
+          kml=$(find "$d" -type f -iname '*.kml')
           node scripts/build-eu-zones.mjs sk "$kml" data/uas-zones-sk.json
 
       - name: Commit updated datasets

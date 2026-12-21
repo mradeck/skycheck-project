@@ -38,7 +38,7 @@ test('Workflow: si in Auswahl, Plan, Ausgaben, Commit und Fehlerprüfung', () =>
   assert.match(wf, /Plan: [^\n]*si=\$si/);
 });
 
-test('Workflow: Job-Zeitlimit 56 Minuten, weiterhin ohne Artefakte und Cache', () => {
+test('Workflow: Job-Zeitlimit mindestens 56 Minuten, weiterhin ohne Artefakte und Cache', () => {
   const m = wf.match(/\n    timeout-minutes: (\d+)/);
   assert.ok(m && Number(m[1]) >= 56);
   const uses = wf.split('\n').filter(l => /^\s*(- )?uses:/.test(l)).join('\n');
@@ -63,7 +63,7 @@ test('Auslieferung mit dem echten Snapshot: Punktabfrage und Overlay', async () 
   assert.equal(nuke.legalUrl, 'https://caa.si/geografske-omejitve-za-uas.html');
   // Brnik: Flugplatz und CTR
   r = await call({ country: 'si', lat: '46.2237', lon: '14.4576', radius: '100' });
-  assert.deepEqual(r.body.zones.map(z => z.group).sort(), ['siAirfield', 'siCtr']);
+  assert.deepEqual(r.body.zones.map(z => z.group).sort(), ['siCtr', 'siSpecific']);
   // weit weg: nichts
   r = await call({ country: 'si', lat: '48.0', lon: '11.0', radius: '100' });
   assert.deepEqual(r.body.zones, []);

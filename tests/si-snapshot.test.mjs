@@ -13,12 +13,12 @@ test('Gruppen: Summe = Zonenzahl ≥ 80, alle fünf Gruppen belegt', () => {
   for (const z of ZONES) n[grp(z)] = (n[grp(z)] || 0) + 1;
   assert.ok(ZONES.length >= 80);
   assert.equal(Object.values(n).reduce((a, b) => a + b, 0), ZONES.length);
-  assert.deepEqual(Object.keys(n).sort(), ['siAirfield', 'siCtr', 'siModel', 'siNotam', 'siProhibited']);
-  assert.ok(n.siCtr >= 1 && n.siModel >= 1 && n.siNotam >= 1 && n.siAirfield >= 10 && n.siProhibited >= 30);
+  assert.deepEqual(Object.keys(n).sort(), ['siAirfield', 'siCtr', 'siModel', 'siNotam', 'siProhibited', 'siSpecific']);
+  assert.ok(n.siCtr >= 1 && n.siModel >= 1 && n.siNotam >= 1 && n.siAirfield >= 10 && n.siSpecific >= 4 && n.siProhibited >= 30);
 });
 
 test('Ampel: restriction je Gruppe; Kennungen eindeutig mit SI- Präfix; jede Zone hat Fläche', () => {
-  const want = { siProhibited: 'PROHIBITED', siCtr: 'CONDITIONAL', siAirfield: 'REQ_AUTHORISATION', siNotam: 'CONDITIONAL', siModel: 'CONDITIONAL' };
+  const want = { siProhibited: 'PROHIBITED', siCtr: 'CONDITIONAL', siAirfield: 'REQ_AUTHORISATION', siSpecific: 'PROHIBITED', siNotam: 'CONDITIONAL', siModel: 'CONDITIONAL' };
   const ids = ZONES.map(z => z.identifier);
   assert.equal(new Set(ids).size, ids.length);
   for (const z of ZONES) {
@@ -49,10 +49,20 @@ test('Höhen: nur URSIKS hat eine Obergrenze (150 m AGL), alle anderen „—“
   assert.equal(ZONES.filter(z => z.identifier.startsWith('SI-URSIKS-')).length, 14);
 });
 
+test('Flugplatz-Ebenen: IFR-Flughäfen rot (siSpecific, nur spezielle Kategorie), Betreiber-Ausnahme gelb', () => {
+  for (const z of ZONES.filter(x => /^SI-(IFR|VFR|AFLD|HELI)-/.test(x.identifier))) {
+    const operator = /\boperator\b/i.test(z.extendedProperties.official.split('Exceptions:')[1] || '');
+    assert.equal(grp(z), operator ? 'siAirfield' : 'siSpecific', z.identifier);
+  }
+  const ifr = ZONES.filter(z => z.identifier.startsWith('SI-IFR-'));
+  assert.equal(ifr.length, 4);
+  for (const z of ifr) { assert.equal(grp(z), 'siSpecific'); assert.match(z.extendedProperties.official, /specific category: approval SloveniaControl/); }
+});
+
 test('Texte: verbotene Ebenen nennen Verbot im amtlichen Text, CTR „50 m“, Modellflug hat Text, NOTAM-Gebiete keinen', () => {
   for (const z of ZONES) {
     const off = z.extendedProperties.official;
-    if (grp(z) === 'siProhibited' || grp(z) === 'siAirfield') assert.match(off, /prohibited|forbidden|prepovedano/i, z.identifier);
+    if (grp(z) === 'siProhibited' || grp(z) === 'siAirfield' || grp(z) === 'siSpecific') assert.match(off, /prohibited|forbidden|prepovedano/i, z.identifier);
     if (grp(z) === 'siCtr') assert.match(off, /50 m/, z.identifier);
     if (grp(z) === 'siNotam') assert.equal(off, '');
     if (grp(z) === 'siModel') assert.ok(off.length > 5);

@@ -36,7 +36,7 @@ test('Workflow: bg in Auswahl, Plan, Ausgaben, Commit und Fehlerprüfung', () =>
   assert.match(wf, /Plan: [^\n]*bg=\$bg/);
 });
 
-test('Workflow: Job-Zeitlimit reicht für elf Länder à 4 Minuten', () => {
+test('Workflow: Job-Zeitlimit reicht für zwölf Länder à 4 Minuten', () => {
   const m = wf.match(/\n    timeout-minutes: (\d+)/);
-  assert.ok(m && Number(m[1]) >= 44);
+  assert.ok(m && Number(m[1]) >= 48);
 });

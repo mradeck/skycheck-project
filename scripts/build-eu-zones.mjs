@@ -731,11 +731,14 @@ const SI_TEXT = {
   siProhibited: 'Prohibited UAS zone. Flights are forbidden unless the exception in the official text applies (usually the prior approval of the operator).',
   siCtr: 'Control zone. Drone flights are allowed up to 50 m above ground; above that only with the approval of air traffic control (specific category).',
   siAirfield: 'Aerodrome zone. Flights are forbidden without the approval of the aerodrome operator.',
+  siSpecific: 'Aerodrome zone for the specific category only. The open category is not allowed here; flights in the specific category need the approval of air traffic control.',
   siNotam: 'Restricted or danger area. It closes the airspace only when activated by NOTAM; check the NOTAMs before flying.',
   siModel: 'Model-flying zone. Conditions apply; see the official text.',
 };
-const SI_RESTRICTION = { siProhibited: 'PROHIBITED', siCtr: 'CONDITIONAL', siAirfield: 'REQ_AUTHORISATION', siNotam: 'CONDITIONAL', siModel: 'CONDITIONAL' };
+const SI_RESTRICTION = { siProhibited: 'PROHIBITED', siCtr: 'CONDITIONAL', siAirfield: 'REQ_AUTHORISATION', siSpecific: 'PROHIBITED', siNotam: 'CONDITIONAL', siModel: 'CONDITIONAL' };
 const SI_FORBIDDEN = /prepovedan|forbidden|prohibited/i;
+// Flugplatz-Ebenen: der englische Ausnahmetext je Zone entscheidet. Zustimmung des Betreibers → gelb; sonst (nur spezielle Kategorie oder nichts Passendes) → rot.
+const SI_OPERATOR = /\boperator\b/i;
 
 export function siUrls() {
   return SI_LAYERS.map(l => `${l.file} ${SI_BASE}${l.service}/FeatureServer/${l.layer}/${SI_QUERY}`);
@@ -777,18 +780,20 @@ function siZones(layer, text) {
       }
     }
     const name = firstText(p, layer.name) || `${SI_LABEL[layer.key]} ${i + 1}`;
-    const exc = firstText(p, [layer.ee]) || firstText(p, [layer.es]);
+    const excEn = firstText(p, [layer.ee]);
+    const exc = excEn || firstText(p, [layer.es]);
+    const group = layer.group === 'siAirfield' && !SI_OPERATOR.test(excEn) ? 'siSpecific' : layer.group;
     let official = re || rs;
     if (exc) official = `${official ? official.replace(/[.\s]+$/, '') + '. ' : ''}Exceptions: ${exc}`;
     official = official.slice(0, 600);
     const vol = { uomDimensions: 'M', lowerLimit: 0, lowerVerticalReference: 'AGL' };
     if (upper !== null) { vol.upperLimit = upper; vol.upperVerticalReference = 'AGL'; }
     out.push({
-      identifier: `SI-${layer.key}-${idPart(oid)}`, country: 'SVN', name, type: 'COMMON', restriction: SI_RESTRICTION[layer.group],
+      identifier: `SI-${layer.key}-${idPart(oid)}`, country: 'SVN', name, type: 'COMMON', restriction: SI_RESTRICTION[group],
       zoneAuthority: SI_AUTHORITY,
       geometry: parts.map(c => ({ ...vol, horizontalProjection: { type: 'Polygon', coordinates: c } })),
-      extendedProperties: { group: layer.group, official, lowerText: 'GND', ...(upper === null ? { upperText: '—' } : {}) },
-      message: SI_TEXT[layer.group] + (official ? ` Official text: ${official}` : ''),
+      extendedProperties: { group, official, lowerText: 'GND', ...(upper === null ? { upperText: '—' } : {}) },
+      message: SI_TEXT[group] + (official ? ` Official text: ${official}` : ''),
     });
   });
   return out;
@@ -824,8 +829,8 @@ const SK_MAX_SKIPPED = 20;
 const SK_MAX_DUPES = 5;
 // Eng: nur der amtliche englische Satz, der die offene Kategorie eindeutig ausschließt; alles andere bleibt bedingt.
 // Flug nur mit vorheriger Zustimmung/Genehmigung einer Stelle → rot (Entscheidung des Auftraggebers, wie fiSensitive/bgAuth).
-const SK_AUTH = /permitted only (?:with|on) the prior (?:authori[sz]ation|approval) of/i;
-const SK_SPECIFIC = /^civil uas operations are permitted only in the specific category(?: of uas)?\.?$/i;
+const SK_AUTH = /permitted only (?:with|on) the prior (?:authori[sz]ation|approval) of|subject to (?:its|the) prior (?:consent|approval|authori[sz]ation)/i;
+const SK_SPECIFIC = /\bcivil uas operations are permitted only in the specific category(?: of uas)?\.?$/i;   // am Textende: „… with the exception of …“ passt nicht
 
 const skDecode = s => String(s)
   .replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCodePoint(parseInt(h, 16)))
@@ -897,8 +902,8 @@ export function buildSkZones(kmlText, opts = {}) {
   let skipped = 0, unreadable = 0, dupes = 0;
   const seen = new Map();
   const mapped = [];
-  for (const tok of text.matchAll(/<Folder\b[^>]*>\s*<name>([\s\S]*?)<\/name>|<\/Folder>|<Placemark\b[^>]*>([\s\S]*?)<\/Placemark>/g)) {
-    if (tok[0].startsWith('<Folder')) { folders.push(cleanText(skDecode(tok[1]))); continue; }
+  for (const tok of text.matchAll(/<Folder\b[^>]*>((?:(?!<Folder\b|<\/Folder>|<Placemark\b)[\s\S])*)|<\/Folder>|<Placemark\b[^>]*>([\s\S]*?)<\/Placemark>/g)) {
+    if (tok[0].startsWith('<Folder')) { const fn = /<name>([\s\S]*?)<\/name>/.exec(tok[1]); folders.push(fn ? cleanText(skDecode(fn[1])) : ''); continue; }
     if (tok[0] === '</Folder>') { folders.pop(); continue; }
     const pm = tok[2];
     const nm = /<name>([\s\S]*?)<\/name>/.exec(pm);
@@ -927,7 +932,7 @@ export function buildSkZones(kmlText, opts = {}) {
     const win = skWindow(vt);
     if (win) applicability = [{ permanent: 'NO', startDateTime: win.start, endDateTime: win.end }];
     else if (!/^(stála|permanent)\b/i.test(vt) && !/^počas prevádzkových hodín/i.test(vt)) unreadable++;
-    const group = prohibited ? 'skProhibited' : h.lo > 0 ? 'skHigh' : SK_SPECIFIC.test(en) ? 'skSpecific' : SK_AUTH.test(en) ? 'skAuth' : 'skConditional';
+    const group = prohibited ? 'skProhibited' : h.lo > 0 ? 'skHigh' : SK_SPECIFIC.test(restr) ? 'skSpecific' : SK_AUTH.test(restr) ? 'skAuth' : 'skConditional';
     let id = skOne(skText(rows.id || '')) || name;
     const n = (seen.get(id) || 0) + 1;
     seen.set(id, n);
@@ -1064,7 +1069,7 @@ function main(argv) {
   if (country === 'si') {
     const n = {};
     for (const z of zones) n[z.extendedProperties.group] = (n[z.extendedProperties.group] || 0) + 1;
-    console.log('si Gruppen: ' + ['siProhibited', 'siCtr', 'siAirfield', 'siNotam', 'siModel'].map(k => `${k} ${n[k] || 0}`).join(', '));
+    console.log('si Gruppen: ' + ['siProhibited', 'siCtr', 'siAirfield', 'siSpecific', 'siNotam', 'siModel'].map(k => `${k} ${n[k] || 0}`).join(', '));
   }
   if (country === 'bg') {
     const n = {};
