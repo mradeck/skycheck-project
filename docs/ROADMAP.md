@@ -92,8 +92,9 @@ Offene Ideen und geplante Verbesserungen. Kein festes Datum; Priorität nach Bed
   - [x] **Finnland** — Quelle gefunden, siehe „Neun weitere Länder“ unten (Stufe 1). erledigt mit v26.12.124.0.
 
 - [ ] **Neun weitere Länder gegenüber Hoverpoint (LI, FI, IS, BG, SI, GB, CZ, LV, SK) — Quellenrecherche 2026-12-21.**
-      Anlass: hoverpoint.info nennt „amtliche Geozonen aus 24 Ländern“; SkyCheck hat seit v26.12.125.0 neunzehn
-      (DE, FR, AT, CH, ES, DK, IE, NL, PT, LU, NO, EE, SE, BE, RO, FI). Es fehlen acht. Hoverpoint nennt
+      Anlass: hoverpoint.info nennt „amtliche Geozonen aus 24 Ländern“; SkyCheck hat seit v26.12.127.0 einundzwanzig
+      (DE, FR, AT, CH, ES, DK, IE, NL, PT, LU, NO, EE, SE, BE, RO, FI, LI, IS, BG, SI, SK). Es fehlen drei
+      (CZ, GB, LV; Stand v26.12.127.0 siehe „Nachtrag 2026-12-21, Umsetzung v127“ unten). Hoverpoint nennt
       seine Abruf-Adressen nicht; das EASA Common Repository enthält weiterhin nur PT, NL, DK, IE, ES
       (Dienstliste am 2026-12-21 abgerufen). Die Quellen unten stammen von den nationalen Stellen.
       „Abgerufen“ heißt: Adresse am 2026-12-21 selbst geöffnet und Inhalt gesehen. Reihenfolge =
@@ -144,7 +145,7 @@ Offene Ideen und geplante Verbesserungen. Kein festes Datum; Priorität nach Bed
         Aufwand: mittel.
 
   **Stufe 2 — Quelle bestätigt, aber eigenes Format oder Rechtsfrage**
-  - [ ] **Slowenien (skycheck-si).** CAA Slovenia, `https://www.caa.si/geografske-omejitve-za-uas.html`,
+  - [x] **Slowenien (skycheck-si).** erledigt mit v26.12.127.0 (130 Zonen in sechs Gruppen, siehe Abschnitt „Slowenien, Slowakei (v26.12.127.0)“). CAA Slovenia, `https://www.caa.si/geografske-omejitve-za-uas.html`,
         ArcGIS-Webkarte „GEOGRAFSKA OBMOČJA UAS GEO ZONES“ (Webmap-Item `14c35a6c4d5a472ea2ed5b2a75abc690`,
         abgerufen). Rund zwanzig einzelne FeatureServer-Ebenen auf `services6.arcgis.com/1F2lR3M9nMUYDj5l`
         (u. a. `CTR_WGS_24`, `UAS_GEO_ZONES___March_2022_WFL1` mit Nationalpark Triglav, Kernkraftwerk,
@@ -186,8 +187,21 @@ Offene Ideen und geplante Verbesserungen. Kein festes Datum; Priorität nach Bed
   - Neue Reihenfolge nach Liechtenstein, Island, Bulgarien: Tschechien, Slowakei, Slowenien,
     Vereinigtes Königreich; Lettland wartet.
 
+  **Nachtrag 2026-12-21, Umsetzung v127 (Slowenien, Slowakei) und Befunde zu den übrigen Ländern:**
+  - **Slowenien und Slowakei sind erledigt (v26.12.127.0).**
+  - **Tschechien: technisch machbar, nicht gebaut.** Rund 131.000 Zonen; die amtlichen Kacheln sind
+    rund 38 MB als ZIP, nach Rundung wären es etwa 23 MB gzip als Kacheln nach dem Frankreich-Muster
+    (Rasterwert = Höhe, die ohne Koordination erlaubt ist); Aufwand etwa 4 bis 5 Tage. Nicht gebaut,
+    weil die Nutzungsbedingungen der Seite der Flugsicherung laut Prüfung die Weitergabe in anderen
+    Produkten ohne schriftliche Zustimmung untersagen. Nächster Schritt: Anfrage beim Betreiber
+    (stellt der Nutzer).
+  - **Vereinigtes Königreich: technisch machbar, nicht gebaut.** Amtliche AIXM-5.1-Datei von NATS
+    mit rund 1069 Lufträumen (Bögen und Kreise). Nicht gebaut, weil die Metadaten den Vermerk „For
+    aviation use only“ und „Not for resale“ tragen; die Nutzung ist ungeklärt.
+  - **Lettland: nicht möglich.** Kein öffentlicher Download, die Daten werden nur mit Konto verteilt.
+
   **Stufe 3 — derzeit keine abrufbare amtliche Datei**
-  - [ ] **Tschechien (skycheck-cz).** Stand unverändert zum Eintrag oben: `aim.rlp.cz/?lang=en&p=uas-gz`
+  - [ ] **Tschechien (skycheck-cz).** Siehe Nachtrag Umsetzung v127 (machbar, Nutzungsbedingungen verlangen Zustimmung). Älterer Stand: unverändert zum Eintrag oben: `aim.rlp.cz/?lang=en&p=uas-gz`
         beschreibt die ED-318-Pakete (`ed_318_a1_a2.zip`, `ed_318_a3.zip`) und GeoJSON-Referenzdateien,
         die Download-Tabelle ist im Seitenquelltext aber weiterhin auskommentiert (abgerufen 2026-12-21);
         geratene Pfade liefern 404. Nächster Schritt: Seite in Abständen prüfen oder bei der
@@ -199,7 +213,7 @@ Offene Ideen und geplante Verbesserungen. Kein festes Datum; Priorität nach Bed
         Zwischendienst; eine offene Dienst-Adresse habe ich nicht gefunden. Nächster Schritt: bei LGS
         nach einer ED-269-/ED-318-Datei fragen (Anfrage stellt der Nutzer) oder die Netzabrufe der
         Karte genauer untersuchen und die Nutzungsbedingungen klären.
-  - [ ] **Slowakei (skycheck-sk).** Keine bestätigte Quelle: Die Seite der Verkehrsbehörde
+  - [x] **Slowakei (skycheck-sk).** erledigt mit v26.12.127.0 (274 Zonen aus der KML-Datei im ZIP der Seite `letectvo.nsat.sk`, siehe unten). Ursprünglicher Stand: keine bestätigte Quelle: Die Seite der Verkehrsbehörde
         (`nada.gov.sk`) war am 2026-12-21 nicht erreichbar; `gis.lps.sk` zeigte keine Drohnenzonen.
         Eine Drittquelle nennt eine KML-Datei der Behörde mit 165 Zonen (unbestätigt); die Zonen
         entstehen durch Einzelbeschlüsse. Nächster Schritt: Seite erneut prüfen, sonst Anfrage.
@@ -262,3 +276,12 @@ Offene Ideen und geplante Verbesserungen. Kein festes Datum; Priorität nach Bed
 - [ ] **Gesamtfrist auch für Tippvorschläge.** Die Gesamtfrist von 15 Sekunden gilt nur für „Prüfen“.
 - [ ] **„Nicht gefunden“ statt „gestört“ klären.** Hat die Function Nominatim schon erfolglos versucht und Photon antwortet direkt leer, meldet die App „nicht gefunden“ statt „gestört“.
 - [ ] **Spanisch und Polnisch bei Photon.** Photon kennt nur de, en, fr; Spanisch und Polnisch bekommen englische Ortsnamen.
+
+## Slowenien, Slowakei (v26.12.127.0)
+
+- [ ] **Slowakei: Wochenlauf prüfen.** Der Workflow-Schritt „Slovakia“ (Seite laden, `sk-link`, ZIP laden, `unzip -j -o`, genau eine `.kml`) und der Schritt „Slovenia“ sind noch nicht gelaufen; ersten Lauf abwarten und das Ergebnis ansehen.
+- [ ] **Slowakei: Zustimmungs-Zonen rot.** 269 von 274 Zonen sind rot (261 davon als `skAuth`, amtlich „bedingt“); prüfen, ob eine feinere Einstufung (z. B. nach Art der Stelle) sinnvoll ist.
+- [ ] **Slowakei: Betriebszeiten der Kontrollzonen.** Sie werden nicht ausgewertet (gelten dauerhaft); die amtliche Datei wird unregelmäßig erneuert, kurzfristige Zonen können fehlen; keine NOTAMs.
+- [ ] **Slowenien: bebautes Gebiet und Höhen.** Die Ebene „bebautes Gebiet“ (rund 190.000 Flächen) fehlt, die Quelle hat keine Höhenfelder; Gebiete „nur bei NOTAM“ bleiben gelb; die Ebenenliste ist fest und muss bei neuen amtlichen Ebenen gepflegt werden (amtliche Daten zuletzt im Mai 2026 geändert).
+- [ ] **Slowenien: Flugplätze gelb.** Flugplätze sind gelb trotz amtlich „verboten ohne Zustimmung“; Entscheidung gegebenenfalls neu bewerten.
+- [ ] **Beide: Lizenz und Sichtprüfung.** Keine Nachnutzungslizenz genannt; Stand nach den letzten Korrekturen, Karte im Vollbild und Dunkelmodus nicht im Browser gesehen; fr, es, pl ohne Muttersprachler-Prüfung.

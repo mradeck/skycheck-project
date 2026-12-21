@@ -391,12 +391,13 @@ test('Eingabe-Handler: gelungene Abfrage zeigt Treffer und Fußzeile; Fehler ohn
 });
 
 function doCheckEnv(g) {
-  const log = { rescue: [], hits: 0, check: 0, hist: 0, load: 0, hide: 0 };
+  const log = { rescue: [], hits: 0, check: 0, hist: 0, load: 0, hide: 0, closed: 0 };
+  const $sugs = { classList: { remove: c => { if (c === 'open') log.closed++; } } };
   const S = { lat: null, lon: null, name: '' };
   const $input = { value: 'Neustadt' };
   const code = `let acTimer = null, acSeq = 0, acCtrl = null;\n${grab('doCheck')}\nreturn doCheck;`;
-  const f = new Function('$input', 'S', 'geocode', 'showLoad', 'hideLoad', 'showRescue', 'renderHits', 'saveToHistory', 'runCheck', 'hitDisplayName', 'learnCenter', 'clearTimeout', 'console',
-    code)($input, S, async () => g, () => { log.load++; }, () => { log.hide++; }, async (q, k) => { log.rescue.push(k); }, () => { log.hits++; },
+  const f = new Function('$input', '$sugs', 'S', 'geocode', 'showLoad', 'hideLoad', 'showRescue', 'renderHits', 'saveToHistory', 'runCheck', 'hitDisplayName', 'learnCenter', 'clearTimeout', 'console',
+    code)($input, $sugs, S, async () => g, () => { log.load++; }, () => { log.hide++; }, async (q, k) => { log.rescue.push(k); }, () => { log.hits++; },
     () => { log.hist++; }, () => { log.check++; }, h => h.name, () => { }, () => { }, { warn() { } });
   return { doCheck: f, log, S };
 }
@@ -410,9 +411,17 @@ test('doCheck: mehrdeutiger erster Treffer → Liste zur Auswahl, Sanduhr aus, k
   const single = doCheckEnv({ provider: 'photon', via: 'function', results: [hitOf('Neustadt', 'Bayern')] });
   await single.doCheck();
   assert.equal(single.log.check, 1); assert.equal(single.log.hits, 0);
+  assert.equal(single.log.closed, 1, 'Vorschlagsliste wird bei startender Prüfung geschlossen');
+  assert.equal(amb.log.closed, 0, 'Auswahlliste bei Mehrdeutigkeit bleibt offen');
   const plain = doCheckEnv({ provider: 'photon', via: 'function', results: [hitOf('Neustadt'), hitOf('Neustadt Nord')] });
   await plain.doCheck();
-  assert.equal(plain.log.check, 1); assert.equal(plain.S.name, 'Neustadt');
+  assert.equal(plain.log.check, 1); assert.equal(plain.S.name, 'Neustadt'); assert.equal(plain.log.closed, 1);
+  const nf = doCheckEnv({ provider: 'photon', via: 'function', results: [] });
+  await nf.doCheck();
+  assert.equal(nf.log.check, 0); assert.equal(nf.log.closed, 0, 'nicht gefunden: Notfall-Liste bleibt offen');
+  const preset = doCheckEnv({ results: [] }); preset.S.lat = 48; preset.S.lon = 11;
+  await preset.doCheck();
+  assert.equal(preset.log.check, 1); assert.equal(preset.log.closed, 1);
 });
 
 // ── Block wortgleich mit der Function, gleiche Abbildung, gleiche Länder-Tabellen ───────────────

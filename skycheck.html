@@ -3574,7 +3574,7 @@
   <script>
     'use strict';
 
-    const APP_VER = '26.12.126.0';
+    const APP_VER = '26.12.127.0';
     const APP_VERSION_CODE = 'v' + APP_VER;
 
     // [COUNTRY] Adapter-Layer für länderspezifische Datenquellen (Geozonen etc.)
@@ -3604,6 +3604,8 @@
         if (host.includes('skycheck-li') || host.endsWith('skycheck.li')) return 'li';
         if (host.includes('skycheck-is') || host.endsWith('skycheck.is')) return 'is';
         if (host.includes('skycheck-bg') || host.endsWith('skycheck.bg')) return 'bg';
+        if (host.includes('skycheck-si') || host.endsWith('skycheck.si')) return 'si';
+        if (host.includes('skycheck-sk') || host.endsWith('skycheck.sk')) return 'sk';
         return 'de';
       } catch (_) { return 'de'; }
     })();
@@ -3776,6 +3778,30 @@
         bgAuthHigh: 'UAS-Zone mit Genehmigungspflicht oberhalb ihrer Untergrenze. Unterhalb dieser Höhe schränkt die Zone Flüge nicht ein; darüber braucht ein Flug die vorherige Erlaubnis der bulgarischen Zivilluftfahrtbehörde.',
         bgPoint: 'Die amtliche Geometrie ist ein Punkt oder eine Linie; gezeigt wird ein kleiner Kreis.',
         bgAuthHighReason: l => `Genehmigungspflichtig erst ab ${l}`,
+        siProhibited: 'Verbotene UAS-Zone. Flüge sind verboten, außer die im amtlichen Text genannte Ausnahme greift (meist die vorherige Zustimmung des Betreibers).',
+        siCtr: 'Kontrollzone. Drohnenflüge sind bis 50 m über Grund erlaubt; darüber nur mit Freigabe der Flugsicherung (spezielle Kategorie).',
+        siAirfield: 'Flugplatz-Zone. Flüge sind ohne Zustimmung des Flugplatzbetreibers verboten.',
+        siSpecific: 'Flughafen-Zone nur für die spezielle Kategorie. Die offene Kategorie ist hier nicht erlaubt; Flüge in der speziellen Kategorie brauchen die Zustimmung der Flugsicherung.',
+        siSpecificReason: 'Flughafen-Zone nur für die spezielle Kategorie — offene Kategorie nicht erlaubt',
+        siNotam: 'Beschränkungs- oder Gefahrengebiet. Der Luftraum ist nur gesperrt, wenn das Gebiet per NOTAM aktiviert ist; vor dem Flug die NOTAMs prüfen.',
+        siModel: 'Modellflug-Zone. Es gelten Bedingungen; siehe amtlicher Text.',
+        siOfficial: 'Amtlicher Text:',
+        siCtrReason: 'Kontrollzone — bis 50 m über Grund erlaubt, darüber nur mit Freigabe',
+        siAirfieldReason: 'Flugplatz-Zone — Zustimmung des Betreibers nötig',
+        siNotamReason: 'Beschränkungs- oder Gefahrengebiet — nur bei Aktivierung per NOTAM gesperrt',
+        siModelReason: 'Modellflug-Zone — Bedingungen im amtlichen Text',
+        siNotice: 'Quelle: slowenische Zivilluftfahrtbehörde (keine Nachnutzungslizenz genannt); Stand bis zu 7 Tage alt. Die Daten nennen keine Höhen. Nicht enthalten: bebautes Gebiet (dort ist die offene Kategorie grundsätzlich nicht erlaubt, mit Ausnahmen) und NOTAMs. Maßgeblich ist die amtliche Karte.',
+        skProhibited: 'Verbotene UAS-Zone. Zivile Drohnenflüge sind verboten.',
+        skSpecific: 'Zone nur für die spezielle Kategorie. Die offene Kategorie ist hier nicht erlaubt.',
+        skAuth: 'Zone mit vorheriger Zustimmung. Ein Flug ist nur mit vorheriger Zustimmung der im amtlichen Text genannten Stelle erlaubt.',
+        skAuthReason: 'Zone nur mit vorheriger Zustimmung der im amtlichen Text genannten Stelle',
+        skHigh: 'Bedingte UAS-Zone. Sie gilt erst ab der angegebenen Untergrenze.',
+        skConditional: 'Bedingte UAS-Zone. Flüge sind nur unter den Bedingungen des amtlichen Textes erlaubt (meist mit vorheriger Zustimmung der genannten Stelle).',
+        skOfficial: 'Amtlicher Text:',
+        skSpecificReason: 'Zone nur für die spezielle Kategorie — offene Kategorie nicht erlaubt',
+        skHighReason: l => `Zone gilt erst ab ${l}`,
+        skConditionalReason: 'Bedingte Zone — Bedingungen im amtlichen Text',
+        skNotice: 'Quelle: slowakisches Verkehrsamt (keine Nachnutzungslizenz genannt); Stand bis zu 7 Tage alt. Die amtliche Datei wird unregelmäßig aktualisiert; kurzfristige Zonen können fehlen. NOTAMs sind nicht enthalten. Maßgeblich ist die amtliche Seite.',
         beNotice: 'Quelle: Droneguide (skeyes, im Auftrag der BCAA). SkyCheck ist keine offizielle Anwendung der BCAA oder belgischer Behörden. Maßgeblich sind allein die amtlichen Kanäle (Droneguide, AIP/NOTAM, CIS). Die Verantwortung für die Einhaltung der Vorschriften bleibt beim Fernpiloten und beim UAS-Betreiber.',
         beNoticeShort: 'Keine offizielle Anwendung der BCAA — Hinweise unter der Zonenliste.',
         zoneDataUnavailable: 'Zonendaten nicht verfügbar — Luftraum nicht geprüft',
@@ -4017,6 +4043,30 @@
         bgAuthHigh: 'UAS zone requiring authorisation above its lower limit. Below that height the zone does not restrict flights; above it a flight needs the prior permission of the Bulgarian Civil Aviation Administration.',
         bgPoint: 'The official geometry is a point or line; shown as a small circle.',
         bgAuthHighReason: l => `Authorisation needed only above ${l}`,
+        siProhibited: 'Prohibited UAS zone. Flights are forbidden unless the exception in the official text applies (usually the prior approval of the operator).',
+        siCtr: 'Control zone. Drone flights are allowed up to 50 m above ground; above that only with the approval of air traffic control (specific category).',
+        siAirfield: 'Aerodrome zone. Flights are forbidden without the approval of the aerodrome operator.',
+        siSpecific: 'Aerodrome zone for the specific category only. The open category is not allowed here; flights in the specific category need the approval of air traffic control.',
+        siSpecificReason: 'Aerodrome zone for the specific category only — open category not allowed',
+        siNotam: 'Restricted or danger area. It closes the airspace only when activated by NOTAM; check the NOTAMs before flying.',
+        siModel: 'Model-flying zone. Conditions apply; see the official text.',
+        siOfficial: 'Official text:',
+        siCtrReason: 'Control zone — allowed up to 50 m above ground, above that only with approval',
+        siAirfieldReason: 'Aerodrome zone — approval of the operator needed',
+        siNotamReason: 'Restricted or danger area — closed only when activated by NOTAM',
+        siModelReason: 'Model-flying zone — conditions in the official text',
+        siNotice: 'Source: Slovenian Civil Aviation Agency (no reuse licence stated); data can be up to 7 days old. The data state no heights. Not included: built-up areas (the open category is generally not allowed there, with exceptions) and NOTAMs. The official map is authoritative.',
+        skProhibited: 'Prohibited UAS zone. Civil drone flights are forbidden.',
+        skSpecific: 'Zone for the specific category only. The open category is not allowed here.',
+        skAuth: 'Zone requiring prior consent. A flight is allowed only with the prior approval of the body named in the official text.',
+        skAuthReason: 'Zone only with the prior approval of the body named in the official text',
+        skHigh: 'Conditional UAS zone. It applies only from the lower limit shown.',
+        skConditional: 'Conditional UAS zone. Flights are allowed only under the conditions of the official text (usually with the prior approval of the body named).',
+        skOfficial: 'Official text:',
+        skSpecificReason: 'Zone for the specific category only — open category not allowed',
+        skHighReason: l => `Zone applies only from ${l}`,
+        skConditionalReason: 'Conditional zone — conditions in the official text',
+        skNotice: 'Source: Slovak Transport Authority (no reuse licence stated); data can be up to 7 days old. The official file is updated irregularly; short-notice zones may be missing. NOTAMs are not included. The official page is authoritative.',
         beNotice: 'Source: Droneguide (skeyes, on behalf of the BCAA). SkyCheck is not an official application of the BCAA or the Belgian authorities. Only the official channels (Droneguide, AIP/NOTAM, CIS) are authoritative. Responsibility for regulatory compliance remains with the remote pilot and the UAS operator.',
         beNoticeShort: 'Not an official BCAA application — see the notice below the zone list.',
         zoneDataUnavailable: 'Zone data unavailable — airspace not checked',
@@ -4250,6 +4300,30 @@
         bgAuthHigh: 'Zone UAS soumise à autorisation au-dessus de sa limite inférieure. En dessous de cette hauteur, la zone ne restreint pas les vols ; au-dessus, un vol exige l’autorisation préalable de l’Administration bulgare de l’aviation civile.',
         bgPoint: 'La géométrie officielle est un point ou une ligne ; un petit cercle est affiché.',
         bgAuthHighReason: l => `Autorisation requise uniquement au-dessus de ${l}`,
+        siProhibited: 'Zone UAS interdite. Les vols sont interdits sauf si l’exception du texte officiel s’applique (en général l’accord préalable de l’exploitant).',
+        siCtr: 'Zone de contrôle. Les vols de drones sont autorisés jusqu’à 50 m au-dessus du sol ; au-dessus seulement avec l’accord du contrôle aérien (catégorie spécifique).',
+        siAirfield: 'Zone d’aérodrome. Les vols sont interdits sans l’accord de l’exploitant de l’aérodrome.',
+        siSpecific: 'Zone d’aérodrome réservée à la catégorie spécifique. La catégorie ouverte n’y est pas autorisée ; les vols de la catégorie spécifique nécessitent l’accord du contrôle aérien.',
+        siSpecificReason: 'Zone d’aérodrome réservée à la catégorie spécifique — catégorie ouverte non autorisée',
+        siNotam: 'Zone réglementée ou dangereuse. L’espace aérien n’est fermé que lorsque la zone est activée par NOTAM ; vérifier les NOTAM avant le vol.',
+        siModel: 'Zone d’aéromodélisme. Des conditions s’appliquent ; voir le texte officiel.',
+        siOfficial: 'Texte officiel :',
+        siCtrReason: 'Zone de contrôle — autorisé jusqu’à 50 m au-dessus du sol, au-dessus seulement avec accord',
+        siAirfieldReason: 'Zone d’aérodrome — accord de l’exploitant nécessaire',
+        siNotamReason: 'Zone réglementée ou dangereuse — fermée uniquement en cas d’activation par NOTAM',
+        siModelReason: 'Zone d’aéromodélisme — conditions dans le texte officiel',
+        siNotice: 'Source : Agence slovène de l’aviation civile (aucune licence de réutilisation indiquée) ; données jusqu’à 7 jours d’âge. Les données n’indiquent pas de hauteurs. Non inclus : zones bâties (la catégorie ouverte y est en principe interdite, avec des exceptions) et NOTAM. La carte officielle fait foi.',
+        skProhibited: 'Zone UAS interdite. Les vols civils de drones sont interdits.',
+        skSpecific: 'Zone réservée à la catégorie spécifique. La catégorie ouverte n’y est pas autorisée.',
+        skAuth: 'Zone soumise à accord préalable. Un vol n’est autorisé qu’avec l’accord préalable de l’organisme cité dans le texte officiel.',
+        skAuthReason: 'Zone uniquement avec l’accord préalable de l’organisme cité dans le texte officiel',
+        skHigh: 'Zone UAS conditionnelle. Elle ne s’applique qu’à partir de la limite inférieure indiquée.',
+        skConditional: 'Zone UAS conditionnelle. Les vols ne sont autorisés que selon les conditions du texte officiel (en général avec l’accord préalable de l’organisme cité).',
+        skOfficial: 'Texte officiel :',
+        skSpecificReason: 'Zone réservée à la catégorie spécifique — catégorie ouverte non autorisée',
+        skHighReason: l => `Zone applicable seulement à partir de ${l}`,
+        skConditionalReason: 'Zone conditionnelle — conditions dans le texte officiel',
+        skNotice: 'Source : Office slovaque des transports (aucune licence de réutilisation indiquée) ; données jusqu’à 7 jours d’âge. Le fichier officiel est mis à jour de façon irrégulière ; des zones de courte durée peuvent manquer. Les NOTAM ne sont pas inclus. La page officielle fait foi.',
         beNotice: 'Source : Droneguide (skeyes, pour le compte de la BCAA). SkyCheck n\'est pas une application officielle de la BCAA ni des autorités belges. Seuls les canaux officiels (Droneguide, AIP/NOTAM, CIS) font foi. Le respect de la réglementation reste de la responsabilité du télépilote et de l\'exploitant d\'UAS.',
         beNoticeShort: 'Application non officielle de la BCAA — voir la mention sous la liste des zones.',
         zoneDataUnavailable: 'Données de zones indisponibles — espace aérien non vérifié',
@@ -4491,6 +4565,30 @@
         bgAuthHigh: 'Zona UAS que requiere autorización por encima de su límite inferior. Por debajo de esa altura la zona no restringe los vuelos; por encima, un vuelo necesita el permiso previo de la Administración de Aviación Civil de Bulgaria.',
         bgPoint: 'La geometría oficial es un punto o una línea; se muestra un círculo pequeño.',
         bgAuthHighReason: l => `Autorización necesaria solo por encima de ${l}`,
+        siProhibited: 'Zona UAS prohibida. Los vuelos están prohibidos salvo que se aplique la excepción del texto oficial (normalmente la aprobación previa del operador).',
+        siCtr: 'Zona de control. Los vuelos de drones están permitidos hasta 50 m sobre el suelo; por encima solo con la aprobación del control de tránsito aéreo (categoría específica).',
+        siAirfield: 'Zona de aeródromo. Los vuelos están prohibidos sin la aprobación del gestor del aeródromo.',
+        siSpecific: 'Zona de aeródromo solo para la categoría específica. La categoría abierta no está permitida aquí; los vuelos de la categoría específica necesitan la aprobación del control de tránsito aéreo.',
+        siSpecificReason: 'Zona de aeródromo solo para la categoría específica — categoría abierta no permitida',
+        siNotam: 'Zona restringida o peligrosa. El espacio aéreo solo está cerrado cuando la zona se activa mediante NOTAM; comprobar los NOTAM antes del vuelo.',
+        siModel: 'Zona de aeromodelismo. Se aplican condiciones; véase el texto oficial.',
+        siOfficial: 'Texto oficial:',
+        siCtrReason: 'Zona de control — permitido hasta 50 m sobre el suelo, por encima solo con aprobación',
+        siAirfieldReason: 'Zona de aeródromo — se necesita la aprobación del gestor',
+        siNotamReason: 'Zona restringida o peligrosa — cerrada solo si se activa mediante NOTAM',
+        siModelReason: 'Zona de aeromodelismo — condiciones en el texto oficial',
+        siNotice: 'Fuente: Agencia eslovena de Aviación Civil (sin licencia de reutilización indicada); datos de hasta 7 días de antigüedad. Los datos no indican alturas. No incluido: zonas edificadas (allí la categoría abierta no está permitida en general, con excepciones) y NOTAM. El mapa oficial es el vinculante.',
+        skProhibited: 'Zona UAS prohibida. Los vuelos civiles de drones están prohibidos.',
+        skSpecific: 'Zona solo para la categoría específica. La categoría abierta no está permitida aquí.',
+        skAuth: 'Zona sujeta a consentimiento previo. Un vuelo solo se permite con la aprobación previa del organismo citado en el texto oficial.',
+        skAuthReason: 'Zona solo con la aprobación previa del organismo citado en el texto oficial',
+        skHigh: 'Zona UAS condicionada. Solo se aplica a partir del límite inferior indicado.',
+        skConditional: 'Zona UAS condicionada. Los vuelos solo se permiten bajo las condiciones del texto oficial (normalmente con la aprobación previa del organismo citado).',
+        skOfficial: 'Texto oficial:',
+        skSpecificReason: 'Zona solo para la categoría específica — categoría abierta no permitida',
+        skHighReason: l => `Zona aplicable solo a partir de ${l}`,
+        skConditionalReason: 'Zona condicionada — condiciones en el texto oficial',
+        skNotice: 'Fuente: Autoridad de Transporte eslovaca (sin licencia de reutilización indicada); datos de hasta 7 días de antigüedad. El archivo oficial se actualiza de forma irregular; pueden faltar zonas de corta duración. No se incluyen los NOTAM. La página oficial es la vinculante.',
         beNotice: 'Fuente: Droneguide (skeyes, por cuenta de la BCAA). SkyCheck no es una aplicación oficial de la BCAA ni de las autoridades belgas. Solo los canales oficiales (Droneguide, AIP/NOTAM, CIS) son vinculantes. La responsabilidad del cumplimiento normativo sigue siendo del piloto a distancia y del operador de UAS.',
         beNoticeShort: 'No es una aplicación oficial de la BCAA — véase el aviso bajo la lista de zonas.',
         zoneDataUnavailable: 'Datos de zonas no disponibles — espacio aéreo no comprobado',
@@ -4732,6 +4830,30 @@
         bgAuthHigh: 'Strefa UAS wymagająca zezwolenia powyżej swojej dolnej granicy. Poniżej tej wysokości strefa nie ogranicza lotów; powyżej lot wymaga uprzedniej zgody bułgarskiego Urzędu Lotnictwa Cywilnego.',
         bgPoint: 'Oficjalna geometria to punkt lub linia; pokazano mały okrąg.',
         bgAuthHighReason: l => `Zezwolenie wymagane dopiero powyżej ${l}`,
+        siProhibited: 'Zakazana strefa UAS. Loty są zabronione, chyba że obowiązuje wyjątek z tekstu urzędowego (zwykle uprzednia zgoda operatora).',
+        siCtr: 'Strefa kontrolowana. Loty dronów są dozwolone do 50 m nad ziemią; powyżej tylko za zgodą kontroli ruchu lotniczego (kategoria szczególna).',
+        siAirfield: 'Strefa lotniska. Loty są zabronione bez zgody operatora lotniska.',
+        siSpecific: 'Strefa lotniska tylko dla kategorii szczególnej. Kategoria otwarta nie jest tu dozwolona; loty w kategorii szczególnej wymagają zgody kontroli ruchu lotniczego.',
+        siSpecificReason: 'Strefa lotniska tylko dla kategorii szczególnej — kategoria otwarta niedozwolona',
+        siNotam: 'Strefa ograniczona lub niebezpieczna. Przestrzeń jest zamknięta tylko wtedy, gdy strefa zostanie aktywowana przez NOTAM; przed lotem sprawdź NOTAM.',
+        siModel: 'Strefa modelarska. Obowiązują warunki; zob. tekst urzędowy.',
+        siOfficial: 'Tekst urzędowy:',
+        siCtrReason: 'Strefa kontrolowana — dozwolone do 50 m nad ziemią, wyżej tylko za zgodą',
+        siAirfieldReason: 'Strefa lotniska — wymagana zgoda operatora',
+        siNotamReason: 'Strefa ograniczona lub niebezpieczna — zamknięta tylko po aktywacji przez NOTAM',
+        siModelReason: 'Strefa modelarska — warunki w tekście urzędowym',
+        siNotice: 'Źródło: słoweński Urząd Lotnictwa Cywilnego (brak podanej licencji na ponowne wykorzystanie); dane mogą mieć do 7 dni. Dane nie podają wysokości. Nie uwzględniono: terenów zabudowanych (kategoria otwarta jest tam co do zasady zabroniona, z wyjątkami) i NOTAM. Wiążąca jest oficjalna mapa.',
+        skProhibited: 'Zakazana strefa UAS. Cywilne loty dronów są zabronione.',
+        skSpecific: 'Strefa tylko dla kategorii szczególnej. Kategoria otwarta nie jest tu dozwolona.',
+        skAuth: 'Strefa wymagająca uprzedniej zgody. Lot jest dozwolony tylko za uprzednią zgodą podmiotu wskazanego w tekście urzędowym.',
+        skAuthReason: 'Strefa tylko za uprzednią zgodą podmiotu wskazanego w tekście urzędowym',
+        skHigh: 'Strefa UAS z warunkami. Obowiązuje dopiero od podanej dolnej granicy.',
+        skConditional: 'Strefa UAS z warunkami. Loty są dozwolone tylko na warunkach z tekstu urzędowego (zwykle za uprzednią zgodą wskazanego podmiotu).',
+        skOfficial: 'Tekst urzędowy:',
+        skSpecificReason: 'Strefa tylko dla kategorii szczególnej — kategoria otwarta niedozwolona',
+        skHighReason: l => `Strefa obowiązuje dopiero od ${l}`,
+        skConditionalReason: 'Strefa z warunkami — warunki w tekście urzędowym',
+        skNotice: 'Źródło: słowacki Urząd Transportu (brak podanej licencji na ponowne wykorzystanie); dane mogą mieć do 7 dni. Plik urzędowy jest aktualizowany nieregularnie; strefy krótkoterminowe mogą brakować. Nie uwzględniono NOTAM. Wiążąca jest strona urzędowa.',
         beNotice: 'Źródło: Droneguide (skeyes, w imieniu BCAA). SkyCheck nie jest oficjalną aplikacją BCAA ani władz belgijskich. Wiążące są wyłącznie oficjalne kanały (Droneguide, AIP/NOTAM, CIS). Odpowiedzialność za zgodność z przepisami spoczywa na pilocie bezzałogowego statku powietrznego i operatorze UAS.',
         beNoticeShort: 'Nieoficjalna aplikacja BCAA — zob. informację pod listą stref.',
         zoneDataUnavailable: 'Dane stref niedostępne — przestrzeń nie została sprawdzona',
@@ -4823,7 +4945,7 @@
       }
     };
     // Standard-UI-Sprache pro Land (nur beim Erstbesuch; eine gespeicherte Wahl hat Vorrang).
-    const COUNTRY_DEFAULT_LANG = { de: 'de', fr: 'fr', at: 'de', ch: 'de', es: 'es', dk: 'en', ie: 'en', nl: 'en', pt: 'en', lu: 'en', no: 'en', ee: 'en', se: 'en', be: 'en', ro: 'en', fi: 'en', li: 'de', is: 'en', bg: 'en' };
+    const COUNTRY_DEFAULT_LANG = { de: 'de', fr: 'fr', at: 'de', ch: 'de', es: 'es', dk: 'en', ie: 'en', nl: 'en', pt: 'en', lu: 'en', no: 'en', ee: 'en', se: 'en', be: 'en', ro: 'en', fi: 'en', li: 'de', is: 'en', bg: 'en', si: 'en', sk: 'en' };
     // Adressvorschlag: bekanntes Wahrzeichen der jeweiligen Hauptstadt (sprachneutrale Eigennamen).
     const COUNTRY_LANDMARK = {
       de: 'Brandenburger Tor, Berlin',
@@ -4845,6 +4967,8 @@
       li: 'Regierungsgebäude, Vaduz',
       is: 'Hallgrímskirkja, Reykjavík',
       bg: 'Alexander Nevsky Cathedral, Sofia',
+      si: 'Prešernov trg, Ljubljana',
+      sk: 'Bratislavský hrad, Bratislava',
     };
     // Sprachabhängiges „z. B."-Präfix für den Platzhalter.
     const SEARCH_PREFIX = { de: 'z. B. ', en: 'e.g. ', fr: 'ex. ', es: 'p. ej. ', pl: 'np. ' };
@@ -4870,12 +4994,14 @@
       li: '9.47,47.04,9.64,47.28',
       is: '-24.7,63.2,-13.2,66.7',
       bg: '22.3,41.2,28.7,44.3',
+      si: '13.3,45.4,16.7,46.9',
+      sk: '16.8,47.7,22.6,49.7',
     };
     // Photon unterstützt nur de/en/fr/it — sonst Fallback auf en.
     const _photonLang = () => (({ de: 'de', en: 'en', fr: 'fr', it: 'it' })[LANG] || 'en');
     // ISO-Ländercode pro Land — für exakten Photon-`countrycode`-Filter (die Bbox überlappt
     // an Grenzen leicht mit Nachbarländern; der Code entfernt diese Fremdtreffer).
-    const COUNTRY_CC = { de: 'DE', fr: 'FR', at: 'AT', ch: 'CH', es: 'ES', dk: 'DK', ie: 'IE', nl: 'NL', pt: 'PT', lu: 'LU', no: 'NO', ee: 'EE', se: 'SE', be: 'BE', ro: 'RO', fi: 'FI', li: 'LI', is: 'IS', bg: 'BG' };
+    const COUNTRY_CC = { de: 'DE', fr: 'FR', at: 'AT', ch: 'CH', es: 'ES', dk: 'DK', ie: 'IE', nl: 'NL', pt: 'PT', lu: 'LU', no: 'NO', ee: 'EE', se: 'SE', be: 'BE', ro: 'RO', fi: 'FI', li: 'LI', is: 'IS', bg: 'BG', si: 'SI', sk: 'SK' };
     function searchPlaceholder() {
       return (SEARCH_PREFIX[LANG] || SEARCH_PREFIX.de) + (COUNTRY_LANDMARK[COUNTRY] || COUNTRY_LANDMARK.de);
     }
@@ -4907,6 +5033,8 @@
       li: { de: 'Liechtenstein', en: 'Liechtenstein', fr: 'Liechtenstein', es: 'Liechtenstein', pl: 'Liechtenstein' },
       is: { de: 'Island', en: 'Iceland', fr: 'Islande', es: 'Islandia', pl: 'Islandia' },
       bg: { de: 'Bulgarien', en: 'Bulgaria', fr: 'Bulgarie', es: 'Bulgaria', pl: 'Bułgaria' },
+      si: { de: 'Slowenien', en: 'Slovenia', fr: 'Slovénie', es: 'Eslovenia', pl: 'Słowenia' },
+      sk: { de: 'Slowakei', en: 'Slovakia', fr: 'Slovaquie', es: 'Eslovaquia', pl: 'Słowacja' },
     };
     function _country() {
       const t = COUNTRY_NAMES[COUNTRY] || COUNTRY_NAMES.de;
@@ -4938,6 +5066,8 @@
       li: [{ label: 'BAZL / geo.admin.ch', url: 'https://www.bazl.admin.ch/de/geografische-uas-gebiete' }],
       is: [{ label: 'Samgöngustofa', url: 'https://island.is/dronakort' }],
       bg: [{ label: 'CAA Bulgaria', url: 'https://uas.caa.bg/' }],
+      si: [{ label: 'CAA Slovenia', url: 'https://caa.si/geografske-omejitve-za-uas.html' }],
+      sk: [{ label: 'Dopravný úrad', url: 'https://letectvo.nsat.sk/bezpilotne-letectvo/zemepisne-oblasti-uas/' }],
     };
     // Reihenfolge der Länder-Varianten in der Landing-Kachel „SkyCheck in anderen Ländern".
     const COUNTRY_VARIANTS = [
@@ -4945,10 +5075,10 @@
       { c: 'ch', flag: '🇨🇭' }, { c: 'es', flag: '🇪🇸' }, { c: 'dk', flag: '🇩🇰' }, { c: 'ie', flag: '🇮🇪' },
       { c: 'nl', flag: '🇳🇱' }, { c: 'pt', flag: '🇵🇹' },
       { c: 'lu', flag: '🇱🇺' }, { c: 'no', flag: '🇳🇴' }, { c: 'ee', flag: '🇪🇪' },
-      { c: 'se', flag: '🇸🇪' }, { c: 'be', flag: '🇧🇪' }, { c: 'ro', flag: '🇷🇴' }, { c: 'fi', flag: '🇫🇮' }, { c: 'li', flag: '🇱🇮' }, { c: 'is', flag: '🇮🇸' }, { c: 'bg', flag: '🇧🇬' },
+      { c: 'se', flag: '🇸🇪' }, { c: 'be', flag: '🇧🇪' }, { c: 'ro', flag: '🇷🇴' }, { c: 'fi', flag: '🇫🇮' }, { c: 'li', flag: '🇱🇮' }, { c: 'is', flag: '🇮🇸' }, { c: 'bg', flag: '🇧🇬' }, { c: 'si', flag: '🇸🇮' }, { c: 'sk', flag: '🇸🇰' },
     ];
     // Quellenangabe in der Leaflet-Attribution der Karten (feste, vertrauenswürdige Texte — keine Remote-Daten).
-    const ZONE_ATTRIBUTION = { lu: '© DAC Luxembourg (CC0)', no: 'Kilde: Luftfartstilsynet / dronesoner.no (NLOD)', ee: '© EANS', se: '© LFV / Transportstyrelsen, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted', be: '© BCAA / skeyes (Droneguide)', nl: '© Ministerie van Infrastructuur en Waterstaat (CC0)', ro: '© ROMATSA', fi: '© Traficom', is: '© Samgöngustofa', bg: '© CAA Bulgaria' };
+    const ZONE_ATTRIBUTION = { lu: '© DAC Luxembourg (CC0)', no: 'Kilde: Luftfartstilsynet / dronesoner.no (NLOD)', ee: '© EANS', se: '© LFV / Transportstyrelsen, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted', be: '© BCAA / skeyes (Droneguide)', nl: '© Ministerie van Infrastructuur en Waterstaat (CC0)', ro: '© ROMATSA', fi: '© Traficom', is: '© Samgöngustofa', bg: '© CAA Bulgaria', si: '© CAA Slovenia', sk: '© Dopravný úrad SR' };
     function renderZoneSources() {
       const links = (COUNTRY_ZONE_SOURCES[COUNTRY] || COUNTRY_ZONE_SOURCES.de)
         .map(s => `<a href="${s.url}" target="_blank" rel="noopener" class="l-src">${escapeHtml(s.label)}</a>`).join('');
@@ -6353,6 +6483,8 @@ function hitDisplayName(hit) {
           learnCenter(S.name, S.lat, S.lon);
         } catch (e) { console.warn('Adresssuche:', e.message); await showRescue(q, 'down'); hideLoad(); return; }
       }
+      // Prüfung startet: Vorschlagsliste schließen, damit sie beim Zurückgehen zur Startseite nicht offen steht.
+      $sugs.classList.remove('open');
       saveToHistory(S.name, S.lat, S.lon);
       runCheck();
     }
@@ -8062,7 +8194,7 @@ function hitDisplayName(hit) {
     // Snapshots data/uas-zones-<cc>.json). Gleiche Zonenform wie AT; Name kommt aus `name`
     // (message ist hier ein Langtext), NO_RESTRICTION-Zonen sind gewöhnliche blaue Zonen
     // (gelbe Ampel). Lokale Vorschau ohne Function liest die Datei direkt.
-    const ED269_COUNTRIES = { lu: 1, no: 1, ee: 1, se: 1, be: 1, nl: 1, ro: 1, fi: 1, is: 1, bg: 1 };
+    const ED269_COUNTRIES = { lu: 1, no: 1, ee: 1, se: 1, be: 1, nl: 1, ro: 1, fi: 1, is: 1, bg: 1, si: 1, sk: 1 };
     let ed269LocalEntriesPromise = null;
 
     function _pointInRing(lat, lon, ring) {
@@ -8235,7 +8367,7 @@ function hitDisplayName(hit) {
     // weiterhin nur Detailliste + Flugstatus. Promise wird gecacht (kein Doppel-Fetch).
     // Flächiges „alle Zonen"-Overlay (AT-Datei, DK/IE-ArcGIS) — einmal geladen, Promise gecacht.
     const _overlayPromise = {};
-    const OVERLAY_ALL = { at: 1, dk: 1, ie: 1, nl: 1, pt: 1, lu: 1, no: 1, ee: 1, se: 1, be: 1, ro: 1, fi: 1, is: 1, bg: 1 };   // Länder mit flächigem Client-Vektor-Overlay
+    const OVERLAY_ALL = { at: 1, dk: 1, ie: 1, nl: 1, pt: 1, lu: 1, no: 1, ee: 1, se: 1, be: 1, ro: 1, fi: 1, is: 1, bg: 1, si: 1, sk: 1 };   // Länder mit flächigem Client-Vektor-Overlay
     function ensureAllZones() {
       if (_overlayPromise[COUNTRY]) return _overlayPromise[COUNTRY];
       let p;
@@ -9015,6 +9147,28 @@ function hitDisplayName(hit) {
       };
     }
 
+    // Slowenien: Text je Zonengruppe aus i18n; reiner Text, unmaskiert. Amtlicher (englischer/slowenischer) Text nur, wenn vorhanden.
+    function siZoneText(zone) {
+      const g = zone && zone.group;
+      if (!['siProhibited', 'siCtr', 'siAirfield', 'siSpecific', 'siNotam', 'siModel'].includes(g)) return { desc: '', reason: '' };
+      const official = String(zone.official || '').trim();
+      const reasonKey = { siCtr: 'siCtrReason', siAirfield: 'siAirfieldReason', siSpecific: 'siSpecificReason', siNotam: 'siNotamReason', siModel: 'siModelReason' }[g];
+      return {
+        desc: _t(g) + (official ? ' ' + _t('siOfficial') + ' ' + official : ''),
+        reason: reasonKey ? _t(reasonKey) : ''
+      };
+    }
+
+    // Slowakei: Satz je Zonengruppe aus i18n plus amtlicher (englischer, sonst slowakischer) Text; skHigh nennt die Untergrenze (Fremddaten → maskiert).
+    function skZoneText(zone) {
+      const g = zone && zone.group;
+      if (!['skProhibited', 'skSpecific', 'skAuth', 'skHigh', 'skConditional'].includes(g)) return { desc: '', reason: '' };
+      const official = String(zone.official || '').trim();
+      const reason = g === 'skHigh' ? _t('skHighReason')(escapeHtml(zone.lower || ''))
+        : g === 'skSpecific' ? _t('skSpecificReason') : g === 'skAuth' ? _t('skAuthReason') : g === 'skConditional' ? _t('skConditionalReason') : '';
+      return { desc: _t(g) + (official ? ' ' + _t('skOfficial') + ' ' + official : ''), reason };
+    }
+
     function evalZoneStatus(zones) {
       if (!zones || zones.length === 0) return { lvl: 'go', reasons: [] };
       const reasons = [], nogoReasons = [], front = []; let lvl = 'go';
@@ -9059,6 +9213,15 @@ function hitDisplayName(hit) {
           // Bulgarien: genehmigungspflichtig rot, Genehmigungspflicht erst ab Untergrenze, Meldepflicht und Flugsicherungszone gelb; feste Gründe ohne Zonennamen
           // (bgProhibited läuft über den PROHIBITED-Zweig und behält zoneNoFly).
           zLvl = z.group === 'bgAuth' ? 'nogo' : 'warn'; msg = bgZoneText(z).reason;
+        } else if (z.group === 'skSpecific' || z.group === 'skAuth' || z.group === 'skHigh' || z.group === 'skConditional') {
+          // Slowakei: spezielle Kategorie und Zustimmungs-Zonen rot, Untergrenze und Bedingungen gelb; feste Gründe je Gruppe ohne Zonennamen
+          // (skProhibited läuft über den PROHIBITED-Zweig und behält zoneNoFly).
+          zLvl = (z.group === 'skSpecific' || z.group === 'skAuth') ? 'nogo' : 'warn'; msg = skZoneText(z).reason;
+        } else if (z.group === 'siCtr' || z.group === 'siAirfield' || z.group === 'siSpecific' || z.group === 'siNotam' || z.group === 'siModel') {
+          // Slowenien: Kontrollzone, Flugplatz-Zone, NOTAM-Gebiet und Modellflug-Zone gelb mit festem Grund ohne Zonennamen
+          // (siProhibited läuft über den PROHIBITED-Zweig und behält zoneNoFly).
+          if (z.group === 'siSpecific') zLvl = 'nogo';   // IFR-Flughäfen: nur spezielle Kategorie, rot mit eigenem Grund
+          msg = siZoneText(z).reason;
         } else if (isCtrZone(z)) {
           const f = z.ctrFlight;
           if (z.zoneNum === 1) {
@@ -9676,7 +9839,7 @@ function hitDisplayName(hit) {
 
       $('zones-body').innerHTML = unavailHtml + (cnt === 0
         ? ''
-        : real.map(z => ({ ...z, desc: (z.group && !z.inactive) ? ((String(z.group).startsWith('fi') ? fiZoneText(z) : String(z.group).startsWith('is') ? isZoneText(z) : String(z.group).startsWith('bg') ? bgZoneText(z) : roZoneText(z)).desc || z.desc) : z.desc })).map(z => `<div class="z-item">
+        : real.map(z => ({ ...z, desc: (z.group && !z.inactive) ? ((String(z.group).startsWith('fi') ? fiZoneText(z) : String(z.group).startsWith('is') ? isZoneText(z) : String(z.group).startsWith('bg') ? bgZoneText(z) : String(z.group).startsWith('si') ? siZoneText(z) : String(z.group).startsWith('sk') ? skZoneText(z) : roZoneText(z)).desc || z.desc) : z.desc })).map(z => `<div class="z-item">
         <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.4rem;">
           <div style="background:${safeHexColor(z.color, '#64748b')}; width:10px; height:10px; border-radius:50%; flex-shrink:0;"></div>
           <div class="z-name">${z.notam ? `<span class="z-notam">${escapeHtml(_t('notamBadge'))}</span>` : ''}${escapeHtml(z.name)}</div>
@@ -10123,9 +10286,13 @@ function hitDisplayName(hit) {
         ? `<div class="ms-notam-hint">${escapeHtml(_t('isNotice'))}</div>` : '';
       const bgNoticeHtml = COUNTRY === 'bg'
         ? `<div class="ms-notam-hint">${escapeHtml(_t('bgNotice'))}</div>` : '';
+      const siNoticeHtml = COUNTRY === 'si'
+        ? `<div class="ms-notam-hint">${escapeHtml(_t('siNotice'))}</div>` : '';
+      const skNoticeHtml = COUNTRY === 'sk'
+        ? `<div class="ms-notam-hint">${escapeHtml(_t('skNotice'))}</div>` : '';
       const beNoticeHtml = COUNTRY === 'be'
         ? `<div class="ms-notam-hint">${escapeHtml(_t('beNoticeShort'))}</div>` : '';
-      el.innerHTML = `<div class="ms-zone-list">${zoneHtml}${beNoticeHtml}${notamHintHtml}${eeHintHtml}${roNoticeHtml}${fiNoticeHtml}${isNoticeHtml}${bgNoticeHtml}${targetEl ? '' : webcamsHintHtml()}</div>
+      el.innerHTML = `<div class="ms-zone-list">${zoneHtml}${beNoticeHtml}${notamHintHtml}${eeHintHtml}${roNoticeHtml}${fiNoticeHtml}${isNoticeHtml}${bgNoticeHtml}${siNoticeHtml}${skNoticeHtml}${targetEl ? '' : webcamsHintHtml()}</div>
         <details class="ms-more"${expanded ? ' open' : ''}>
           <summary>${_t('mapMoreDetails')}</summary>
           <div class="ms-more-body">${detailHtml}</div>
