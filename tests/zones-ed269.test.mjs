@@ -29,6 +29,25 @@ before(() => {
   writeFileSync(join(dir, 'uas-zones-se.json'), JSON.stringify(buildSeZones(SE_RAW, { min: 1 })));
   writeFileSync(join(dir, 'uas-zones-be.json'), JSON.stringify(buildZones('be', BE_RAW, { min: 1 })));
   writeFileSync(join(dir, 'uas-zones-nl.json'), JSON.stringify(buildZones('nl', NL_RAW, { min: 1, now: Date.parse('2026-12-17T12:00:00Z') })));
+  const sq = (lon, lat) => [[[lon, lat], [lon + 0.1, lat], [lon + 0.1, lat + 0.1], [lon, lat + 0.1], [lon, lat]]];
+  const roZone = (id, lon, group, restriction, lowerLimit, ref, uom, extra = {}) => ({
+    identifier: id, country: 'ROU', name: id, type: 'COMMON', restriction, message: `Text ${id}`,
+    zoneAuthority: [{ name: 'ROMATSA', siteURL: 'https://flightplan.romatsa.ro/init/drones' }],
+    geometry: [{ uomDimensions: uom, lowerLimit, lowerVerticalReference: ref, upperLimit: 394, upperVerticalReference: 'AGL',
+      horizontalProjection: { type: 'Polygon', coordinates: sq(lon, 45) } }],
+    extendedProperties: { group, contact: `Kontakt ${id}`, ...extra } });
+  const RO = [
+    roZone('RO-CTR', 25.0, 'ctr', 'REQ_AUTHORISATION', 0, 'AGL', 'M', { lowerText: 'GND', upperText: '120M AGL' }),
+    roZone('RO-NOTAM', 25.2, 'notam', 'CONDITIONAL', 0, 'AGL', 'M'),
+    roZone('RO-RES', 25.4, 'restricted', 'PROHIBITED', 0, 'AGL', 'M', { lowerText: 'GND', upperText: 'BY NOTAM' }),
+    roZone('RO-NOACC', 25.6, 'noaccess', 'PROHIBITED', 0, 'AGL', 'M'),
+    roZone('RO-HIGH', 25.8, 'ctr', 'REQ_AUTHORISATION', 120, 'AGL', 'M'),
+    roZone('RO-AMSL', 26.0, 'ctr', 'REQ_AUTHORISATION', 6500, 'AMSL', 'FT'),
+    roZone('RO-120FT', 26.2, 'ctr', 'REQ_AUTHORISATION', 394, 'AGL', 'FT', { lowerText: '120m AGL', upperText: '2000 FT AMSL' }),
+  ];
+  RO[0].extendedProperties.contact = '';
+  delete RO[1].extendedProperties.contact;
+  writeFileSync(join(dir, 'uas-zones-ro.json'), JSON.stringify(RO));
   process.env.SKYCHECK_DATA_DIR = dir;
   fn = require('../netlify/functions/zones-ed269.js');
   fn._test.resetCache();
@@ -550,4 +569,43 @@ test('all=1 anderer Länder bleibt vollständig', async () => {
   const snap = JSON.parse(readFileSync(join(process.env.SKYCHECK_DATA_DIR, 'uas-zones-se.json'), 'utf8'));
   const r = await call({ country: 'se', all: '1' });
   assert.equal(r.body.zones.length, snap.length);
+});
+
+// ── RO ─────────────────────────────────────────────────────────────────────
+const roAt = async lon => (await call({ country: 'ro', lat: '45.05', lon: String(lon), radius: '10' })).body;
+test('RO: Zonenart, Farbe, Gruppe, Kontakt, Höhen aus den Textfeldern', async () => {
+  const r = await roAt(25.45);
+  assert.equal(r.country, 'RO');
+  const z = r.zones.find(x => x.name === 'RO-RES');
+  assert.equal(z.type, 'PROHIBITED');
+  assert.equal(z.color, '#ef4444');
+  assert.equal(z.group, 'restricted');
+  assert.equal(z.contact, 'Kontakt RO-RES');
+  assert.equal(z.lower, 'GND');
+  assert.equal(z.upper, 'BY NOTAM');
+  const c = (await roAt(25.05)).zones.find(x => x.name === 'RO-CTR');
+  assert.equal(c.type, 'REQ_AUTHORISATION');
+  assert.equal(c.group, 'ctr');
+  assert.equal(c.upper, '120M AGL');
+  assert.equal('contact' in c, false, 'leerer Kontakt entfällt');
+  const n = (await roAt(25.25)).zones.find(x => x.name === 'RO-NOTAM');
+  assert.equal(n.type, 'CONDITIONAL');
+  assert.equal(n.group, 'notam');
+  assert.equal(n.lower, 'GND', 'ohne Textfeld wie bisher');
+  assert.equal(n.upper, '394 m AGL');
+  assert.equal((await roAt(25.65)).zones.find(x => x.name === 'RO-NOACC').group, 'noaccess');
+});
+test('RO: Zone ohne Textfelder/Gruppe in anderen Ländern bekommt kein group', async () => {
+  const r = await call({ country: 'lu', lat: '49.875', lon: '6.165', radius: '100' });
+  assert.ok(r.body.zones.every(z => !('group' in z) && !('contact' in z)));
+});
+test('RO: all=1 behält nur Volumen ab Boden (0, AGL)', async () => {
+  const r = await call({ country: 'ro', all: '1' });
+  const names = r.body.zones.map(z => z.name).sort();
+  assert.deepEqual(names, ['RO-CTR', 'RO-NOACC', 'RO-NOTAM', 'RO-RES']);
+  assert.ok(r.body.zones.every(z => !('group' in z) && z.geometry.length === 1));
+});
+test('RO: NL-Overlay-Regel bleibt (Meterschwelle 120)', async () => {
+  const r = await call({ country: 'nl', all: '1' });
+  assert.ok(r.body.zones.every(z => z.geometry.length > 0));
 });
