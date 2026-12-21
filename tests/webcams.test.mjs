@@ -303,6 +303,14 @@ test('netlify.toml: CSP erlaubt Windy-Bilder (img-src) und den Webcam-Abruf von 
   assert.ok(!dir('connect-src').includes('https://imgproxy.windy.com'));
 });
 
+test('Bulgarien-Variante skycheck-bg ist als Herkunft erlaubt', async () => {
+  globalThis.fetch = windy([RAW]);
+  const o = 'https://skycheck-bg.netlify.app';
+  const r = await call(undefined, { origin: o });
+  assert.equal(r.status, 200);
+  assert.equal(r.headers['Access-Control-Allow-Origin'], o);
+});
+
 test('Island-Variante skycheck-is ist als Herkunft erlaubt', async () => {
   globalThis.fetch = windy([RAW]);
   const o = 'https://skycheck-is.netlify.app';

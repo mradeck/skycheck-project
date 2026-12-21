@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// SkyCheck — amtliche UAS-Geozonen (LU/NO/EE/SE/BE/NL/RO/FI/IS) → kanonisches ED-269-Array.
+// SkyCheck — amtliche UAS-Geozonen (LU/NO/EE/SE/BE/NL/RO/FI/IS/BG) → kanonisches ED-269-Array.
 // Reine Transformation, kein Netzwerkzugriff. Aufruf:
 //   node scripts/build-eu-zones.mjs <lu|no|ee|be> <eingabedatei> <ausgabe.json> [--min N]
 //   node scripts/build-eu-zones.mjs se <eingabeverzeichnis> <ausgabe.json> [--min N]
@@ -7,6 +7,7 @@
 //   node scripts/build-eu-zones.mjs ro <eingabedatei> <ausgabe.json> [--min N]
 //   node scripts/build-eu-zones.mjs fi <eingabedatei> <ausgabe.json> [--min N]
 //   node scripts/build-eu-zones.mjs is <eingabedatei> <ausgabe.json> [--min N]
+//   node scripts/build-eu-zones.mjs bg <eingabeverzeichnis> <ausgabe.json> [--min N]
 //   node scripts/build-eu-zones.mjs nl-link <seite.html>   (gibt die Download-Adresse aus)
 // Schreibt <ausgabe.json> und daneben <ausgabe>.version (SHA-256 der Ausgabe).
 // Bei jedem Fehler: Exit-Code 1, die Ausgabedatei bleibt unverändert.
@@ -16,7 +17,7 @@ import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 
 // Schutz gegen abgeschnittene Downloads (echte Größen 2026-10: LU 43, NO 1390, EE 241, SE ~390, BE 582).
-const MIN_ZONES = { lu: 20, no: 500, ee: 100, se: 250, be: 300, nl: 500, ro: 900, fi: 500, is: 100 };
+const MIN_ZONES = { lu: 20, no: 500, ee: 100, se: 250, be: 300, nl: 500, ro: 900, fi: 500, is: 100, bg: 500 };
 // Reine Darstellungs-/Doppelfelder der EANS-Karte, die SkyCheck nicht braucht.
 const EE_DROP = ['strokeColor', 'fillColor', 'hidden', 'metaData', 'lower', 'lowerMeters',
   'upper', 'upperMeters', 'airspacetype', 'airspaceclass'];
@@ -214,17 +215,19 @@ export function buildSeZones(files, opts = {}) {
   return finish('se', out, opts);
 }
 
-// Liest die acht Dateien; fehlt eine oder ist sie leer/unlesbar → Abbruch (kein Teil-Snapshot).
+// Liest die Dateien; fehlt eine oder ist sie leer/unlesbar → Abbruch (kein Teil-Snapshot).
 export function buildZonesFromDir(country, dir, opts = {}) {
-  if (country !== 'se') throw new Error(`Verzeichnis-Eingabe nur für se, nicht ${country}`);
+  if (country !== 'se' && country !== 'bg') throw new Error(`Verzeichnis-Eingabe nur für se und bg, nicht ${country}`);
+  const names = country === 'se' ? SE_FILES : BG_FILES;
   const files = {};
-  for (const name of SE_FILES) {
+  for (const name of names) {
     let text;
     try { text = readFileSync(join(dir, name), 'utf8'); }
     catch (e) { throw new Error(`Datei fehlt oder unlesbar: ${name}`); }
     if (!text.trim()) throw new Error(`Datei leer: ${name}`);
     files[name.replace(/\.json$/, '').replace('uas_zones_ED318', 'ED318')] = text;
   }
+  if (country === 'bg') return buildBgZones({ caa: files.VGeoCAAZonesPublic, atc: files.VGeoBULATSAZonesPublic }, opts);
   return buildSeZones(files, opts);
 }
 
@@ -553,6 +556,108 @@ function buildIsZones(data, opts) {
   return [...zones.filter(z => z.restriction !== 'PROHIBITED'), ...zones.filter(z => z.restriction === 'PROHIBITED')];
 }
 
+// ───────────────────────── Bulgarien (CAA Bulgaria + BULATSA, GeoServer-WFS) ─────────────────────────
+// Eingabe: Verzeichnis mit VGeoCAAZonesPublic.json und VGeoBULATSAZonesPublic.json.
+// Kontaktangaben (contact_*, information, applicant) werden bewusst nicht übernommen.
+export const BG_FILES = ['VGeoCAAZonesPublic.json', 'VGeoBULATSAZonesPublic.json'];
+const BG_AUTHORITY = [{ name: 'CAA Bulgaria (ГД ГВА)', siteURL: 'https://uas.caa.bg/' }];
+const BG_TEXT = {
+  bgProhibited: 'Prohibited UAS zone. Drone flights are not allowed.',
+  bgAuth: 'UAS zone requiring authorisation. A flight needs the prior permission of the Bulgarian Civil Aviation Administration; apply several working days ahead.',
+  bgNotify: "UAS zone with a notification duty. Inform the zone's contact in advance; the contact is shown on the official map at uas.caa.bg.",
+  bgAtc: 'Air traffic services zone. It can be activated at short notice; check the official map and NOTAMs before flying.',
+};
+const BG_GROUP = { PROHIBITED: 'bgProhibited', REQ_AUTHORISATION: 'bgAuth', CONDITIONAL: 'bgNotify' };
+const BG_RESTRICTION = { bgProhibited: 'PROHIBITED', bgAuth: 'PROHIBITED', bgNotify: 'CONDITIONAL', bgAtc: 'CONDITIONAL' };
+
+function bgPolygon(g, id) {
+  if (!g || g.type !== 'Polygon' || !Array.isArray(g.coordinates) || !g.coordinates.length) {
+    throw new Error(`bg: Geometrie ${JSON.stringify(g && g.type)} statt Polygon bei ${id}`);
+  }
+  return g.coordinates;
+}
+
+function bgText(group, official) {
+  return official ? `${BG_TEXT[group]} Official text (Bulgarian): ${official}` : BG_TEXT[group];
+}
+
+// Nur Leerraum normalisieren; E-Mail-Adressen im amtlichen Text würden den Datenschutz verletzen und werden entfernt.
+const bgClean = v => (typeof v === 'string' ? v : '').replace(/[^\s@]+@[^\s@]+/g, '').replace(/\s+/g, ' ').trim();
+
+function bgCommon(p, prefix) {
+  const zid = p.zone_id;
+  if (zid == null || zid === '' || (typeof zid !== 'number' && typeof zid !== 'string')) throw new Error(`bg: Zone ohne zone_id (${JSON.stringify(p.name)})`);
+  const name = typeof p.name === 'string' ? p.name.trim() : '';
+  if (!name) throw new Error(`bg: Zone ohne Namen bei zone_id ${zid}`);
+  const start = p.immediate_period_start;
+  if (typeof start !== 'string' || !Number.isFinite(Date.parse(start))) throw new Error(`bg: Beginn des Zeitfensters fehlt oder unlesbar bei ${name}`);
+  const end = p.immediate_period_end;
+  if (end != null && end !== '' && (typeof end !== 'string' || !Number.isFinite(Date.parse(end)))) throw new Error(`bg: Ende des Zeitfensters unlesbar bei ${name}`);
+  return { id: `${prefix}${zid}`, zid: String(zid), name, start, end: end ? end : null };
+}
+
+function bgCaaZone(f) {
+  const p = f && f.properties;
+  if (!p || !f.geometry) throw new Error('bg: Feature ohne properties oder geometry');
+  const c = bgCommon(p, 'BG-');
+  const group = BG_GROUP[p.restriction_code];
+  if (!group) throw new Error(`bg: unbekannter restriction_code ${JSON.stringify(p.restriction_code)} bei ${c.name}`);
+  const parts = bgPolygon(f.geometry, c.name);
+  for (const k of ['vertical_min_agl', 'vertical_max_agl']) {
+    if (typeof p[k] !== 'number' || !Number.isFinite(p[k])) throw new Error(`bg: ${k} nicht numerisch bei ${c.name}`);
+  }
+  const msg = bgClean(p.message), cond = bgClean(p.restriction_conditions);
+  const official = cond && cond !== msg ? (msg ? `${msg} ${cond}` : cond) : msg;
+  const applicability = { permanent: 'YES', startDateTime: c.start };
+  if (c.end) applicability.endDateTime = c.end;
+  return { zid: c.zid, zone: {
+    identifier: c.id, country: 'BGR', name: c.name, type: 'COMMON', restriction: BG_RESTRICTION[group],
+    applicability: [applicability], zoneAuthority: BG_AUTHORITY,
+    geometry: [{ uomDimensions: 'M', lowerLimit: p.vertical_min_agl, upperLimit: p.vertical_max_agl,
+      lowerVerticalReference: 'AGL', upperVerticalReference: 'AGL', horizontalProjection: { type: 'Polygon', coordinates: parts } }],
+    extendedProperties: { group, official }, message: bgText(group, official),
+  } };
+}
+
+function bgAtcZone(f) {
+  const p = f && f.properties;
+  if (!p || !f.geometry) throw new Error('bg: BULATSA-Feature ohne properties oder geometry');
+  const c = bgCommon(p, 'BG-ATC-');
+  const parts = bgPolygon(f.geometry, c.name);
+  const upper = typeof p.bflip_vertical_upper === 'string' ? p.bflip_vertical_upper.trim() : '';
+  if (!upper) throw new Error(`bg: BULATSA-Obergrenze fehlt bei ${c.name}`);
+  const applicability = { permanent: c.end ? 'NO' : 'YES', startDateTime: c.start };
+  if (c.end) applicability.endDateTime = c.end;
+  return {
+    identifier: c.id, country: 'BGR', name: c.name, type: 'COMMON', restriction: BG_RESTRICTION.bgAtc,
+    applicability: [applicability], zoneAuthority: BG_AUTHORITY,
+    geometry: [{ uomDimensions: 'M', lowerLimit: 0, lowerVerticalReference: 'AGL',
+      horizontalProjection: { type: 'Polygon', coordinates: parts } }],
+    extendedProperties: { group: 'bgAtc', official: '', upperText: upper }, message: BG_TEXT.bgAtc,
+  };
+}
+
+export function buildBgZones(files, opts = {}) {
+  const features = t => {
+    const d = JSON.parse(t);
+    return Array.isArray(d && d.features) ? d.features : [];
+  };
+  const caa = features(files.caa).filter(f => !(f && f.properties && f.properties.is_deleted === true));
+  const atc = features(files.atc).filter(f => !(f && f.properties && f.properties.is_deleted === true)
+    && f.properties && /^GND$/i.test(String(f.properties.bflip_vertical_lower == null ? '' : f.properties.bflip_vertical_lower).trim()));
+  const seen = new Set();
+  const mapped = caa.map(f => {
+    const r = bgCaaZone(f);
+    if (seen.has(r.zid)) throw new Error(`bg: zone_id nicht eindeutig: ${r.zid}`);
+    seen.add(r.zid);
+    return r.zone;
+  });
+  mapped.push(...atc.map(bgAtcZone));
+  const zones = finish('bg', mapped, opts);
+  if (zones.length < mapped.length) throw new Error(`bg: ${mapped.length - zones.length} Zone(n) verlieren beim Säubern ihre Geometrie`);
+  return [...zones.filter(z => z.restriction !== 'PROHIBITED'), ...zones.filter(z => z.restriction === 'PROHIBITED')];
+}
+
 // Download-Adresse der Zonendatei aus der Webseite des Ministeriums; muss genau eine sein.
 export function findNlDownloadUrl(html) {
   // Die Adresse endet vor Anführungszeichen, Backslash, Leerraum, <, >.
@@ -590,7 +695,7 @@ export function buildZones(country, rawText, opts = {}) {
   if (!(country in MIN_ZONES)) throw new Error(`unbekanntes Land: ${country}`);
   let text = String(rawText);
   if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
-  if (country === 'se') throw new Error('se braucht ein Verzeichnis: buildZonesFromDir');
+  if (country === 'se' || country === 'bg') throw new Error(`${country} braucht ein Verzeichnis: buildZonesFromDir`);
   if (country === 'be') return buildBeZones(JSON.parse(text), opts);
   if (country === 'nl') return buildNlZones(JSON.parse(text), opts);
   if (country === 'ro') return buildRoZones(JSON.parse(text), opts);
@@ -608,12 +713,12 @@ function main(argv) {
     return;
   }
   if (!country || !inFile || !outFile) {
-    console.error('Aufruf: build-eu-zones.mjs <lu|no|ee|be|se|nl|ro|fi|is> <eingabe> <ausgabe.json> [--min N] | nl-link <seite.html>');
+    console.error('Aufruf: build-eu-zones.mjs <lu|no|ee|be|se|nl|ro|fi|is|bg> <eingabe> <ausgabe.json> [--min N] | nl-link <seite.html>');
     process.exit(2);
   }
   const i = rest.indexOf('--min');
   const opts = i >= 0 ? { min: Number(rest[i + 1]) } : {};
-  const zones = country === 'se' && statSync(inFile).isDirectory()
+  const zones = (country === 'se' || country === 'bg') && statSync(inFile).isDirectory()
     ? buildZonesFromDir(country, inFile, opts)
     : buildZones(country, readFileSync(inFile, 'utf8'), opts);
   const body = JSON.stringify(zones);
@@ -635,6 +740,11 @@ function main(argv) {
     const n = {};
     for (const z of zones) n[z.extendedProperties.group] = (n[z.extendedProperties.group] || 0) + 1;
     console.log('is Gruppen: ' + ['isAirfield', 'isArea'].map(k => `${k} ${n[k] || 0}`).join(', '));
+  }
+  if (country === 'bg') {
+    const n = {};
+    for (const z of zones) n[z.extendedProperties.group] = (n[z.extendedProperties.group] || 0) + 1;
+    console.log('bg Gruppen: ' + ['bgProhibited', 'bgAuth', 'bgNotify', 'bgAtc'].map(k => `${k} ${n[k] || 0}`).join(', '));
   }
 }
 

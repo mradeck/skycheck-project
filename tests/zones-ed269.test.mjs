@@ -70,6 +70,16 @@ before(() => {
     isZone('IS-AREA', -21.0, 'isArea', 'PROHIBITED', 'No drone flights allowed in this area.'),
     isZone('IS-AIR', -20.8, 'isAirfield', 'REQ_AUTHORISATION', ''),
   ]));
+  const bgZone = (id, lon, group, restriction, upperText) => ({
+    identifier: id, country: 'BGR', name: id, type: 'COMMON', restriction, message: `Text ${id}`,
+    zoneAuthority: [{ name: 'CAA Bulgaria (ГД ГВА)', siteURL: 'https://uas.caa.bg/' }],
+    geometry: [{ uomDimensions: 'M', lowerLimit: 0, lowerVerticalReference: 'AGL', ...(upperText ? {} : { upperLimit: 120, upperVerticalReference: 'AGL' }),
+      horizontalProjection: { type: 'Polygon', coordinates: sq(lon, 42) } }],
+    extendedProperties: { group, official: group === 'bgAuth' ? 'Само след разрешение.' : '', ...(upperText ? { upperText } : {}) } });
+  writeFileSync(join(dir, 'uas-zones-bg.json'), JSON.stringify([
+    bgZone('BG-AUTH', 23.0, 'bgAuth', 'PROHIBITED'),
+    bgZone('BG-ATC', 23.2, 'bgAtc', 'CONDITIONAL', 'FL105'),
+  ]));
   process.env.SKYCHECK_DATA_DIR = dir;
   fn = require('../netlify/functions/zones-ed269.js');
   fn._test.resetCache();

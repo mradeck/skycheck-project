@@ -862,3 +862,119 @@ test('IS: CLI-Lauf schreibt Snapshot und Gruppenzeile', () => {
   assert.match(o, /is: 2 Zonen/);
   assert.match(o, /is Gruppen: isAirfield 1, isArea 1/);
 });
+
+// ───────────── Bulgarien (CAA Bulgaria + BULATSA, GeoServer-WFS, Verzeichnis-Eingabe) ─────────────
+const bgRing = [[23.3, 42.6], [23.4, 42.6], [23.4, 42.7], [23.3, 42.6]];
+const bgCaa = (over = {}, geom) => ({ type: 'Feature', geometry: geom || { type: 'Polygon', coordinates: [bgRing] },
+  properties: { id: 1, zone_id: 10, name: 'AEC-0000010', zone_type: 'Географска зона', restriction_code: 'REQ_AUTHORISATION',
+    is_deleted: false, region: 'BGR', purpose: 'AUTHORIZATION', is_permanent: true,
+    contact_name: 'Ivan Ivanov', contact_email: 'ivan@example.bg', contact_phone: '00359 2 937 1007',
+    information: 'Identifier: 0000010', applicant: 'ГД ГВА',
+    message: ' Полети  само след разрешение. ', restriction_conditions: null,
+    vertical_min_agl: 0, vertical_max_agl: 120, immediate_period_start: '2025-12-31T22:00:00Z', immediate_period_end: null, ...over } });
+const bgAtc = (over = {}, geom) => ({ type: 'Feature', geometry: geom || { type: 'Polygon', coordinates: [bgRing] },
+  properties: { id: 5, zone_id: 990, name: 'Bezmer MATZ', zone_type: 'Зона от РВД', is_deleted: false, identifier: 'S2815953',
+    activation_status: 'ACTIVE', bflip_vertical_lower: 'GND', bflip_vertical_upper: 'FL105',
+    immediate_period_start: '2023-05-12T00:00:00Z', immediate_period_end: '2036-12-31T00:00:00Z', ...over } });
+const bgDir = (caa, atc) => {
+  const dir = mkdtempSync(join(tmpdir(), 'bg-'));
+  writeFileSync(join(dir, 'VGeoCAAZonesPublic.json'), JSON.stringify({ type: 'FeatureCollection', features: caa }));
+  writeFileSync(join(dir, 'VGeoBULATSAZonesPublic.json'), JSON.stringify({ type: 'FeatureCollection', features: atc }));
+  return dir;
+};
+const bgBuild = (caa, atc = [], opts = { min: 1 }) => buildZonesFromDir('bg', bgDir(caa, atc), opts);
+const bgOne = (over, geom) => bgBuild([bgCaa(over, geom)])[0];
+
+test('BG: Gruppen, Kennung, Volumen, Fenster, Behörde', () => {
+  const a = bgOne();
+  assert.equal(a.identifier, 'BG-10');
+  assert.equal(a.country, 'BGR');
+  assert.equal(a.type, 'COMMON');
+  assert.equal(a.restriction, 'PROHIBITED');
+  assert.equal(a.extendedProperties.group, 'bgAuth');
+  assert.deepEqual(a.applicability, [{ permanent: 'YES', startDateTime: '2025-12-31T22:00:00Z' }]);
+  assert.deepEqual(a.zoneAuthority, [{ name: 'CAA Bulgaria (ГД ГВА)', siteURL: 'https://uas.caa.bg/' }]);
+  assert.equal(a.geometry.length, 1);
+  assert.deepEqual([a.geometry[0].uomDimensions, a.geometry[0].lowerLimit, a.geometry[0].upperLimit,
+    a.geometry[0].lowerVerticalReference, a.geometry[0].upperVerticalReference], ['M', 0, 120, 'AGL', 'AGL']);
+  assert.equal(a.extendedProperties.official, 'Полети само след разрешение.');
+  assert.equal(a.message, 'UAS zone requiring authorisation. A flight needs the prior permission of the Bulgarian Civil Aviation Administration; apply several working days ahead. Official text (Bulgarian): Полети само след разрешение.');
+  const p = bgOne({ restriction_code: 'PROHIBITED', message: null });
+  assert.equal(p.extendedProperties.group, 'bgProhibited');
+  assert.equal(p.restriction, 'PROHIBITED');
+  assert.equal(p.message, 'Prohibited UAS zone. Drone flights are not allowed.');
+  assert.equal(p.extendedProperties.official, '');
+  const n = bgOne({ restriction_code: 'CONDITIONAL' });
+  assert.equal(n.extendedProperties.group, 'bgNotify');
+  assert.equal(n.restriction, 'CONDITIONAL');
+  assert.match(n.message, /^UAS zone with a notification duty\. Inform the zone's contact in advance; the contact is shown on the official map at uas\.caa\.bg\./);
+  assert.equal(bgOne({ immediate_period_end: '2030-01-01T00:00:00Z' }).applicability[0].endDateTime, '2030-01-01T00:00:00Z');
+  assert.equal(bgOne({ vertical_min_agl: 50 }).geometry[0].lowerLimit, 50);
+});
+
+test('BG: official = message + restriction_conditions (ohne Doppelung), keine Kontaktfelder', () => {
+  assert.equal(bgOne({ restriction_conditions: 'Extra\n text' }).extendedProperties.official, 'Полети само след разрешение. Extra text');
+  assert.equal(bgOne({ restriction_conditions: 'Полети само след разрешение.' }).extendedProperties.official, 'Полети само след разрешение.');
+  assert.equal(bgOne({ message: null, restriction_conditions: ' Only this ' }).extendedProperties.official, 'Only this');
+  const json = JSON.stringify(bgBuild([bgCaa()]));
+  assert.ok(!json.includes('@'));
+  assert.ok(!/contact_|ivan|00359|applicant|information|Identifier: /i.test(json));
+  assert.equal(bgOne({ message: 'Mail ivan@example.bg bitte' }).extendedProperties.official, 'Mail bitte');
+});
+
+test('BG: gelöschte CAA-Zonen entfallen; BULATSA nur ab Boden und nicht gelöscht', () => {
+  const z = bgBuild([bgCaa(), bgCaa({ zone_id: 11, name: 'X', is_deleted: true })],
+    [bgAtc(), bgAtc({ zone_id: 1, name: 'Del', is_deleted: true }), bgAtc({ zone_id: 2, name: 'High', bflip_vertical_lower: '3000FT AMSL' }),
+      bgAtc({ zone_id: 3, name: 'Low gnd', bflip_vertical_lower: 'gnd', bflip_vertical_upper: '1200FT' })]);
+  assert.deepEqual(z.map(x => x.identifier), ['BG-ATC-990', 'BG-ATC-3', 'BG-10']);
+  const a = z[0];
+  assert.equal(a.restriction, 'CONDITIONAL');
+  assert.equal(a.extendedProperties.group, 'bgAtc');
+  assert.equal(a.extendedProperties.upperText, 'FL105');
+  assert.equal(a.extendedProperties.official, '');
+  assert.deepEqual(a.applicability, [{ permanent: 'NO', startDateTime: '2023-05-12T00:00:00Z', endDateTime: '2036-12-31T00:00:00Z' }]);
+  assert.deepEqual([a.geometry[0].lowerLimit, a.geometry[0].lowerVerticalReference], [0, 'AGL']);
+  assert.ok(!('upperLimit' in a.geometry[0]));
+  assert.equal(a.message, 'Air traffic services zone. It can be activated at short notice; check the official map and NOTAMs before flying.');
+});
+
+test('BG: nicht-rote Zonen zuerst', () => {
+  const z = bgBuild([bgCaa({ zone_id: 1, name: 'A', restriction_code: 'PROHIBITED' }), bgCaa({ zone_id: 2, name: 'B', restriction_code: 'CONDITIONAL' }),
+    bgCaa({ zone_id: 3, name: 'C' })], [bgAtc()]);
+  assert.deepEqual(z.map(x => x.restriction), ['CONDITIONAL', 'CONDITIONAL', 'PROHIBITED', 'PROHIBITED']);
+});
+
+test('BG: Abbrüche', () => {
+  const bad = (over, geom) => assert.throws(() => bgOne(over, geom), /bg:/);
+  bad({ restriction_code: 'NO_RESTRICTION' });
+  bad({ restriction_code: null });
+  bad({ vertical_max_agl: '120' });
+  bad({ vertical_min_agl: null });
+  bad({ name: '  ' });
+  bad({ zone_id: null });
+  bad({ immediate_period_start: null });
+  bad({}, { type: 'MultiPolygon', coordinates: [[bgRing]] });
+  bad({}, { type: 'Point', coordinates: [1, 2] });
+  assert.throws(() => bgBuild([bgCaa(), bgCaa({ name: 'Other' })]), /bg: .*zone_id/);
+  assert.throws(() => bgBuild([bgCaa()], [bgAtc({ bflip_vertical_upper: '' })]), /bg:/);
+  assert.throws(() => bgBuild([bgCaa()], [bgAtc({ name: '' })]), /bg:/);
+  assert.throws(() => bgBuild([bgCaa()], [bgAtc({}, { type: 'MultiPolygon', coordinates: [[bgRing]] })]), /bg:/);
+  assert.throws(() => bgBuild([bgCaa()], [], {}), /zu wenige/);
+  const lost = bgCaa({ zone_id: 99, name: 'LOST' }, { type: 'Polygon', coordinates: [[[1, 1], [1, 1]]] });
+  assert.throws(() => bgBuild([bgCaa(), lost]), /verlieren beim Säubern/);
+  assert.throws(() => buildZones('bg', '{}', { min: 1 }), /Verzeichnis/);
+  assert.throws(() => buildZonesFromDir('bg', mkdtempSync(join(tmpdir(), 'bg-empty-'))), /fehlt/);
+});
+
+test('BG: CLI-Lauf schreibt Snapshot und Gruppenzeile; fehlende Datei lässt Zieldatei unberührt', () => {
+  const dir = bgDir([bgCaa(), bgCaa({ zone_id: 11, name: 'B', restriction_code: 'PROHIBITED' }), bgCaa({ zone_id: 12, name: 'C', restriction_code: 'CONDITIONAL' })], [bgAtc()]);
+  const out = join(mkdtempSync(join(tmpdir(), 'bgo-')), 'uas-zones-bg.json');
+  assert.throws(() => execFileSync('node', [SCRIPT, 'bg', dir, out, '--min', '9'], { stdio: 'pipe' }));
+  const o = execFileSync('node', [SCRIPT, 'bg', dir, out, '--min', '1']).toString();
+  assert.match(o, /bg: 4 Zonen/);
+  assert.match(o, /bg Gruppen: bgProhibited 1, bgAuth 1, bgNotify 1, bgAtc 1/);
+  assert.equal(JSON.parse(readFileSync(out, 'utf8')).length, 4);
+  const empty = mkdtempSync(join(tmpdir(), 'bg-none-'));
+  assert.throws(() => execFileSync('node', [SCRIPT, 'bg', empty, out, '--min', '1'], { stdio: 'pipe' }));
+  assert.equal(JSON.parse(readFileSync(out, 'utf8')).length, 4);
+});
