@@ -1178,7 +1178,11 @@ test('SI: Flugplatz-Ebenen — Ausnahmetext entscheidet: Betreiber → siAirfiel
   assert.equal(g.VFR.extendedProperties.group, 'siAirfield');
   assert.equal(g.VFR.restriction, 'REQ_AUTHORISATION');
   assert.equal(g.AFLD.extendedProperties.group, 'siAirfield');
-  assert.equal(g.HELI.extendedProperties.group, 'siSpecific');   // passt keins → strenger
+  assert.equal(g.HELI.extendedProperties.group, 'siAirfield');   // „Approval from heliport“ = Zustimmung des Platzes
+  for (const [txt, want] of [['approval from the airport + certificate', 'siAirfield'], ['Approval From Aerodrome', 'siAirfield'], ['approval from airfield manager', 'siAirfield'], ['approval from SloveniaControl', 'siSpecific'], ['approval from heliportX', 'siSpecific']]) {
+    const zz = siBuild((l, d) => { if (l.key === 'HELI') d.features[0].properties[l.ee] = txt; });
+    assert.equal(siBy(zz, 'HELI').extendedProperties.group, want, txt);
+  }
   // ohne englischen Ausnahmetext: der slowenische wird nicht gedeutet → siSpecific; ohne jede Ausnahme ebenso
   let z2 = siBuild((l, d) => { if (l.key === 'VFR') d.features[0].properties[l.ee] = ''; });
   assert.equal(siBy(z2, 'VFR').extendedProperties.group, 'siSpecific');

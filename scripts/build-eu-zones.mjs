@@ -738,7 +738,7 @@ const SI_TEXT = {
 const SI_RESTRICTION = { siProhibited: 'PROHIBITED', siCtr: 'CONDITIONAL', siAirfield: 'REQ_AUTHORISATION', siSpecific: 'PROHIBITED', siNotam: 'CONDITIONAL', siModel: 'CONDITIONAL' };
 const SI_FORBIDDEN = /prepovedan|forbidden|prohibited/i;
 // Flugplatz-Ebenen: der englische Ausnahmetext je Zone entscheidet. Zustimmung des Betreibers → gelb; sonst (nur spezielle Kategorie oder nichts Passendes) → rot.
-const SI_OPERATOR = /\boperator\b/i;
+const SI_OPERATOR = /\boperator\b|\bapproval from (?:the )?(?:heliport|aerodrome|airfield|airport)\b/i;
 
 export function siUrls() {
   return SI_LAYERS.map(l => `${l.file} ${SI_BASE}${l.service}/FeatureServer/${l.layer}/${SI_QUERY}`);

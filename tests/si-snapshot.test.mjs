@@ -49,9 +49,9 @@ test('Höhen: nur URSIKS hat eine Obergrenze (150 m AGL), alle anderen „—“
   assert.equal(ZONES.filter(z => z.identifier.startsWith('SI-URSIKS-')).length, 14);
 });
 
-test('Flugplatz-Ebenen: IFR-Flughäfen rot (siSpecific, nur spezielle Kategorie), Betreiber-Ausnahme gelb', () => {
+test('Flugplatz-Ebenen: IFR-Flughäfen rot (siSpecific, nur spezielle Kategorie), Zustimmung von Betreiber oder Platz gelb', () => {
   for (const z of ZONES.filter(x => /^SI-(IFR|VFR|AFLD|HELI)-/.test(x.identifier))) {
-    const operator = /\boperator\b/i.test(z.extendedProperties.official.split('Exceptions:')[1] || '');
+    const operator = /\boperator\b|\bapproval from (the )?(heliport|aerodrome|airfield|airport)\b/i.test(z.extendedProperties.official.split('Exceptions:')[1] || '');
     assert.equal(grp(z), operator ? 'siAirfield' : 'siSpecific', z.identifier);
   }
   const ifr = ZONES.filter(z => z.identifier.startsWith('SI-IFR-'));
