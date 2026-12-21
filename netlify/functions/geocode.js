@@ -144,7 +144,7 @@ exports.hitDisplayName = hitDisplayName;
 
 const json = (statusCode, body, cache) => ({
   statusCode,
-  headers: { 'Content-Type': 'application/json', 'Cache-Control': cache },   // bewusst kein CORS-Header: nur same-origin
+  headers: { 'Content-Type': 'application/json', 'Cache-Control': cache, 'Vary': 'Origin' },   // bewusst kein CORS-Header: nur same-origin
   body: JSON.stringify(body),
 });
 const num = v => (typeof v === 'string' && v.trim() === '') ? NaN : Number(v);
@@ -186,7 +186,7 @@ async function nominatimGet(path, deadline) {
 
 const photonLang = lang => (['de', 'en', 'fr'].includes(lang) ? lang : 'en');
 function finish(list) {
-  return markAmbiguous(list.filter(Boolean)).slice(0, 5);
+  return markAmbiguous(list.filter(Boolean).slice(0, 5));
 }
 
 async function photonSearch(q, country, lang, timeoutMs) {
@@ -195,11 +195,9 @@ async function photonSearch(q, country, lang, timeoutMs) {
   const res = await getJson(url, timeoutMs);
   if (!res.data) return res;
   if (!res.data || !Array.isArray(res.data.features)) return { fail: 'bad_response' };
-  let feats = res.data.features.filter(f => f && typeof f === 'object');
-  const inCountry = feats.filter(f => f.properties && String(f.properties.countrycode || '').toUpperCase() === cc);
-  if (inCountry.length) feats = inCountry;
-  const hits = feats.map(f => photonToHit(f.properties, f.geometry && f.geometry.coordinates, cc));
-  return { hits: finish(hits) };
+  const hits = res.data.features.map(f => f && typeof f === 'object' ? photonToHit(f.properties, f.geometry && f.geometry.coordinates, cc) : null).filter(Boolean);
+  const inCountry = hits.filter(h => h.cc === cc);
+  return { hits: finish(inCountry.length ? inCountry : hits) };
 }
 
 async function nominatimSearchAll(q, country, lang, deadline) {
@@ -241,7 +239,7 @@ exports.handler = async (event) => {
   const qs = (event && event.queryStringParameters) || {};
   const country = typeof qs.country === 'string' ? qs.country : '';
   if (!COUNTRIES.includes(country)) return json(400, { error: 'bad_country' }, 'no-store');
-  const mode = qs.mode === undefined || qs.mode === '' ? 'suggest' : qs.mode;
+  const mode = qs.mode === undefined || qs.mode === '' ? (qs.q === undefined && (qs.lat !== undefined || qs.lon !== undefined) ? 'reverse' : 'suggest') : qs.mode;
   if (!['suggest', 'search', 'reverse'].includes(mode)) return json(400, { error: 'bad_mode' }, 'no-store');
   const lang = ['de', 'en', 'fr', 'es', 'pl'].includes(qs.lang) ? qs.lang : 'en';
   const cc = COUNTRY_CC[country];
@@ -278,6 +276,5 @@ exports.handler = async (event) => {
   tried.push('nominatim');
   const nm = await nominatimSearchAll(q, country, lang, deadline);
   if (nm.hits) return ok('nominatim', nm.hits, tried);
-  if (ph.hits) return ok('photon', [], tried);   // Photon antwortete (leer), nur der Ausweichdienst fehlt
   return json(502, { error: 'upstream_unavailable', tried }, 'no-store');
 };

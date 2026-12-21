@@ -253,17 +253,12 @@ test('search: Zeitbudget — Rückbau endet, wenn das Gesamtbudget nicht mehr re
   assert.ok(Date.now() - t0 < 600);
 });
 
-test('search: Photon und Nominatim ausgefallen → 502 mit tried; Photon leer + Nominatim ausgefallen → 200 leer (provider photon)', async () => {
+test('search: Photon und Nominatim ausgefallen → 502 mit tried; (Photon leer + Nominatim aus: siehe Fixwelle)', async () => {
   globalThis.fetch = reply({}, 503);
   let r = await call({ q: 'Berlin', country: 'de', mode: 'search' });
   assert.equal(r.status, 502);
   assert.deepEqual(r.body.tried, ['photon', 'nominatim']);
   assert.equal(r.headers['Cache-Control'], 'no-store');
-  globalThis.fetch = async u => isPhoton(u) ? reply(photon())() : reply({}, 503)();
-  r = await call({ q: 'Berlin', country: 'de', mode: 'search' });
-  assert.equal(r.status, 200);
-  assert.deepEqual(r.body.results, []);
-  assert.equal(r.body.provider, 'photon');
 });
 
 test('search: Nominatim-Drossel — zwei schnell aufeinanderfolgende Aufrufe halten den Mindestabstand', async () => {
@@ -446,4 +441,72 @@ test('photonToHit: ungültige Koordinaten und fehlender Name → null', () => {
   assert.equal(fn.photonToHit({ type: 'city' }, [1, 1], 'DE'), null);
   assert.equal(fn.photonToHit(null, [1, 1], 'DE'), null);
   assert.equal(fn.nominatimToHit({ lat: 'a', lon: '1', name: 'X' }, 'DE'), null);
+});
+
+// ---------- Fixwelle ----------
+test('search: Photon leer + Nominatim ausgefallen (503, Netz, kein JSON) → 502; Nominatim sauber leer → 200 leer', async () => {
+  for (const bad of [reply({}, 503), async () => { throw new Error('x'); }, badJson]) {
+    globalThis.fetch = async u => isPhoton(u) ? reply(photon())() : bad();
+    const r = await call({ q: 'Xxxxxx', country: 'de', mode: 'search' });
+    assert.equal(r.status, 502);
+    assert.deepEqual(r.body, { error: 'upstream_unavailable', tried: ['photon', 'nominatim'] });
+    assert.equal(r.headers['Cache-Control'], 'no-store');
+  }
+  globalThis.fetch = async u => isPhoton(u) ? reply(photon())() : reply([])();
+  const r = await call({ q: 'Xxxxxx', country: 'de', mode: 'search' });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.body.results, []);
+});
+
+test('search: Photon leer, Zeitbudget reicht für keine Nominatim-Anfrage → 502', async () => {
+  Object.assign(fn.LIMITS, { totalMs: 100, minNominatimMs: 500 });
+  globalThis.fetch = async u => isPhoton(u) ? reply(photon())() : reply([NOMI_HOUSE])();
+  const r = await call({ q: 'Xxxxxx', country: 'de', mode: 'search' });
+  assert.equal(r.status, 502);
+  assert.deepEqual(r.body.tried, ['photon', 'nominatim']);
+});
+
+test('Vary: Origin auf allen Antworten', async () => {
+  globalThis.fetch = reply(photon(feat(CITY)));
+  const rs = [await call({ q: 'München', country: 'de' }), await call({ q: 'x', country: 'de' }), await call({ q: 'München', country: 'de' }, { Origin: 'https://evil.example' }),
+    await call({ q: 'München', country: 'xx' })];
+  globalThis.fetch = reply({}, 503);
+  rs.push(await call({ q: 'München', country: 'de' }));
+  for (const r of rs) assert.equal(r.headers.Vary, 'Origin');
+});
+
+test('Länderfilter nach der Abbildung: ungültiger Treffer des Landes zählt nicht als Treffer des Landes', async () => {
+  const bad = { type: 'Feature', geometry: { type: 'Point', coordinates: [NaN, 5] }, properties: CITY };   // DE, aber ungültig
+  globalThis.fetch = reply(photon(bad, feat({ ...CITY, name: 'Basel', countrycode: 'CH' }, 7.59, 47.56)));
+  const r = await call({ q: 'xxx', country: 'de' });
+  assert.deepEqual(r.body.results.map(h => h.name), ['Basel']);
+});
+
+test('Kappung auf 5 vor markAmbiguous: Hinweise nur gegen die gelieferten Treffer', async () => {
+  const f = (i, state) => feat({ ...CITY, name: i < 5 ? 'Ort' + i : 'Ort0', state }, 10 + i * 0.1, 50);
+  globalThis.fetch = reply(photon(f(0, 'A'), f(1, 'A'), f(2, 'A'), f(3, 'A'), f(4, 'A'), f(5, 'B')));
+  const r = await call({ q: 'xxx', country: 'de' });
+  assert.equal(r.body.results.length, 5);
+  assert.deepEqual(r.body.results.map(h => h.hint), ['', '', '', '', '']);
+});
+
+test('hängender Body-Download (Photon und Nominatim) → 502 innerhalb des Budgets', async () => {
+  Object.assign(fn.LIMITS, { photonMs: 80, nominatimMs: 80, totalMs: 400 });
+  const hang = (signal) => new Promise((_, rej) => signal.addEventListener('abort', () => rej(new Error('aborted'))));
+  globalThis.fetch = async (u, o) => ({ ok: true, status: 200, json: () => hang(o.signal) });
+  const t0 = Date.now();
+  const r = await call({ q: 'Xxxxxx', country: 'de', mode: 'search' });
+  assert.equal(r.status, 502);
+  assert.deepEqual(r.body.tried, ['photon', 'nominatim']);
+  assert.ok(Date.now() - t0 < 400);
+});
+
+test('lat/lon ohne q und ohne mode gilt als reverse', async () => {
+  const urls = [];
+  globalThis.fetch = async u => { urls.push(u); return reply(photon(feat(POI, 13.3777, 52.5163)))(); };
+  const r = await call({ lat: '52.5163', lon: '13.3777', country: 'de' });
+  assert.equal(r.status, 200);
+  assert.ok(urls[0].startsWith('https://photon.komoot.io/reverse?'));
+  assert.equal((await call({ lat: 'abc', lon: '1', country: 'de' })).body.error, 'bad_coords');
+  assert.equal((await call({ q: 'Berlin', lat: '1', lon: '1', country: 'de' })).status, 200);   // q gewinnt
 });
