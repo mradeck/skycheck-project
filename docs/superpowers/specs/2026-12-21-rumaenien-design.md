@@ -162,7 +162,7 @@ A ist gewählt, weil die NOTAM-Gebiete in Rumänien große Flächen sperren und 
 ### 3. NOTAM-Gebiete (`netlify/functions/notam-ro.js`, neu)
 
 - Holt die WFS-Adresse oben mit `https.request` und der Chiffrenliste ohne DHE;
-  Zeitlimit 10 s; Antwort `{ country: 'RO', fetchedAt, zones }`,
+  Zeitlimit 8 s; Antwort `{ country: 'RO', fetchedAt, zones }`,
   `Cache-Control: public, max-age=300`; Fehler oder unlesbare Antwort: 502 mit
   `no-store` (Muster `notam-no.js`/`notam-se.js`).
 - Je Gebiet: Name „NOTAM <serie>“, `type: 'PROHIBITED'`, rot, `notam: true`,
@@ -172,7 +172,7 @@ A ist gewählt, weil die NOTAM-Gebiete in Rumänien große Flächen sperren und 
 - Zeitfenster wie bei Schweden: `dto` vergangen → entfällt; `dfrom` später als in
   24 Stunden → `inactive` (grau, gelbe Ampel, „Not yet active — starts …“);
   sonst aktiv. Unlesbare Zeit → aktiv (fail-safe).
-- Kein `Access-Control-Allow-Origin` (same-origin, wie die anderen NOTAM-Functions).
+- Kopf `Access-Control-Allow-Origin: *` wie bei den anderen NOTAM-Functions (öffentliche Daten); Zeitlimit 8 s; die Abfrage verlangt `srsName=EPSG:4326`.
 
 ### 4. Client (`skycheck.html`)
 
@@ -192,7 +192,7 @@ A ist gewählt, weil die NOTAM-Gebiete in Rumänien große Flächen sperren und 
   weiter `loadNotam`. Die Ebene wird nach dem Laden ohne Klick gezeichnet.
 - **Ausfall:** Liegen keine frischen NOTAM-Daten vor und scheitert das Laden (Fehler
   oder Zeitlimit), bekommt das Ergebnis einen eigenen Platzhalter
-  (`notamUnavailable: true`, nicht `unavailable`): „NOTAM restrictions could not be
+  (`unavailable: true` mit `kind: 'notam'`): „NOTAM restrictions could not be
   checked“, mindestens gelbe Ampel, Grund an erster Stelle, Link zur ROMATSA-Karte;
   eigene Darstellung in Ampel, Zonenliste und Kartenpanel. Die Snapshot-Zonen
   werden daneben normal gezeigt. Sind noch frische Daten (jünger als 5 Minuten)
