@@ -166,6 +166,26 @@ Offene Ideen und geplante Verbesserungen. Kein festes Datum; Priorität nach Bed
         Niederlanden (`nl-link`). Eigenes Regelwerk (CAA, nicht EASA) → eigene Texte nötig.
         Aufwand: mittel bis groß.
 
+  **Nachtrag 2026-12-21 (Abgleich mit der Quellenliste des Nutzers `hoverpoint-quellen.md`):**
+  - **Tschechien ist machbar (Stufe 1 bis 2).** Die tschechische Fassung der Seite
+    (`https://aim.rlp.cz/?lang=cz&p=uas-gz`) verlinkt die Dateien; nur die englische Fassung hat die
+    Tabelle auskommentiert. Abgerufen: je Zone eine Datei unter
+    `/data/uas/<AIRAC-Datum>/actual/` (z. B. `LKR311A.json` … `LKR320A.json`, `GRID_ATZ.json`,
+    `GRID_CTR.json`, `OOPUAS-0055.json`), dazu `geozones_geojson.zip`, `ed_318_a1_a2_all.json` und
+    `ed_318_a1_a2_tiles.zip`; ein zweiter Ordner enthält den kommenden Stand. Der Pfad enthält das
+    AIRAC-Datum → Link-Suche auf der Seite nötig (wie `nl-link`). Inhalt und Lizenz der Dateien
+    noch nicht ausgewertet. Der Eintrag „Tschechien“ in Stufe 3 unten ist damit überholt.
+  - **Slowakei hat eine Datei.** Die Seite der Verkehrsbehörde
+    `https://letectvo.nsat.sk/bezpilotne-letectvo/zemepisne-oblasti-uas/` verlinkt ein ZIP
+    („Aktuálne-19.11.2026.zip“, Dateiname mit Datum → Link-Suche nötig). Inhalt (vermutlich KML)
+    und Lizenz noch nicht ausgewertet. Der Eintrag „Slowakei“ in Stufe 3 unten ist damit überholt.
+  - **Lettland unverändert:** Auch `droni.caa.gov.lv/uas-geografiskas-zonas` verweist nur auf
+    `ais.lgs.lv/page/UAS_geozones`, dort gibt es keinen Download.
+  - **Liechtenstein belegt:** Die BAZL-Seite „Geografische UAS-Gebiete“ nennt als räumliche
+    Ausdehnung „Schweiz und Liechtenstein“, Aktualisierung viermal täglich.
+  - Neue Reihenfolge nach Liechtenstein, Island, Bulgarien: Tschechien, Slowakei, Slowenien,
+    Vereinigtes Königreich; Lettland wartet.
+
   **Stufe 3 — derzeit keine abrufbare amtliche Datei**
   - [ ] **Tschechien (skycheck-cz).** Stand unverändert zum Eintrag oben: `aim.rlp.cz/?lang=en&p=uas-gz`
         beschreibt die ED-318-Pakete (`ed_318_a1_a2.zip`, `ed_318_a3.zip`) und GeoJSON-Referenzdateien,
