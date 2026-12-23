@@ -1,0 +1,972 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Drones near Czech airfields with a control zone (CTR) or IFR procedures in an ATZ: inner zone, outer zone and the Grid height raster, with links to the official sources.">
+<title>Czech Republic: drone rules near airfields (Grid)</title>
+<script>
+  /* Theme früh setzen (kein Flash) */
+  try{var _p=new URLSearchParams(location.search);var _t=_p.get('theme')||localStorage.getItem('czctr-theme');
+    if(_t==='dark'||_t==='light')document.documentElement.setAttribute('data-theme',_t);}catch(e){}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+  :root{
+    --bg:#eef1f5; --surface:#ffffff; --surface2:#f6f8fb;
+    --ink:#16212e; --ink2:#51606f; --ink3:#6b7886;
+    --line:#dbe2ea; --line2:#c6d0db;
+    --accent:#0e7c93; --accent2:#0891b2;
+    --red:#d7191c; --grn:#1f8a4c; --org:#e8710a;
+    --zr:#f3b9b9; --zg:#c6e9d1; --zo:#fcd5a0; --sky:#e3eef8; --ground:#5c6b7a; --bld:#7c8a99; --glass:#e6f1f9; --rwyline:#ffffff; --rwyc:#27313c;
+    --okbg:#e3f3e8; --okfg:#14683a; --nobg:#fbe0e0; --nofg:#9b1214; --nabg:#fdebd3; --nafg:#8a4300;
+    --shadow:0 6px 22px rgba(20,33,46,.10);
+    --radius:16px;
+  }
+  :root:not([data-theme="light"]){
+    @media (prefers-color-scheme:dark){
+      --bg:#0c141d; --surface:#141e29; --surface2:#0f1822;
+      --ink:#e7eef6; --ink2:#9fb0c0; --ink3:#8696a6;
+      --line:#243444; --line2:#2f4356;
+      --accent:#2bb6d0; --accent2:#22d3ee;
+      --red:#ff5a5d; --grn:#4cc782; --org:#ffa23a;
+      --zr:#6e2227; --zg:#1b4a2f; --zo:#7a4a0a; --sky:#132433; --ground:#3a4653; --bld:#6b7c8c; --glass:#bcd6ea; --rwyline:#cbd5df; --rwyc:#080c10;
+      --okbg:#173a27; --okfg:#8fe0ae; --nobg:#4a2226; --nofg:#ffb4b4; --nabg:#4a3110; --nafg:#ffd29a;
+      --shadow:0 8px 26px rgba(0,0,0,.45);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0c141d; --surface:#141e29; --surface2:#0f1822;
+    --ink:#e7eef6; --ink2:#9fb0c0; --ink3:#8696a6;
+    --line:#243444; --line2:#2f4356;
+    --accent:#2bb6d0; --accent2:#22d3ee;
+    --red:#ff5a5d; --grn:#4cc782; --org:#ffa23a;
+      --zr:#6e2227; --zg:#1b4a2f; --zo:#7a4a0a; --sky:#132433; --ground:#3a4653; --bld:#6b7c8c; --glass:#bcd6ea; --rwyline:#cbd5df; --rwyc:#080c10;
+    --okbg:#173a27; --okfg:#8fe0ae; --nobg:#4a2226; --nofg:#ffb4b4; --nabg:#4a3110; --nafg:#ffd29a;
+    --shadow:0 8px 26px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    line-height:1.5;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere;}
+  .wrap{max-width:1080px;margin:0 auto;padding:clamp(18px,3.2vw,44px);}
+  a{color:var(--accent)}
+
+  /* --- Topbar --- */
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  .topbar .right{display:flex;gap:8px;margin-left:auto}
+  .tbtn{display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-size:.82rem;
+    font-weight:600;cursor:pointer;color:var(--ink2);background:var(--surface);border:1px solid var(--line);
+    border-radius:999px;padding:6px 12px;line-height:1;text-decoration:none;transition:border-color .12s,color .12s;}
+  .tbtn:hover{border-color:var(--accent);color:var(--accent)}
+  .tbtn:focus-visible,.lang-opt:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  #theme-ic{font-size:1rem;line-height:1}
+  .lang-wrap{position:relative}
+  .flag-btn{padding:6px 10px;gap:5px}
+  .flag-cur{display:inline-flex}
+  .flagsvg{width:22px;height:15px;border-radius:2px;display:block;box-shadow:0 0 0 1px rgba(0,0,0,.16)}
+  .flag-btn .caret{font-size:.6rem;opacity:.6;line-height:1}
+  .lang-menu{position:absolute;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:5px;display:flex;flex-direction:column;gap:2px;z-index:50;min-width:152px}
+  .lang-menu.hidden{display:none}
+  .lang-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;cursor:pointer;font-family:inherit;font-size:.86rem;font-weight:600;color:var(--ink);padding:7px 10px;border-radius:8px}
+  .lang-opt:hover{background:var(--surface2)}
+  .lang-opt[aria-current="true"]{color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent)}
+
+  /* --- Kopf --- */
+  header.head{margin:6px 0 20px}
+  .eyebrow{font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:600;}
+  h1{font-size:clamp(1.55rem,3.6vw,2.5rem);line-height:1.1;margin:.28em 0 .12em;font-weight:700;letter-spacing:-.01em;text-wrap:balance;}
+  .stand{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--ink2);margin:6px 0 10px}
+  .sub{color:var(--ink2);font-size:clamp(.95rem,1.5vw,1.06rem);max-width:66ch;margin:0 0 8px}
+  .sub.cat{font-size:.92rem}
+
+  /* --- Kurzantwort --- */
+  .answer{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--red);
+    border-radius:var(--radius);box-shadow:var(--shadow);padding:clamp(14px,2.2vw,22px)}
+  .answer h2{margin:0 0 6px;font-size:.78rem;letter-spacing:.13em;text-transform:uppercase;color:var(--ink2);font-weight:600}
+  .answer p{margin:0 0 10px;font-size:clamp(1rem,1.7vw,1.14rem);color:var(--ink)}
+  .answer .small{font-size:.85rem;color:var(--ink2);margin:0 0 14px}
+  .btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;font-size:.95rem;
+    padding:11px 18px;border-radius:999px;border:2px solid var(--accent)}
+  .btn:hover{filter:brightness(1.08)}
+  :root[data-theme="dark"] .btn{color:#06222b}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{color:#06222b}}
+
+  /* --- Abschnitte --- */
+  section.block{margin-top:clamp(34px,5vw,56px)}
+  .block h2{font-size:clamp(1.25rem,2.6vw,1.7rem);font-weight:700;letter-spacing:-.01em;margin:0 0 .3em;text-wrap:balance;}
+  .lead{color:var(--ink2);font-size:.95rem;max-width:70ch;margin:0 0 16px}
+  .opennote{max-width:720px;margin:0 auto 10px;text-align:center;font-weight:600;font-size:.95rem;color:var(--ink)}
+
+  /* --- Grafik --- */
+  .scene-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:clamp(8px,1.6vw,16px);max-width:720px;margin:0 auto}
+  svg.scene{display:block;width:100%;height:auto}
+  svg.scene text{fill:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif}
+  svg.scene .zl{font-size:14px;font-weight:700}
+  svg.scene .zs{font-size:11px;font-weight:500}
+  svg.scene .ax{font-size:12px;fill:var(--ink2)}
+  svg.scene .sky{fill:var(--sky)}
+  svg.scene .zr{fill:var(--zr)} svg.scene .zg{fill:var(--zg)} svg.scene .zo{fill:var(--zo)}
+  svg.scene .zline{stroke:var(--ink2);stroke-width:1;fill:none;stroke-dasharray:3 3}
+  svg.scene .ctr{fill:none;stroke:var(--ink);stroke-width:1.6}
+  svg.scene .ground{fill:var(--ground)}
+  svg.scene .rwy{fill:var(--rwyc)} svg.scene .rwl{stroke:var(--rwyline);stroke-width:1.2;stroke-dasharray:5 4;fill:none}
+  svg.scene .twr{fill:var(--bld);stroke:var(--ink);stroke-width:1} svg.scene .win{fill:var(--glass)} svg.scene .ant{stroke:var(--ink);stroke-width:1.2;fill:none}
+  svg.scene .bld{fill:var(--bld);stroke:var(--ink);stroke-width:1}
+  svg.scene .env{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-dasharray:5 3}
+  svg.scene .tick{stroke:var(--ink2);stroke-width:1;fill:none}
+  .legend{list-style:none;margin:16px auto 0;padding:0;display:grid;gap:9px;max-width:720px;font-size:.88rem;color:var(--ink2)}
+  .legend li{display:flex;gap:10px;align-items:flex-start}
+  .legend b{color:var(--ink)}
+  .sw{flex:none;width:18px;height:18px;border-radius:4px;border:1px solid var(--line2);margin-top:2px;display:inline-block}
+  .sw.red{background:var(--zr);border-color:var(--red)} .sw.grn{background:var(--zg);border-color:var(--grn)} .sw.org{background:var(--zo);border-color:var(--org)}
+  .sw.dash{border:2px dashed var(--ink);background:none} .sw.none{border-color:transparent}
+
+  /* --- Tabelle --- */
+  .tbl-wrap{margin-top:6px}
+  table.zt{border-collapse:collapse;width:100%;font-size:.88rem;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  table.zt th,table.zt td{text-align:left;vertical-align:top;padding:11px 13px;border-bottom:1px solid var(--line)}
+  table.zt thead th{color:var(--ink2);font-weight:600;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;background:var(--surface2);border-bottom:1.5px solid var(--line2)}
+  table.zt tbody tr:last-child td{border-bottom:none}
+  @media (min-width:641px){table.zt td:first-child{white-space:nowrap}table.zt td:last-child{min-width:120px;overflow-wrap:normal}table.zt td:nth-child(2){width:34%}}
+  .zchip{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px;border:1px solid var(--line2)}
+  .zchip.red{background:var(--red);border-color:var(--red)} .zchip.grn{background:var(--grn);border-color:var(--grn)} .zchip.org{background:var(--org);border-color:var(--org)}
+  .badge{display:inline-block;font-weight:700;font-size:.8rem;border-radius:999px;padding:3px 10px;margin-bottom:5px}
+  .badge.st-no{background:var(--nobg);color:var(--nofg)} .badge.st-yes{background:var(--okbg);color:var(--okfg)} .badge.st-na{background:var(--nabg);color:var(--nafg)}
+  .otext{display:block;color:var(--ink2)}
+  @media (max-width:640px){
+    table.zt,table.zt tbody,table.zt tr,table.zt td{display:block;width:100%}
+    table.zt{background:none;border:none}
+    table.zt thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    table.zt tr{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;box-shadow:var(--shadow);overflow:hidden}
+    table.zt td{border-bottom:1px solid var(--line);padding:9px 13px}
+    table.zt td::before{content:attr(data-label);display:block;font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);font-weight:600;margin-bottom:2px}
+    table.zt td:first-child{background:var(--surface2);font-size:1rem}
+    table.zt td:first-child::before{display:none}
+  }
+
+  /* --- Karten je Zone --- */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+  .card{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--red);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+  .card.grn{border-left-color:var(--grn)} .card.org{border-left-color:var(--org)}
+  .card h3{margin:0 0 6px;font-size:1.02rem}
+  .card p{margin:0;font-size:.88rem;color:var(--ink2)}
+  .card p b{color:var(--ink)}
+
+  .list{margin:0;padding:0;list-style:none;display:grid;gap:10px;font-size:.92rem;color:var(--ink2);max-width:76ch}
+  .list li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+  .list li b{color:var(--ink)}
+  .note{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:.92rem;color:var(--ink2);max-width:76ch;margin:0}
+
+  footer.foot{margin-top:clamp(34px,5vw,56px);border-top:1px solid var(--line);padding-top:16px;font-size:.82rem;color:var(--ink2)}
+  footer.foot p{margin:0 0 10px;max-width:76ch}
+  footer.foot .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  footer.foot .links a{display:inline-flex;font-size:.82rem;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+  footer.foot .links a:hover{border-color:var(--accent)}
+
+  /* --- Tschechien: Tabelle, Antwort, Grafik --- */
+  .answer{border-left-color:var(--org)}
+  .stand{margin:0 0 10px}
+  @media (min-width:641px){table.zt td:first-child{white-space:normal;width:22%}table.zt td:nth-child(2){width:24%}table.zt td:last-child{min-width:104px}}
+  .otext b{color:var(--ink)}
+  .area{display:block;font-size:.82rem;font-weight:400;color:var(--ink2);margin-top:4px}
+  .ids{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.8rem}
+  svg.scene .col-ok{fill:var(--zg);stroke:var(--grn);stroke-width:1.2}
+  svg.scene .col-up{fill:url(#czhatch);stroke:var(--org);stroke-width:.8}
+  svg.scene .col-zero{fill:var(--red);stroke:var(--red);stroke-width:1}
+  svg.scene .hbg{fill:var(--zo)} svg.scene .hln{stroke:var(--org);stroke-width:2}
+  svg.scene .val{font-size:10.5px;font-weight:700}
+  svg.scene .chip{fill:var(--surface);stroke:var(--ink);stroke-width:1}
+  .sw.hatch{border-color:var(--org);background:repeating-linear-gradient(45deg,var(--zo),var(--zo) 3px,var(--org) 3px,var(--org) 5px)}
+  .sw.zero{background:var(--red);border-color:var(--red)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="tbtn" href="https://skycheck-de.netlify.app/" data-i18n="back">← Back to SkyCheck</a>
+    <div class="right">
+      <div class="lang-wrap">
+        <button class="tbtn flag-btn" id="lang-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Change language"><span class="flag-cur" id="lang-flag"></span><span class="caret" aria-hidden="true">▾</span></button>
+        <div class="lang-menu hidden" id="lang-menu" role="menu">
+          <button class="lang-opt" type="button" data-lang="en" role="menuitem"></button>
+          <button class="lang-opt" type="button" data-lang="de" role="menuitem"></button>
+          <button class="lang-opt" type="button" data-lang="fr" role="menuitem"></button>
+          <button class="lang-opt" type="button" data-lang="es" role="menuitem"></button>
+          <button class="lang-opt" type="button" data-lang="it" role="menuitem"></button>
+          <button class="lang-opt" type="button" data-lang="nl" role="menuitem"></button>
+          <button class="lang-opt" type="button" data-lang="pl" role="menuitem"></button>
+          <button class="lang-opt" type="button" data-lang="cs" role="menuitem"></button>
+        </div>
+      </div>
+      <button class="tbtn" id="theme-btn" type="button" aria-label="Switch theme"><span id="theme-ic">🌙</span></button>
+    </div>
+  </div>
+
+  <header class="head">
+    <div class="eyebrow" data-i18n="eyebrow">Czech Republic · CTR and ATZ · drones</div>
+    <h1 data-i18n="h1">Drone rules near Czech airfields: the Grid</h1>
+    <p class="sub" data-i18n-html="sub">At airfields with a control zone (CTR), or with IFR procedures in an aerodrome traffic zone (ATZ), the Czech Republic uses an inner zone, an outer zone and a height raster, the “Grid”. Germany has fixed heights per zone; Czechia has its own value for each grid square. This page explains the rules in force since 1 September 2025. It is not legal advice.</p>
+    <p class="sub cat" data-i18n-html="catNote">These rules apply to the <b>open category</b> and to standard scenarios of the <b>specific category</b>. With an operational authorisation in the specific category, the Civil Aviation Authority may set different conditions.</p>
+  </header>
+
+  <div class="answer" id="answer">
+    <h2 data-i18n="answerH">Short answer for the open category</h2>
+    <p data-i18n-html="answerHtml"><b>Civil airfields:</b> up to the grid value you may fly in the outer zone without further conditions, and in the inner zone only after entering your flight in DroneMap. Above the grid value you need prior coordination with air traffic services (in the inner zone also with the airfield operator) and a DroneMap entry. At military airfields a DroneMap entry is always needed. In the outer zone you may then fly up to the grid value, above it only after coordination with military air traffic control. In the inner zone only with the airfield operator’s permission and coordination with military air traffic control.</p>
+    <p class="small" data-i18n="answerNote">A grid value of 0 means: no flight without coordination. Other geographical zones apply on top. The DroneMap entry is not required for drones whose operator does not have to register under Article 14 of Regulation (EU) 2019/947. The exemption only concerns the map entry: grid value, coordination and permission apply to every drone. Note: drones under 250 g with a camera usually require operator registration too (Article 14(5) of Regulation (EU) 2019/947; toys excepted).</p>
+  </div>
+
+  <section class="block">
+    <h2 data-i18n="sceneH">The Grid in a cross-section</h2>
+    <p class="lead" data-i18n="sceneLead">A civil airfield, seen from the side. Not to scale. The height in the Grid is measured above ground. The 120 m limit of the open category still applies, also outside these areas and even where a grid value is higher.</p>
+    <p class="opennote" data-i18n="sceneNote">Example values only — look up real values in DroneMap</p>
+    <div class="scene-card" id="scene-card"><svg class="scene" viewBox="0 0 440 344" role="img" aria-label="Cross-section from a civil airfield outwards: inner zone, outer zone and columns with example grid values above the terrain"><defs><pattern id="czhatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" class="hbg"/><line x1="0" y1="0" x2="0" y2="7" class="hln"/></pattern></defs><rect x="0" y="0" width="440" height="300" class="sky"/><polygon points="11.5,150 50.5,150 50.5,300 11.5,300" class="col-up"/><polygon points="11.5,295 50.5,295 50.5,300 11.5,300" class="col-zero"/><polygon points="53.5,150 92.5,150 92.5,287.5 53.5,287.5" class="col-up"/><polygon points="53.5,287.5 92.5,287.5 92.5,300 53.5,300" class="col-ok"/><polygon points="95.5,150 134.5,150 134.5,262.5 95.5,262.5" class="col-up"/><polygon points="95.5,262.5 134.5,262.5 134.5,300 95.5,300" class="col-ok"/><polygon points="137.5,149.7 176.5,142.3 176.5,229.8 137.5,237.2" class="col-up"/><polygon points="137.5,237.2 176.5,229.8 176.5,292.3 137.5,299.7" class="col-ok"/><polygon points="179.5,140.89999999999998 210,118 218.5,118 218.5,230.5 210,230.5 179.5,253.39999999999998" class="col-up"/><polygon points="179.5,253.39999999999998 210,230.5 218.5,230.5 218.5,268 210,268 179.5,290.9" class="col-ok"/><polygon points="221.5,118 228,118 260.5,139 260.5,189 228,168 221.5,168" class="col-up"/><polygon points="221.5,168 228,168 260.5,189 260.5,289 228,268 221.5,268" class="col-ok"/><polygon points="263.5,140.39999999999998 300,150 302.5,150 302.5,175 300,175 263.5,165.39999999999998" class="col-up"/><polygon points="263.5,165.39999999999998 300,175 302.5,175 302.5,300 300,300 263.5,290.4" class="col-ok"/><polygon points="305.5,150 344.5,150 344.5,300 305.5,300" class="col-ok"/><path class="env" d="M0 150 L136 150 L178 142 L210 118 L228 118 L262 140 L300 150 L440 150"/><path class="zline" d="M136 14 V300"/><path class="ctr" d="M346 14 V300"/><polygon points="0,300 136,300 178,292 210,268 228,268 262,290 300,300 440,300 440,308 0,308" class="ground"/><rect x="12" y="295" width="34" height="5" class="rwy"/><path class="rwl" d="M15 297.5 H43"/><rect x="49" y="262" width="6" height="38" class="twr"/><rect x="42" y="252" width="20" height="10" class="twr"/><rect x="44" y="255" width="16" height="4" class="win"/><rect x="40" y="249" width="24" height="3" class="twr"/><path class="ant" d="M52 249 V240"/><text x="31" y="290" class="val" text-anchor="middle">0 m</text><text x="73" y="282.5" class="val" text-anchor="middle">10 m</text><text x="115" y="257.5" class="val" text-anchor="middle">30 m</text><text x="157" y="228.5" class="val" text-anchor="middle">50 m</text><text x="199" y="233.8" class="val" text-anchor="middle">30 m</text><text x="241" y="171.39999999999998" class="val" text-anchor="middle">80 m</text><text x="283" y="165.5" class="val" text-anchor="middle">100 m</text><text x="325" y="145" class="val" text-anchor="middle">120 m</text><text x="73" y="30" class="zl" text-anchor="middle">Inner zone</text><rect x="11" y="42" width="124" height="22" class="chip"/><text x="73" y="57" class="zs" text-anchor="middle">DroneMap entry</text><text x="241" y="30" class="zl" text-anchor="middle">Outer zone</text><text x="393" y="30" class="zs" text-anchor="middle">outside</text><text x="393" y="44" class="zs" text-anchor="middle">CTR/ATZ</text><text x="393" y="126" class="zl" text-anchor="middle">120 m</text><text x="393" y="141" class="zs" text-anchor="middle">general rule</text><text x="188" y="326" class="ax" text-anchor="middle">Example values</text><text x="10" y="326" class="ax">Airport</text><text x="346" y="326" class="ax" text-anchor="middle">edge of CTR/ATZ</text></svg></div>
+    <ul class="legend" id="legend" data-i18n-html="legendHtml"><li><i class="sw grn"></i><span><b>Green column:</b> up to this height no coordination is needed.</span></li><li><i class="sw hatch"></i><span><b>Orange hatching:</b> above the grid value you may fly only after coordination.</span></li><li><i class="sw zero"></i><span><b>Red, value 0:</b> no flight without coordination.</span></li><li><i class="sw dash"></i><span><b>Inner and outer zone:</b> in the inner zone every flight needs a DroneMap entry; in the civil outer zone only a flight above the grid value does.</span></li></ul>
+  </section>
+
+  <section class="block">
+    <h2 data-i18n="tableH">What applies where</h2>
+    <p class="lead" data-i18n="tableLead">The six restricted areas LKR314A to LKR314F apply round the clock, from the ground up to the upper limit of the CTR or ATZ (see the Czech AIP).</p>
+    <div class="tbl-wrap"><table class="zt" id="rule-table"><thead><tr><th>Area</th><th>Up to the grid value</th><th>Above the grid value</th><th>DroneMap entry</th><th>Area code</th></tr></thead><tbody><tr><td data-label="Area"><span class="zchip grn"></span><b>Civil airfield, outer zone</b><span class="area">CTR and ATZ with IFR procedures, outside the inner zone. Prague: outside a radius of 5.5 km around the airport reference point.</span></td><td data-label="Up to the grid value"><span class="badge st-yes">✓ Allowed</span><span class="otext">No further condition.</span></td><td data-label="Above the grid value"><span class="badge st-na">! Coordination</span><span class="otext">Prior coordination with the air traffic service unit and a DroneMap entry.</span></td><td data-label="DroneMap entry">Only above the grid value</td><td data-label="Area code"><span class="ids">LKR314A, LKR314C</span></td></tr><tr><td data-label="Area"><span class="zchip grn"></span><b>Civil airfield, inner zone</b><span class="area">Within 1 km of the airfield perimeter and 1 km either side of the runway axis, extended 5 km from the threshold. Prague: within a radius of 5.5 km around the airport reference point.</span></td><td data-label="Up to the grid value"><span class="badge st-yes">✓ Allowed</span><span class="otext">Allowed with a DroneMap entry.</span></td><td data-label="Above the grid value"><span class="badge st-na">! Coordination</span><span class="otext">Prior coordination with the air traffic service unit and the airfield operator.</span></td><td data-label="DroneMap entry">Always</td><td data-label="Area code"><span class="ids">LKR314B, LKR314D</span></td></tr><tr><td data-label="Area"><span class="zchip grn"></span><b>Military airfield, outer zone</b><span class="area">Military control zone (MCTR), outside the inner zone.</span></td><td data-label="Up to the grid value"><span class="badge st-yes">✓ Allowed</span><span class="otext">Allowed with a DroneMap entry.</span></td><td data-label="Above the grid value"><span class="badge st-na">! Coordination</span><span class="otext">Prior coordination with military air traffic control.</span></td><td data-label="DroneMap entry">Always</td><td data-label="Area code"><span class="ids">LKR314E</span></td></tr><tr><td data-label="Area"><span class="zchip red"></span><b>Military airfield, inner zone</b><span class="area">2.5 km parallel to the runway axis, reaching 1.5 km beyond the threshold, and 1 km parallel to the axis extended 5 km from the threshold.</span></td><td data-label="Up to the grid value"><span class="badge st-no">✕ Permission</span><span class="otext">No grid value applies: only with the airfield operator’s prior permission and coordination with military air traffic control.</span></td><td data-label="Above the grid value"><span class="badge st-no">✕ Permission</span><span class="otext">The same conditions.</span></td><td data-label="DroneMap entry">Always</td><td data-label="Area code"><span class="ids">LKR314F</span></td></tr></tbody></table></div>
+  </section>
+
+  <section class="block">
+    <h2 data-i18n="rulesH">The rules one by one</h2>
+    <div class="cards" id="cards"><div class="card grn"><h3>What is the Grid?</h3><p>A raster map layer made of quadrangles. Each square has a value: the highest permitted height above ground. It takes the obstacle protection surfaces of the airfield (terrain compared with these surfaces, rounded difference) as well as the rules and the operating situation at the airfield into account. It does not consider risks on the ground.</p></div><div class="card red"><h3>Value 0</h3><p>In a square with the value <b>0</b> you may not fly without coordination.</p></div><div class="card grn"><h3>Where do I read the value?</h3><p>In <b>DroneMap</b>, the official digital map. What counts is the <a href="https://aim.rlp.cz/?lang=cz&p=uas-gz" target="_blank" rel="noopener">“Grid” data set</a> published as current on the day of your flight.</p></div><div class="card org"><h3>Coordination</h3><p>Coordinate before the flight. The procedure is described on the <a href="https://letejtezodpovedne.cz/vse_o_letani/kde_mohu_letat/koordinaceletiste" target="_blank" rel="noopener">coordination page</a> (in Czech). In the civil inner zone the airfield operator has to be included too. The recommended procedure is to coordinate at least three working days in advance. In the civil areas (A to D), air traffic services may require a clearance, continuous radio contact and a transponder.</p></div><div class="card org"><h3>The DroneMap entry and who is exempt</h3><p>The entry states the operating area with place, height and time, the drone type and weight class, and the operator registration number. It is not required for drones whose operator does not have to register under Article 14 of Regulation (EU) 2019/947. The exemption only concerns the map entry: grid value, coordination and permission apply to every drone. Note: drones under 250 g with a camera usually require operator registration too (Article 14(5) of Regulation (EU) 2019/947; toys excepted).</p></div><div class="card red"><h3>Your responsibility</h3><p>In the civil areas (LKR314A to D), air traffic services as a rule give drones no traffic information and do not prevent collisions. The remote pilot remains responsible for keeping clear of crewed aircraft.</p></div></div>
+  </section>
+
+  <section class="block">
+    <h2 data-i18n="specialH">Special cases</h2>
+    <ul class="list" data-i18n-html="specialHtml"><li><b>Prague (LKPR).</b> The inner zone is a circle with a radius of 5.5 km around the airport reference point (ARP); the outer zone lies outside it.</li><li><b>Military airfields:</b> Praha-Kbely (LKKB), Čáslav (LKCV), Náměšť (LKNA) and Pardubice (LKPD).</li><li><b>Other zones apply on top.</b> LKR310–LKR320 cover, among others, built-up areas, roads, railways and protected areas. Check them as well.</li></ul>
+  </section>
+
+  <section class="block">
+    <h2 data-i18n="noticeH">This page shows no grid values</h2>
+    <p class="note" data-i18n-html="noticeHtml">This page shows no grid values: you cannot read a permitted height from it. It does not replace the official map <b>DroneMap</b>. The numbers in the picture are made-up examples.</p>
+  </section>
+
+  <section class="block">
+    <h2 data-i18n="srcH">Original sources</h2>
+    <p class="lead" data-i18n="srcLead">The official text is binding.</p>
+    <ul class="list" data-i18n-html="srcListHtml"><li><b>Civil Aviation Authority:</b> <a href="https://www.caa.gov.cz/wp-content/uploads/2025/08/44_13356-25-701_OOP-LKR314.pdf" target="_blank" rel="noopener">Measure of a general nature LKR314 (PDF)</a> (Czech). The binding text of 15 August 2025, ref. 13356-25-701.</li><li><b>Civil Aviation Authority:</b> <a href="https://www.caa.gov.cz/provoz/bezpilotni-letadla/zemepisne-zony/prehled-zemepisnych-zon-pro-bezpilotni-systemy-bez-vlivu-na-klasicky-provoz-s-pilotem-na-palube/" target="_blank" rel="noopener">Overview of geographical zones for drones</a> (Czech).</li><li><b>Létejte zodpovědně:</b> <a href="https://letejtezodpovedne.cz/vse_o_letani/kde_mohu_letat/GRID" target="_blank" rel="noopener">The Grid explained</a> (Czech).</li><li><b>Létejte zodpovědně:</b> <a href="https://letejtezodpovedne.cz/vse_o_letani/kde_mohu_letat/koordinaceletiste" target="_blank" rel="noopener">Coordination at airfields</a> (Czech). How to coordinate a flight.</li><li><b>Czech aeronautical information service:</b> <a href="https://aim.rlp.cz/?lang=cz&p=uas-gz" target="_blank" rel="noopener">UAS geographical zones</a> (Czech). The decisive “Grid” data set.</li><li><b>Official digital map:</b> <a href="https://dronemap.gov.cz/" target="_blank" rel="noopener">DroneMap</a> (web application). Look up values and enter your flight.</li><li><b>European Union:</b> <a href="https://eur-lex.europa.eu/eli/reg_impl/2019/947/oj" target="_blank" rel="noopener">Implementing Regulation (EU) 2019/947</a> (all EU languages). The EU rules for drones.</li></ul>
+    <p><a class="btn" href="https://dronemap.gov.cz/" target="_blank" rel="noopener" data-i18n="mapBtn">Open DroneMap (official map)</a></p>
+  </section>
+
+  <footer class="foot">
+    <p data-i18n="footDisc">This page is a plain-language summary by SkyCheck. It is not legal advice and not an official page. Check the official sources before you fly.</p>
+    <p class="stand" data-i18n="stand">Page checked 2026-12-23</p>
+    <div class="links">
+      <span data-i18n-html="footLinksHtml" style="display:contents"><a href="ctr-hoehenregeln.html" target="_blank" rel="noopener">CTR height rules for Germany</a> · <a href="nl-ctr-drone-rules.html" target="_blank" rel="noopener">Netherlands: CTR drone rules</a></span>
+      <a href="https://www.multikopterschule.de/Kontakt-Impressum/IMPRESSUM/" target="_blank" rel="noopener" data-i18n="imprint">Imprint</a>
+      <a href="https://www.michael-radeck.de" target="_blank" rel="noopener">michael-radeck.de</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function(){
+/* [CZCTR-DATA] */
+const SRC_OOP = 'https://www.caa.gov.cz/wp-content/uploads/2025/08/44_13356-25-701_OOP-LKR314.pdf';
+const SRC_CAA_ZONES = 'https://www.caa.gov.cz/provoz/bezpilotni-letadla/zemepisne-zony/prehled-zemepisnych-zon-pro-bezpilotni-systemy-bez-vlivu-na-klasicky-provoz-s-pilotem-na-palube/';
+const SRC_CAMPAIGN = 'https://letejtezodpovedne.cz/vse_o_letani/kde_mohu_letat/GRID';
+const SRC_COORD = 'https://letejtezodpovedne.cz/vse_o_letani/kde_mohu_letat/koordinaceletiste';
+const SRC_AIM = 'https://aim.rlp.cz/?lang=cz&p=uas-gz';
+const SRC_DRONEMAP = 'https://dronemap.gov.cz/';
+const SRC_EU947 = 'https://eur-lex.europa.eu/eli/reg_impl/2019/947/oj';
+
+const LANGS = ['en', 'de', 'fr', 'es', 'it', 'nl', 'pl', 'cs'];
+
+const A = (url, text) => '<a href="' + url + '" target="_blank" rel="noopener">' + text + '</a>';
+const foot = (de, nl) => A('ctr-hoehenregeln.html', de) + ' · ' + A('nl-ctr-drone-rules.html', nl);
+// Quellenliste: je Eintrag Herausgeber/Art (fett), Linktext und Beschreibung
+const srcList = (items) => [SRC_OOP, SRC_CAA_ZONES, SRC_CAMPAIGN, SRC_COORD, SRC_AIM, SRC_DRONEMAP, SRC_EU947]
+  .map((url, i) => '<li><b>' + items[i][0] + ':</b> ' + A(url, items[i][1]) + ' ' + items[i][2] + '</li>').join('');
+const row = (kind, ids, below, above, map, area) => ({ kind: kind, ids: ids, area: area,
+  below: { status: below[0], text: below[1] }, above: { status: above[0], text: above[1] }, map: map });
+
+const T = {
+  en: {
+    title: 'Czech Republic: drone rules near airfields (Grid)',
+    metaDesc: 'Drones near Czech airfields with a control zone (CTR) or IFR procedures in an ATZ: inner zone, outer zone and the Grid height raster, with links to the official sources.',
+    langLabel: 'Change language',
+    themeLabel: 'Switch theme',
+    back: '← Back to SkyCheck',
+    eyebrow: 'Czech Republic · CTR and ATZ · drones',
+    h1: 'Drone rules near Czech airfields: the Grid',
+    sub: 'At airfields with a control zone (CTR), or with IFR procedures in an aerodrome traffic zone (ATZ), the Czech Republic uses an inner zone, an outer zone and a height raster, the “Grid”. Germany has fixed heights per zone; Czechia has its own value for each grid square. This page explains the rules in force since 1 September 2025. It is not legal advice.',
+    catNote: 'These rules apply to the <b>open category</b> and to standard scenarios of the <b>specific category</b>. With an operational authorisation in the specific category, the Civil Aviation Authority may set different conditions.',
+    answerH: 'Short answer for the open category',
+    answerHtml: '<b>Civil airfields:</b> up to the grid value you may fly in the outer zone without further conditions, and in the inner zone only after entering your flight in DroneMap. Above the grid value you need prior coordination with air traffic services (in the inner zone also with the airfield operator) and a DroneMap entry. At military airfields a DroneMap entry is always needed. In the outer zone you may then fly up to the grid value, above it only after coordination with military air traffic control. In the inner zone only with the airfield operator’s permission and coordination with military air traffic control.',
+    answerNote: 'A grid value of 0 means: no flight without coordination. Other geographical zones apply on top. The DroneMap entry is not required for drones whose operator does not have to register under Article 14 of Regulation (EU) 2019/947. The exemption only concerns the map entry: grid value, coordination and permission apply to every drone. Note: drones under 250 g with a camera usually require operator registration too (Article 14(5) of Regulation (EU) 2019/947; toys excepted).',
+    sceneH: 'The Grid in a cross-section',
+    sceneLead: 'A civil airfield, seen from the side. Not to scale. The height in the Grid is measured above ground. The 120 m limit of the open category still applies, also outside these areas and even where a grid value is higher.',
+    sceneNote: 'Example values only — look up real values in DroneMap',
+    sceneAria: 'Cross-section from a civil airfield outwards: inner zone, outer zone and columns with example grid values above the terrain',
+    legendHtml: '<li><i class="sw grn"></i><span><b>Green column:</b> up to this height no coordination is needed.</span></li>'
+      + '<li><i class="sw hatch"></i><span><b>Orange hatching:</b> above the grid value you may fly only after coordination.</span></li>'
+      + '<li><i class="sw zero"></i><span><b>Red, value 0:</b> no flight without coordination.</span></li>'
+      + '<li><i class="sw dash"></i><span><b>Inner and outer zone:</b> in the inner zone every flight needs a DroneMap entry; in the civil outer zone only a flight above the grid value does.</span></li>',
+    svgAirport: 'Airport', svgInner: 'Inner zone', svgOuter: 'Outer zone', svgEntry: 'DroneMap entry',
+    svgExample: 'Example values',
+    svgOut: 'outside', svgRule: 'general rule', svgEdge: 'edge of CTR/ATZ',
+    tableH: 'What applies where',
+    tableLead: 'The six restricted areas LKR314A to LKR314F apply round the clock, from the ground up to the upper limit of the CTR or ATZ (see the Czech AIP).',
+    thArea: 'Area', thBelow: 'Up to the grid value', thAbove: 'Above the grid value', thMap: 'DroneMap entry', thId: 'Area code',
+    stOk: 'Allowed', stCoord: 'Coordination', stPerm: 'Permission',
+    rows: [
+      row('Civil airfield, outer zone', 'LKR314A, LKR314C', ['ok', 'No further condition.'], ['coord', 'Prior coordination with the air traffic service unit and a DroneMap entry.'], 'Only above the grid value', 'CTR and ATZ with IFR procedures, outside the inner zone. Prague: outside a radius of 5.5 km around the airport reference point.'),
+      row('Civil airfield, inner zone', 'LKR314B, LKR314D', ['ok', 'Allowed with a DroneMap entry.'], ['coord', 'Prior coordination with the air traffic service unit and the airfield operator.'], 'Always', 'Within 1 km of the airfield perimeter and 1 km either side of the runway axis, extended 5 km from the threshold. Prague: within a radius of 5.5 km around the airport reference point.'),
+      row('Military airfield, outer zone', 'LKR314E', ['ok', 'Allowed with a DroneMap entry.'], ['coord', 'Prior coordination with military air traffic control.'], 'Always', 'Military control zone (MCTR), outside the inner zone.'),
+      row('Military airfield, inner zone', 'LKR314F', ['perm', 'No grid value applies: only with the airfield operator’s prior permission and coordination with military air traffic control.'], ['perm', 'The same conditions.'], 'Always', '2.5 km parallel to the runway axis, reaching 1.5 km beyond the threshold, and 1 km parallel to the axis extended 5 km from the threshold.'),
+    ],
+    rulesH: 'The rules one by one',
+    cards: [
+      { h: 'What is the Grid?', p: 'A raster map layer made of quadrangles. Each square has a value: the highest permitted height above ground. It takes the obstacle protection surfaces of the airfield (terrain compared with these surfaces, rounded difference) as well as the rules and the operating situation at the airfield into account. It does not consider risks on the ground.' },
+      { h: 'Value 0', p: 'In a square with the value <b>0</b> you may not fly without coordination.' },
+      { h: 'Where do I read the value?', p: 'In <b>DroneMap</b>, the official digital map. What counts is the ' + A(SRC_AIM, '“Grid” data set') + ' published as current on the day of your flight.' },
+      { h: 'Coordination', p: 'Coordinate before the flight. The procedure is described on the ' + A(SRC_COORD, 'coordination page') + ' (in Czech). In the civil inner zone the airfield operator has to be included too. The recommended procedure is to coordinate at least three working days in advance. In the civil areas (A to D), air traffic services may require a clearance, continuous radio contact and a transponder.' },
+      { h: 'The DroneMap entry and who is exempt', p: 'The entry states the operating area with place, height and time, the drone type and weight class, and the operator registration number. It is not required for drones whose operator does not have to register under Article 14 of Regulation (EU) 2019/947. The exemption only concerns the map entry: grid value, coordination and permission apply to every drone. Note: drones under 250 g with a camera usually require operator registration too (Article 14(5) of Regulation (EU) 2019/947; toys excepted).' },
+      { h: 'Your responsibility', p: 'In the civil areas (LKR314A to D), air traffic services as a rule give drones no traffic information and do not prevent collisions. The remote pilot remains responsible for keeping clear of crewed aircraft.' },
+    ],
+    specialH: 'Special cases',
+    specialHtml: '<li><b>Prague (LKPR).</b> The inner zone is a circle with a radius of 5.5 km around the airport reference point (ARP); the outer zone lies outside it.</li>'
+      + '<li><b>Military airfields:</b> Praha-Kbely (LKKB), Čáslav (LKCV), Náměšť (LKNA) and Pardubice (LKPD).</li>'
+      + '<li><b>Other zones apply on top.</b> LKR310–LKR320 cover, among others, built-up areas, roads, railways and protected areas. Check them as well.</li>',
+    noticeH: 'This page shows no grid values',
+    noticeHtml: 'This page shows no grid values: you cannot read a permitted height from it. It does not replace the official map <b>DroneMap</b>. The numbers in the picture are made-up examples.',
+    srcH: 'Original sources',
+    srcLead: 'The official text is binding.',
+    srcListHtml: srcList([
+      ['Civil Aviation Authority', 'Measure of a general nature LKR314 (PDF)', '(Czech). The binding text of 15 August 2025, ref. 13356-25-701.'],
+      ['Civil Aviation Authority', 'Overview of geographical zones for drones', '(Czech).'],
+      ['Létejte zodpovědně', 'The Grid explained', '(Czech).'],
+      ['Létejte zodpovědně', 'Coordination at airfields', '(Czech). How to coordinate a flight.'],
+      ['Czech aeronautical information service', 'UAS geographical zones', '(Czech). The decisive “Grid” data set.'],
+      ['Official digital map', 'DroneMap', '(web application). Look up values and enter your flight.'],
+      ['European Union', 'Implementing Regulation (EU) 2019/947', '(all EU languages). The EU rules for drones.'],
+    ]),
+    mapBtn: 'Open DroneMap (official map)',
+    footDisc: 'This page is a plain-language summary by SkyCheck. It is not legal advice and not an official page. Check the official sources before you fly.',
+    stand: 'Page checked 2026-12-23',
+    footLinksHtml: foot('CTR height rules for Germany', 'Netherlands: CTR drone rules'),
+    imprint: 'Imprint',
+  },
+  de: {
+    title: 'Tschechien: Drohnenregeln an Flugplätzen (Grid)',
+    metaDesc: 'Drohnen an tschechischen Flugplätzen mit Kontrollzone (CTR) oder IFR-Verfahren in einer ATZ: Innenzone, Außenzone und das Höhenraster Grid, mit Links zu den amtlichen Quellen.',
+    langLabel: 'Sprache wechseln',
+    themeLabel: 'Design wechseln',
+    back: '← Zurück zu SkyCheck',
+    eyebrow: 'Tschechien · CTR und ATZ · Drohnen',
+    h1: 'Drohnenregeln an tschechischen Flugplätzen: das Grid',
+    sub: 'An Flugplätzen mit Kontrollzone (CTR) oder mit IFR-Verfahren in einer Flugplatzverkehrszone (ATZ) gibt es in Tschechien eine Innenzone, eine Außenzone und ein Höhenraster, das „Grid“. Deutschland hat feste Höhen je Zone, Tschechien einen eigenen Wert je Rasterfeld. Diese Seite erklärt die seit dem 1. September 2025 geltenden Regeln. Sie ist keine Rechtsberatung.',
+    catNote: 'Diese Regeln gelten für die <b>offene Kategorie</b> und für Standardszenarien der <b>speziellen Kategorie</b>. Bei einer Betriebsgenehmigung in der speziellen Kategorie kann die Luftfahrtbehörde andere Bedingungen festlegen.',
+    answerH: 'Kurzantwort für die offene Kategorie',
+    answerHtml: '<b>Zivile Flugplätze:</b> Bis zum Rasterwert darfst du in der Außenzone ohne weitere Bedingung fliegen, in der Innenzone erst nach einem Eintrag deines Flugs in DroneMap. Über dem Rasterwert brauchst du vorher eine Koordination mit der Flugsicherungsstelle (in der Innenzone auch mit dem Flugplatzbetreiber) und einen Eintrag in DroneMap. An Militärflugplätzen ist der Eintrag in DroneMap immer nötig. In der Außenzone darfst du damit bis zum Rasterwert fliegen, darüber nur nach Koordination mit der militärischen Flugverkehrskontrolle. In der Innenzone nur mit Erlaubnis des Flugplatzbetreibers und Koordination mit der militärischen Flugverkehrskontrolle.',
+    answerNote: 'Rasterwert 0 heißt: ohne Koordination kein Flug. Andere geografische Zonen gelten zusätzlich. Der Eintrag in DroneMap entfällt für Drohnen, für die Artikel 14 der Verordnung (EU) 2019/947 keine Registrierung des Betreibers verlangt. Die Ausnahme betrifft nur den Karteneintrag: Rasterwert, Koordination und Erlaubnis gelten für jede Drohne. Achtung: Auch Drohnen unter 250 g mit Kamera sind in der Regel registrierungspflichtig (Artikel 14 Absatz 5 der Verordnung (EU) 2019/947; ausgenommen Spielzeug).',
+    sceneH: 'Das Grid im Querschnitt',
+    sceneLead: 'Ein ziviler Flugplatz von der Seite. Nicht maßstabsgetreu. Die Höhe im Grid gilt über Grund. Die Grenze von 120 m in der offenen Kategorie gilt weiter, auch außerhalb dieser Gebiete und selbst wenn ein Rasterwert höher wäre.',
+    sceneNote: 'Beispielwerte — echte Werte findest du in DroneMap',
+    sceneAria: 'Querschnitt von einem zivilen Flugplatz nach außen: Innenzone, Außenzone und Säulen mit Beispiel-Rasterwerten über dem Gelände',
+    legendHtml: '<li><i class="sw grn"></i><span><b>Grüne Säule:</b> Bis zu dieser Höhe ist keine Koordination nötig.</span></li>'
+      + '<li><i class="sw hatch"></i><span><b>Orange Schraffur:</b> Über dem Rasterwert darfst du nur nach Koordination fliegen.</span></li>'
+      + '<li><i class="sw zero"></i><span><b>Rot, Wert 0:</b> ohne Koordination kein Flug.</span></li>'
+      + '<li><i class="sw dash"></i><span><b>Innen- und Außenzone:</b> In der Innenzone braucht jeder Flug einen Eintrag in DroneMap, in der zivilen Außenzone nur ein Flug über dem Rasterwert.</span></li>',
+    svgAirport: 'Flugplatz', svgInner: 'Innenzone', svgOuter: 'Außenzone', svgEntry: 'Eintrag in DroneMap',
+    svgExample: 'Beispielwerte',
+    svgOut: 'außerhalb', svgRule: 'allgemeine Regel', svgEdge: 'Rand der CTR/ATZ',
+    tableH: 'Was wo gilt',
+    tableLead: 'Die sechs Beschränkungsgebiete LKR314A bis LKR314F gelten rund um die Uhr, vom Boden bis zur Obergrenze der CTR bzw. ATZ (siehe AIP Tschechien).',
+    thArea: 'Gebiet', thBelow: 'Bis zum Rasterwert', thAbove: 'Über dem Rasterwert', thMap: 'Eintrag in DroneMap', thId: 'Kennung',
+    stOk: 'Erlaubt', stCoord: 'Koordination', stPerm: 'Erlaubnis',
+    rows: [
+      row('Ziviler Flugplatz, Außenzone', 'LKR314A, LKR314C', ['ok', 'Ohne weitere Bedingung.'], ['coord', 'Vorherige Koordination mit der Flugsicherungsstelle und Eintrag in DroneMap.'], 'Nur über dem Rasterwert', 'CTR und ATZ mit IFR-Verfahren, außerhalb der Innenzone. Prag: außerhalb eines Radius von 5,5 km um den Flugplatzbezugspunkt.'),
+      row('Ziviler Flugplatz, Innenzone', 'LKR314B, LKR314D', ['ok', 'Erlaubt mit Eintrag in DroneMap.'], ['coord', 'Vorherige Koordination mit der Flugsicherungsstelle und dem Flugplatzbetreiber.'], 'Immer', 'Bis 1 km um die Flugplatzgrenze (Perimeter) und 1 km beiderseits der Bahnachse, verlängert um 5 km ab der Schwelle. Prag: innerhalb eines Radius von 5,5 km um den Flugplatzbezugspunkt.'),
+      row('Militärflugplatz, Außenzone', 'LKR314E', ['ok', 'Erlaubt mit Eintrag in DroneMap.'], ['coord', 'Vorherige Koordination mit der militärischen Flugverkehrskontrolle.'], 'Immer', 'Militärische Kontrollzone (MCTR), außerhalb der Innenzone.'),
+      row('Militärflugplatz, Innenzone', 'LKR314F', ['perm', 'Kein Rasterwert: nur mit vorheriger Erlaubnis des Flugplatzbetreibers und Koordination mit der militärischen Flugverkehrskontrolle.'], ['perm', 'Dieselben Bedingungen.'], 'Immer', '2,5 km parallel zur Bahnachse, 1,5 km über die Schwelle hinaus, und 1 km parallel zur um 5 km ab der Schwelle verlängerten Bahnachse.'),
+    ],
+    rulesH: 'Die Regeln im Einzelnen',
+    cards: [
+      { h: 'Was ist das Grid?', p: 'Eine Rasterebene der Karte aus Vierecken. Jedes Feld hat einen Wert: die höchste erlaubte Höhe über Grund. Er berücksichtigt die Hindernis-Schutzflächen des Flugplatzes (Gelände im Vergleich mit diesen Flächen, gerundete Differenz) sowie die geltenden Regeln und die Betriebslage am Flugplatz. Risiken am Boden berücksichtigt er nicht.' },
+      { h: 'Wert 0', p: 'In einem Feld mit dem Wert <b>0</b> darfst du ohne Koordination nicht fliegen.' },
+      { h: 'Wo lese ich den Wert ab?', p: 'In <b>DroneMap</b>, der amtlichen digitalen Karte. Maßgeblich ist der ' + A(SRC_AIM, 'Datensatz „Grid“') + ', der am Flugtag als aktuell veröffentlicht ist.' },
+      { h: 'Koordination', p: 'Koordiniere vor dem Flug. Das Verfahren steht auf der ' + A(SRC_COORD, 'Seite zur Koordination') + ' (tschechisch). In der zivilen Innenzone gehört auch der Flugplatzbetreiber dazu. Empfohlen ist, mindestens drei Arbeitstage vorher zu koordinieren. In den zivilen Gebieten (A bis D) kann die Flugsicherung eine Freigabe, ständigen Funkkontakt und einen Transponder verlangen.' },
+      { h: 'Eintrag in DroneMap und Ausnahme', p: 'Der Eintrag nennt den Betriebsbereich mit Ort, Höhe und Zeit, Drohnentyp und Gewichtsklasse sowie die Registrierungsnummer des Betreibers. Er entfällt für Drohnen, für die Artikel 14 der Verordnung (EU) 2019/947 keine Registrierung des Betreibers verlangt. Die Ausnahme betrifft nur den Karteneintrag: Rasterwert, Koordination und Erlaubnis gelten für jede Drohne. Achtung: Auch Drohnen unter 250 g mit Kamera sind in der Regel registrierungspflichtig (Artikel 14 Absatz 5 der Verordnung (EU) 2019/947; ausgenommen Spielzeug).' },
+      { h: 'Deine Verantwortung', p: 'In den zivilen Gebieten (LKR314A bis D) gibt die Flugsicherung Drohnen grundsätzlich keine Verkehrsinformationen und verhindert keine Zusammenstöße. Der Fernpilot bleibt verantwortlich, bemannten Luftfahrzeugen auszuweichen.' },
+    ],
+    specialH: 'Sonderfälle',
+    specialHtml: '<li><b>Prag (LKPR).</b> Die Innenzone ist ein Kreis mit einem Radius von 5,5 km um den Flugplatzbezugspunkt (ARP), die Außenzone liegt außerhalb davon.</li>'
+      + '<li><b>Militärflugplätze:</b> Praha-Kbely (LKKB), Čáslav (LKCV), Náměšť (LKNA) und Pardubice (LKPD).</li>'
+      + '<li><b>Andere Zonen gelten zusätzlich.</b> LKR310–LKR320 betreffen unter anderem Siedlungen, Straßen, Bahnstrecken und Schutzgebiete. Prüfe auch diese.</li>',
+    noticeH: 'Diese Seite zeigt keine Rasterwerte',
+    noticeHtml: 'Diese Seite zeigt keine Rasterwerte: Du kannst hier keine erlaubte Höhe ablesen. Sie ersetzt nicht die amtliche Karte <b>DroneMap</b>. Die Zahlen in der Grafik sind erfundene Beispiele.',
+    srcH: 'Originalquellen',
+    srcLead: 'Verbindlich ist der amtliche Text.',
+    srcListHtml: srcList([
+      ['Luftfahrtbehörde (ÚCL)', 'Allgemeinverfügung LKR314 (PDF)', '(tschechisch). Der verbindliche Text vom 15. August 2025, Az. 13356-25-701.'],
+      ['Luftfahrtbehörde (ÚCL)', 'Übersicht der geografischen Zonen für Drohnen', '(tschechisch).'],
+      ['Létejte zodpovědně', 'Das Grid erklärt', '(tschechisch).'],
+      ['Létejte zodpovědně', 'Koordination an Flugplätzen', '(tschechisch). So koordinierst du einen Flug.'],
+      ['Tschechischer Flugberatungsdienst', 'Geografische UAS-Zonen', '(tschechisch). Der maßgebliche Datensatz „Grid“.'],
+      ['Amtliche digitale Karte', 'DroneMap', '(Web-Anwendung). Werte ablesen und Flug eintragen.'],
+      ['Europäische Union', 'Durchführungsverordnung (EU) 2019/947', '(alle EU-Sprachen). Die EU-Regeln für Drohnen.'],
+    ]),
+    mapBtn: 'DroneMap öffnen (amtliche Karte)',
+    footDisc: 'Diese Seite ist eine Zusammenfassung in einfachen Worten von SkyCheck. Sie ist keine Rechtsberatung und keine amtliche Seite. Prüfe vor dem Flug die amtlichen Quellen.',
+    stand: 'Seite geprüft am 23.12.2026',
+    footLinksHtml: foot('CTR-Höhenregeln für Deutschland', 'Niederlande: CTR-Drohnenregeln'),
+    imprint: 'Impressum',
+  },
+  fr: {
+    title: 'Tchéquie : règles pour drones près des aérodromes (Grid)',
+    metaDesc: 'Drones près des aérodromes tchèques avec zone de contrôle (CTR) ou procédures IFR dans une ATZ : zone intérieure, zone extérieure et grille « Grid », avec les sources officielles.',
+    langLabel: 'Changer de langue',
+    themeLabel: 'Changer de thème',
+    back: '← Retour à SkyCheck',
+    eyebrow: 'Tchéquie · CTR et ATZ · drones',
+    h1: 'Drones près des aérodromes tchèques : la grille « Grid »',
+    sub: 'Sur les aérodromes dotés d’une zone de contrôle (CTR) ou de procédures IFR dans une zone de circulation d’aérodrome (ATZ), la Tchéquie applique une zone intérieure, une zone extérieure et une grille de hauteurs, le « Grid ». L’Allemagne a des hauteurs fixes par zone ; la Tchéquie a une valeur propre à chaque case. Cette page explique les règles en vigueur depuis le 1er septembre 2025. Elle ne constitue pas un conseil juridique.',
+    catNote: 'Ces règles valent pour la <b>catégorie ouverte</b> et pour les scénarios standard de la <b>catégorie spécifique</b>. Avec une autorisation d’exploitation en catégorie spécifique, l’autorité de l’aviation civile peut fixer d’autres conditions.',
+    answerH: 'Réponse courte pour la catégorie ouverte',
+    answerHtml: '<b>Aérodromes civils :</b> jusqu’à la valeur de la grille, vous pouvez voler sans autre condition dans la zone extérieure, et dans la zone intérieure seulement après avoir déclaré votre vol dans DroneMap. Au-dessus de la valeur, il faut une coordination préalable avec l’organisme de la circulation aérienne (en zone intérieure aussi avec l’exploitant de l’aérodrome) et une déclaration dans DroneMap. Sur les aérodromes militaires, la déclaration dans DroneMap est toujours requise. En zone extérieure, vous pouvez alors voler jusqu’à la valeur de la grille, au-dessus seulement après coordination avec le contrôle aérien militaire. En zone intérieure, uniquement avec l’autorisation de l’exploitant de l’aérodrome et une coordination avec le contrôle aérien militaire.',
+    answerNote: 'Une valeur 0 signifie : aucun vol sans coordination. D’autres zones géographiques s’appliquent en plus. La déclaration dans DroneMap n’est pas exigée pour les drones dont l’exploitant n’a pas à s’enregistrer selon l’article 14 du règlement (UE) 2019/947. L’exemption ne concerne que la déclaration sur la carte : la valeur de la grille, la coordination et l’autorisation s’appliquent à tout drone. Attention : les drones de moins de 250 g avec caméra sont eux aussi en règle générale soumis à l’enregistrement (article 14, paragraphe 5, du règlement (UE) 2019/947 ; jouets exceptés).',
+    sceneH: 'La grille en coupe',
+    sceneLead: 'Un aérodrome civil vu de côté. Pas à l’échelle. La hauteur de la grille est comptée au-dessus du sol. La limite de 120 m de la catégorie ouverte reste applicable, y compris hors de ces zones et même si une valeur de la grille était plus élevée.',
+    sceneNote: 'Valeurs données en exemple — les vraies valeurs sont dans DroneMap',
+    sceneAria: 'Coupe depuis un aérodrome civil vers l’extérieur : zone intérieure, zone extérieure et colonnes avec des valeurs d’exemple au-dessus du terrain',
+    legendHtml: '<li><i class="sw grn"></i><span><b>Colonne verte :</b> jusqu’à cette hauteur, aucune coordination n’est nécessaire.</span></li>'
+      + '<li><i class="sw hatch"></i><span><b>Hachures orange :</b> au-dessus de la valeur, le vol n’est possible qu’après coordination.</span></li>'
+      + '<li><i class="sw zero"></i><span><b>Rouge, valeur 0 :</b> aucun vol sans coordination.</span></li>'
+      + '<li><i class="sw dash"></i><span><b>Zones intérieure et extérieure :</b> en zone intérieure, chaque vol doit être déclaré dans DroneMap ; en zone extérieure civile, seulement un vol au-dessus de la valeur.</span></li>',
+    svgAirport: 'Aérodrome', svgInner: 'Zone intérieure', svgOuter: 'Zone extérieure', svgEntry: 'saisie dans DroneMap',
+    svgExample: 'Valeurs d’exemple',
+    svgOut: 'hors', svgRule: 'règle générale', svgEdge: 'limite CTR/ATZ',
+    tableH: 'Ce qui s’applique où',
+    tableLead: 'Les six zones réglementées LKR314A à LKR314F sont actives en permanence, du sol jusqu’à la limite supérieure de la CTR ou de l’ATZ (voir l’AIP tchèque).',
+    thArea: 'Zone', thBelow: 'Jusqu’à la valeur de la grille', thAbove: 'Au-dessus de la valeur', thMap: 'Déclaration DroneMap', thId: 'Identifiant',
+    stOk: 'Autorisé', stCoord: 'Coordination', stPerm: 'Autorisation',
+    rows: [
+      row('Aérodrome civil, zone extérieure', 'LKR314A, LKR314C', ['ok', 'Sans autre condition.'], ['coord', 'Coordination préalable avec l’organisme de la circulation aérienne et déclaration dans DroneMap.'], 'Seulement au-dessus de la valeur', 'CTR et ATZ avec procédures IFR, hors zone intérieure. Prague : hors d’un rayon de 5,5 km autour du point de référence de l’aérodrome.'),
+      row('Aérodrome civil, zone intérieure', 'LKR314B, LKR314D', ['ok', 'Autorisé avec déclaration dans DroneMap.'], ['coord', 'Coordination préalable avec l’organisme de la circulation aérienne et l’exploitant de l’aérodrome.'], 'Toujours', 'Jusqu’à 1 km de la limite (périmètre) de l’aérodrome et 1 km de part et d’autre de l’axe de piste, prolongé de 5 km à partir du seuil. Prague : dans un rayon de 5,5 km autour du point de référence.'),
+      row('Aérodrome militaire, zone extérieure', 'LKR314E', ['ok', 'Autorisé avec déclaration dans DroneMap.'], ['coord', 'Coordination préalable avec le contrôle aérien militaire.'], 'Toujours', 'Zone de contrôle militaire (MCTR), hors zone intérieure.'),
+      row('Aérodrome militaire, zone intérieure', 'LKR314F', ['perm', 'Pas de valeur de grille : uniquement avec l’autorisation préalable de l’exploitant de l’aérodrome et une coordination avec le contrôle aérien militaire.'], ['perm', 'Mêmes conditions.'], 'Toujours', '2,5 km parallèlement à l’axe de piste, 1,5 km au-delà du seuil, et 1 km parallèlement à l’axe prolongé de 5 km à partir du seuil.'),
+    ],
+    rulesH: 'Les règles point par point',
+    cards: [
+      { h: 'Qu’est-ce que le Grid ?', p: 'Une couche cartographique quadrillée. Chaque case porte une valeur : la hauteur maximale autorisée au-dessus du sol. Elle tient compte des surfaces de protection contre les obstacles de l’aérodrome (terrain comparé à ces surfaces, différence arrondie) ainsi que des règles en vigueur et de la situation d’exploitation de l’aérodrome. Elle ne tient pas compte des risques au sol.' },
+      { h: 'Valeur 0', p: 'Dans une case à <b>0</b>, aucun vol sans coordination.' },
+      { h: 'Où lire la valeur ?', p: 'Dans <b>DroneMap</b>, la carte numérique officielle. Fait foi le ' + A(SRC_AIM, 'jeu de données « Grid »') + ' publié comme actuel le jour du vol.' },
+      { h: 'Coordination', p: 'Coordonnez avant le vol. La procédure figure sur la ' + A(SRC_COORD, 'page de coordination') + ' (en tchèque). En zone intérieure civile, l’exploitant de l’aérodrome doit aussi être contacté. Il est recommandé de coordonner au moins trois jours ouvrables à l’avance. Dans les zones civiles (A à D), les services de la circulation aérienne peuvent exiger une clairance, un contact radio permanent et un transpondeur.' },
+      { h: 'Déclaration DroneMap et exemption', p: 'La déclaration indique la zone d’exploitation avec le lieu, la hauteur et l’heure, le type de drone et sa classe de masse, ainsi que le numéro d’enregistrement de l’exploitant. Elle n’est pas exigée pour les drones dont l’exploitant n’a pas à s’enregistrer selon l’article 14 du règlement (UE) 2019/947. L’exemption ne concerne que la déclaration sur la carte : la valeur de la grille, la coordination et l’autorisation s’appliquent à tout drone. Attention : les drones de moins de 250 g avec caméra sont eux aussi en règle générale soumis à l’enregistrement (article 14, paragraphe 5, du règlement (UE) 2019/947 ; jouets exceptés).' },
+      { h: 'Votre responsabilité', p: 'Dans les zones civiles (LKR314A à D), les services de la circulation aérienne ne fournissent en principe aucune information de trafic aux drones et n’assurent pas la prévention des collisions. Le télépilote reste responsable d’éviter les aéronefs avec équipage.' },
+    ],
+    specialH: 'Cas particuliers',
+    specialHtml: '<li><b>Prague (LKPR).</b> La zone intérieure est un cercle d’un rayon de 5,5 km autour du point de référence de l’aérodrome (ARP) ; la zone extérieure est au-delà.</li>'
+      + '<li><b>Aérodromes militaires :</b> Praha-Kbely (LKKB), Čáslav (LKCV), Náměšť (LKNA) et Pardubice (LKPD).</li>'
+      + '<li><b>D’autres zones s’appliquent en plus.</b> LKR310–LKR320 concernent notamment les zones bâties, les routes, les voies ferrées et les espaces protégés. Vérifiez-les aussi.</li>',
+    noticeH: 'Cette page n’affiche aucune valeur de grille',
+    noticeHtml: 'Cette page n’affiche aucune valeur de grille : vous ne pouvez y lire aucune hauteur autorisée. Elle ne remplace pas la carte officielle <b>DroneMap</b>. Les chiffres du dessin sont des exemples inventés.',
+    srcH: 'Sources originales',
+    srcLead: 'Seul le texte officiel fait foi.',
+    srcListHtml: srcList([
+      ['Autorité de l’aviation civile', 'Mesure de portée générale LKR314 (PDF)', '(tchèque). Le texte contraignant du 15 août 2025, réf. 13356-25-701.'],
+      ['Autorité de l’aviation civile', 'Aperçu des zones géographiques pour drones', '(tchèque).'],
+      ['Létejte zodpovědně', 'Le Grid expliqué', '(tchèque).'],
+      ['Létejte zodpovědně', 'Coordination aux aérodromes', '(tchèque). Comment coordonner un vol.'],
+      ['Service d’information aéronautique tchèque', 'Zones géographiques UAS', '(tchèque). Le jeu de données « Grid » qui fait foi.'],
+      ['Carte numérique officielle', 'DroneMap', '(application web). Lire les valeurs et déclarer le vol.'],
+      ['Union européenne', 'Règlement d’exécution (UE) 2019/947', '(toutes les langues de l’UE). Les règles européennes pour les drones.'],
+    ]),
+    mapBtn: 'Ouvrir DroneMap (carte officielle)',
+    footDisc: 'Cette page est un résumé en langage simple rédigé par SkyCheck. Ce n’est ni un conseil juridique ni une page officielle. Vérifiez les sources officielles avant de voler.',
+    stand: 'Page vérifiée le 23/12/2026',
+    footLinksHtml: foot('Règles de hauteur CTR pour l’Allemagne', 'Pays-Bas : règles CTR pour drones'),
+    imprint: 'Mentions légales',
+  },
+  es: {
+    title: 'Chequia: normas para drones cerca de aeródromos (Grid)',
+    metaDesc: 'Drones cerca de aeródromos checos con zona de control (CTR) o procedimientos IFR en una ATZ: zona interior, zona exterior y la cuadrícula «Grid», con las fuentes oficiales.',
+    langLabel: 'Cambiar idioma',
+    themeLabel: 'Cambiar tema',
+    back: '← Volver a SkyCheck',
+    eyebrow: 'Chequia · CTR y ATZ · drones',
+    h1: 'Drones cerca de aeródromos checos: la cuadrícula «Grid»',
+    sub: 'En los aeródromos con zona de control (CTR) o con procedimientos IFR en una zona de tránsito de aeródromo (ATZ), Chequia aplica una zona interior, una zona exterior y una cuadrícula de alturas, el «Grid». Alemania tiene alturas fijas por zona; Chequia tiene un valor propio para cada casilla. Esta página explica las normas vigentes desde el 1 de septiembre de 2025. No es asesoramiento jurídico.',
+    catNote: 'Estas normas se aplican a la <b>categoría abierta</b> y a los escenarios estándar de la <b>categoría específica</b>. Con una autorización operacional en la categoría específica, la autoridad de aviación civil puede fijar otras condiciones.',
+    answerH: 'Respuesta corta para la categoría abierta',
+    answerHtml: '<b>Aeródromos civiles:</b> hasta el valor de la cuadrícula puedes volar en la zona exterior sin más condiciones y en la zona interior solo después de registrar tu vuelo en DroneMap. Por encima del valor necesitas coordinación previa con la dependencia de tránsito aéreo (en la zona interior también con el gestor del aeródromo) y un registro en DroneMap. En los aeródromos militares el registro en DroneMap siempre es obligatorio. En la zona exterior puedes volar entonces hasta el valor de la cuadrícula; por encima, solo tras coordinar con el control aéreo militar. En la zona interior, solo con permiso del gestor del aeródromo y coordinación con el control aéreo militar.',
+    answerNote: 'Un valor 0 significa: no se vuela sin coordinación. Además se aplican otras zonas geográficas. El registro en DroneMap no se exige a los drones cuyo operador no tiene que registrarse según el artículo 14 del Reglamento (UE) 2019/947. La exención solo afecta al registro en el mapa: el valor de la cuadrícula, la coordinación y el permiso se aplican a todos los drones. Atención: los drones de menos de 250 g con cámara también suelen requerir el registro del operador (artículo 14, apartado 5, del Reglamento (UE) 2019/947; salvo juguetes).',
+    sceneH: 'La cuadrícula en sección',
+    sceneLead: 'Un aeródromo civil visto de lado. No está a escala. La altura de la cuadrícula se mide sobre el terreno. El límite de 120 m de la categoría abierta sigue vigente, también fuera de estas áreas y aunque un valor de la cuadrícula fuera mayor.',
+    sceneNote: 'Valores de ejemplo — los valores reales están en DroneMap',
+    sceneAria: 'Sección desde un aeródromo civil hacia fuera: zona interior, zona exterior y columnas con valores de ejemplo sobre el terreno',
+    legendHtml: '<li><i class="sw grn"></i><span><b>Columna verde:</b> hasta esta altura no hace falta coordinación.</span></li>'
+      + '<li><i class="sw hatch"></i><span><b>Rayado naranja:</b> por encima del valor solo puedes volar tras coordinar.</span></li>'
+      + '<li><i class="sw zero"></i><span><b>Rojo, valor 0:</b> no se vuela sin coordinación.</span></li>'
+      + '<li><i class="sw dash"></i><span><b>Zonas interior y exterior:</b> en la zona interior todo vuelo necesita registro en DroneMap; en la zona exterior civil, solo un vuelo por encima del valor.</span></li>',
+    svgAirport: 'Aeródromo', svgInner: 'Zona interior', svgOuter: 'Zona exterior', svgEntry: 'registro en DroneMap',
+    svgExample: 'Valores de ejemplo',
+    svgOut: 'fuera de', svgRule: 'norma general', svgEdge: 'borde CTR/ATZ',
+    tableH: 'Qué se aplica dónde',
+    tableLead: 'Las seis áreas restringidas LKR314A a LKR314F rigen las 24 horas, desde el suelo hasta el límite superior de la CTR o ATZ (véase la AIP checa).',
+    thArea: 'Área', thBelow: 'Hasta el valor de la cuadrícula', thAbove: 'Por encima del valor', thMap: 'Registro en DroneMap', thId: 'Código',
+    stOk: 'Permitido', stCoord: 'Coordinación', stPerm: 'Permiso',
+    rows: [
+      row('Aeródromo civil, zona exterior', 'LKR314A, LKR314C', ['ok', 'Sin más condiciones.'], ['coord', 'Coordinación previa con la dependencia de tránsito aéreo y registro en DroneMap.'], 'Solo por encima del valor', 'CTR y ATZ con procedimientos IFR, fuera de la zona interior. Praga: fuera de un radio de 5,5 km alrededor del punto de referencia del aeródromo.'),
+      row('Aeródromo civil, zona interior', 'LKR314B, LKR314D', ['ok', 'Permitido con registro en DroneMap.'], ['coord', 'Coordinación previa con la dependencia de tránsito aéreo y con el gestor del aeródromo.'], 'Siempre', 'Hasta 1 km del perímetro del aeródromo y 1 km a cada lado del eje de pista, prolongado 5 km desde el umbral. Praga: dentro de un radio de 5,5 km alrededor del punto de referencia.'),
+      row('Aeródromo militar, zona exterior', 'LKR314E', ['ok', 'Permitido con registro en DroneMap.'], ['coord', 'Coordinación previa con el control aéreo militar.'], 'Siempre', 'Zona de control militar (MCTR), fuera de la zona interior.'),
+      row('Aeródromo militar, zona interior', 'LKR314F', ['perm', 'No hay valor de cuadrícula: solo con permiso previo del gestor del aeródromo y coordinación con el control aéreo militar.'], ['perm', 'Las mismas condiciones.'], 'Siempre', '2,5 km en paralelo al eje de pista, 1,5 km más allá del umbral, y 1 km en paralelo al eje prolongado 5 km desde el umbral.'),
+    ],
+    rulesH: 'Las normas una por una',
+    cards: [
+      { h: '¿Qué es el Grid?', p: 'Una capa cartográfica cuadriculada. Cada casilla tiene un valor: la altura máxima permitida sobre el terreno. Tiene en cuenta las superficies de protección de obstáculos del aeródromo (terreno comparado con esas superficies, diferencia redondeada), así como las normas vigentes y la situación operativa del aeródromo. No tiene en cuenta los riesgos en tierra.' },
+      { h: 'Valor 0', p: 'En una casilla con valor <b>0</b> no puedes volar sin coordinación.' },
+      { h: '¿Dónde miro el valor?', p: 'En <b>DroneMap</b>, el mapa digital oficial. Cuenta el ' + A(SRC_AIM, 'conjunto de datos «Grid»') + ' publicado como vigente el día del vuelo.' },
+      { h: 'Coordinación', p: 'Coordina antes del vuelo. El procedimiento está en la ' + A(SRC_COORD, 'página de coordinación') + ' (en checo). En la zona interior civil hay que incluir también al gestor del aeródromo. Se recomienda coordinar con al menos tres días laborables de antelación. En las áreas civiles (A a D), los servicios de tránsito aéreo pueden exigir una autorización, contacto por radio permanente y un transpondedor.' },
+      { h: 'Registro en DroneMap y exención', p: 'El registro indica el área de operación con lugar, altura y hora, el tipo de dron y su categoría de peso, y el número de registro del operador. No se exige a los drones cuyo operador no tiene que registrarse según el artículo 14 del Reglamento (UE) 2019/947. La exención solo afecta al registro en el mapa: el valor de la cuadrícula, la coordinación y el permiso se aplican a todos los drones. Atención: los drones de menos de 250 g con cámara también suelen requerir el registro del operador (artículo 14, apartado 5, del Reglamento (UE) 2019/947; salvo juguetes).' },
+      { h: 'Tu responsabilidad', p: 'En las áreas civiles (LKR314A a D), los servicios de tránsito aéreo en principio no dan información de tráfico a los drones ni evitan colisiones. El piloto a distancia sigue siendo responsable de apartarse de las aeronaves tripuladas.' },
+    ],
+    specialH: 'Casos especiales',
+    specialHtml: '<li><b>Praga (LKPR).</b> La zona interior es un círculo de 5,5 km de radio alrededor del punto de referencia del aeródromo (ARP); la zona exterior queda fuera.</li>'
+      + '<li><b>Aeródromos militares:</b> Praha-Kbely (LKKB), Čáslav (LKCV), Náměšť (LKNA) y Pardubice (LKPD).</li>'
+      + '<li><b>Se aplican además otras zonas.</b> LKR310–LKR320 afectan, entre otras cosas, a zonas edificadas, carreteras, vías férreas y espacios protegidos. Consúltalas también.</li>',
+    noticeH: 'Esta página no muestra valores de la cuadrícula',
+    noticeHtml: 'Esta página no muestra valores de la cuadrícula: aquí no puedes leer ninguna altura permitida. No sustituye al mapa oficial <b>DroneMap</b>. Las cifras del dibujo son ejemplos inventados.',
+    srcH: 'Fuentes originales',
+    srcLead: 'El texto oficial es el vinculante.',
+    srcListHtml: srcList([
+      ['Autoridad de Aviación Civil', 'Medida de carácter general LKR314 (PDF)', '(checo). El texto vinculante del 15 de agosto de 2025, ref. 13356-25-701.'],
+      ['Autoridad de Aviación Civil', 'Resumen de las zonas geográficas para drones', '(checo).'],
+      ['Létejte zodpovědně', 'El Grid explicado', '(checo).'],
+      ['Létejte zodpovědně', 'Coordinación en aeródromos', '(checo). Cómo coordinar un vuelo.'],
+      ['Servicio checo de información aeronáutica', 'Zonas geográficas de UAS', '(checo). El conjunto de datos «Grid» que cuenta.'],
+      ['Mapa digital oficial', 'DroneMap', '(aplicación web). Consultar valores y registrar el vuelo.'],
+      ['Unión Europea', 'Reglamento de Ejecución (UE) 2019/947', '(todas las lenguas de la UE). Las normas europeas para drones.'],
+    ]),
+    mapBtn: 'Abrir DroneMap (mapa oficial)',
+    footDisc: 'Esta página es un resumen en lenguaje sencillo de SkyCheck. No es asesoramiento jurídico ni una página oficial. Consulta las fuentes oficiales antes de volar.',
+    stand: 'Página revisada el 23/12/2026',
+    footLinksHtml: foot('Normas de altura CTR para Alemania', 'Países Bajos: normas CTR para drones'),
+    imprint: 'Aviso legal',
+  },
+  it: {
+    title: 'Repubblica Ceca: regole per i droni vicino agli aerodromi (Grid)',
+    metaDesc: 'Droni vicino agli aerodromi cechi con zona di controllo (CTR) o procedure IFR in una ATZ: zona interna, zona esterna e griglia «Grid», con le fonti ufficiali.',
+    langLabel: 'Cambia lingua',
+    themeLabel: 'Cambia tema',
+    back: '← Torna a SkyCheck',
+    eyebrow: 'Repubblica Ceca · CTR e ATZ · droni',
+    h1: 'Droni vicino agli aerodromi cechi: la griglia «Grid»',
+    sub: 'Negli aerodromi con zona di controllo (CTR) o con procedure IFR in una zona di traffico di aerodromo (ATZ) la Repubblica Ceca applica una zona interna, una zona esterna e una griglia delle altezze, il «Grid». La Germania ha altezze fisse per zona; la Repubblica Ceca ha un valore proprio per ogni riquadro. Questa pagina spiega le regole in vigore dal 1° settembre 2025. Non è una consulenza legale.',
+    catNote: 'Queste regole valgono per la <b>categoria aperta</b> e per gli scenari standard della <b>categoria specifica</b>. Con un’autorizzazione operativa nella categoria specifica, l’autorità per l’aviazione civile può stabilire condizioni diverse.',
+    answerH: 'Risposta breve per la categoria aperta',
+    answerHtml: '<b>Aerodromi civili:</b> fino al valore della griglia puoi volare nella zona esterna senza altre condizioni e nella zona interna solo dopo aver inserito il volo in DroneMap. Sopra il valore servono il coordinamento preventivo con l’ente del traffico aereo (nella zona interna anche con il gestore dell’aerodromo) e l’inserimento in DroneMap. Negli aerodromi militari l’inserimento in DroneMap è sempre necessario. Nella zona esterna puoi allora volare fino al valore della griglia, sopra solo dopo il coordinamento con il controllo del traffico aereo militare. Nella zona interna solo con il permesso del gestore dell’aerodromo e il coordinamento con il controllo del traffico aereo militare.',
+    answerNote: 'Un valore 0 significa: niente volo senza coordinamento. Si applicano inoltre altre zone geografiche. L’inserimento in DroneMap non è richiesto per i droni il cui operatore non deve registrarsi secondo l’articolo 14 del regolamento (UE) 2019/947. L’esenzione riguarda solo l’inserimento nella mappa: valore della griglia, coordinamento e permesso valgono per ogni drone. Attenzione: anche i droni sotto i 250 g con fotocamera richiedono di norma la registrazione dell’operatore (articolo 14, paragrafo 5, del regolamento (UE) 2019/947; esclusi i giocattoli).',
+    sceneH: 'La griglia in sezione',
+    sceneLead: 'Un aerodromo civile visto di lato. Non in scala. L’altezza della griglia si misura dal suolo. Il limite di 120 m della categoria aperta resta valido, anche fuori da queste aree e anche se un valore della griglia fosse più alto.',
+    sceneNote: 'Valori di esempio — i valori reali si trovano in DroneMap',
+    sceneAria: 'Sezione da un aerodromo civile verso l’esterno: zona interna, zona esterna e colonne con valori di esempio sopra il terreno',
+    legendHtml: '<li><i class="sw grn"></i><span><b>Colonna verde:</b> fino a questa altezza non serve alcun coordinamento.</span></li>'
+      + '<li><i class="sw hatch"></i><span><b>Tratteggio arancione:</b> sopra il valore puoi volare solo dopo il coordinamento.</span></li>'
+      + '<li><i class="sw zero"></i><span><b>Rosso, valore 0:</b> niente volo senza coordinamento.</span></li>'
+      + '<li><i class="sw dash"></i><span><b>Zona interna ed esterna:</b> nella zona interna ogni volo va inserito in DroneMap; nella zona esterna civile solo un volo sopra il valore.</span></li>',
+    svgAirport: 'Aerodromo', svgInner: 'Zona interna', svgOuter: 'Zona esterna', svgEntry: 'voce in DroneMap',
+    svgExample: 'Valori di esempio',
+    svgOut: 'fuori', svgRule: 'regola generale', svgEdge: 'bordo CTR/ATZ',
+    tableH: 'Che cosa vale dove',
+    tableLead: 'Le sei aree regolamentate da LKR314A a LKR314F valgono 24 ore su 24, dal suolo fino al limite superiore della CTR o ATZ (vedi l’AIP ceca).',
+    thArea: 'Area', thBelow: 'Fino al valore della griglia', thAbove: 'Sopra il valore', thMap: 'Inserimento in DroneMap', thId: 'Sigla',
+    stOk: 'Consentito', stCoord: 'Coordinamento', stPerm: 'Permesso',
+    rows: [
+      row('Aerodromo civile, zona esterna', 'LKR314A, LKR314C', ['ok', 'Senza altre condizioni.'], ['coord', 'Coordinamento preventivo con l’ente del traffico aereo e inserimento in DroneMap.'], 'Solo sopra il valore', 'CTR e ATZ con procedure IFR, fuori dalla zona interna. Praga: fuori da un raggio di 5,5 km intorno al punto di riferimento dell’aerodromo.'),
+      row('Aerodromo civile, zona interna', 'LKR314B, LKR314D', ['ok', 'Consentito con inserimento in DroneMap.'], ['coord', 'Coordinamento preventivo con l’ente del traffico aereo e con il gestore dell’aerodromo.'], 'Sempre', 'Entro 1 km dal perimetro dell’aerodromo e 1 km per lato dall’asse pista, prolungato di 5 km dalla soglia. Praga: entro un raggio di 5,5 km intorno al punto di riferimento.'),
+      row('Aerodromo militare, zona esterna', 'LKR314E', ['ok', 'Consentito con inserimento in DroneMap.'], ['coord', 'Coordinamento preventivo con il controllo del traffico aereo militare.'], 'Sempre', 'Zona di controllo militare (MCTR), fuori dalla zona interna.'),
+      row('Aerodromo militare, zona interna', 'LKR314F', ['perm', 'Nessun valore di griglia: solo con il permesso preventivo del gestore dell’aerodromo e il coordinamento con il controllo del traffico aereo militare.'], ['perm', 'Le stesse condizioni.'], 'Sempre', '2,5 km parallelamente all’asse pista, 1,5 km oltre la soglia, e 1 km parallelamente all’asse prolungato di 5 km dalla soglia.'),
+    ],
+    rulesH: 'Le regole una per una',
+    cards: [
+      { h: 'Che cos’è il Grid?', p: 'Un livello cartografico a riquadri. Ogni riquadro ha un valore: l’altezza massima consentita dal suolo. Tiene conto delle superfici di protezione dagli ostacoli dell’aerodromo (terreno confrontato con queste superfici, differenza arrotondata), nonché delle regole vigenti e della situazione operativa dell’aerodromo. Non considera i rischi a terra.' },
+      { h: 'Valore 0', p: 'In un riquadro con valore <b>0</b> non puoi volare senza coordinamento.' },
+      { h: 'Dove leggo il valore?', p: 'In <b>DroneMap</b>, la mappa digitale ufficiale. Fa fede l’' + A(SRC_AIM, 'insieme di dati «Grid»') + ' pubblicato come attuale il giorno del volo.' },
+      { h: 'Coordinamento', p: 'Coordina prima del volo. La procedura è descritta nella ' + A(SRC_COORD, 'pagina sul coordinamento') + ' (in ceco). Nella zona interna civile va coinvolto anche il gestore dell’aerodromo. Si raccomanda di coordinare con almeno tre giorni lavorativi di anticipo. Nelle aree civili (da A a D) i servizi del traffico aereo possono richiedere un’autorizzazione, il contatto radio continuo e un transponder.' },
+      { h: 'Inserimento in DroneMap ed esenzione', p: 'La voce indica l’area operativa con luogo, altezza e orario, il tipo di drone e la classe di peso e il numero di registrazione dell’operatore. Non è richiesta per i droni il cui operatore non deve registrarsi secondo l’articolo 14 del regolamento (UE) 2019/947. L’esenzione riguarda solo l’inserimento nella mappa: valore della griglia, coordinamento e permesso valgono per ogni drone. Attenzione: anche i droni sotto i 250 g con fotocamera richiedono di norma la registrazione dell’operatore (articolo 14, paragrafo 5, del regolamento (UE) 2019/947; esclusi i giocattoli).' },
+      { h: 'La tua responsabilità', p: 'Nelle aree civili (da LKR314A a D) i servizi del traffico aereo di norma non forniscono informazioni di traffico ai droni e non evitano le collisioni. Il pilota remoto resta responsabile di tenersi lontano dagli aeromobili con equipaggio.' },
+    ],
+    specialH: 'Casi particolari',
+    specialHtml: '<li><b>Praga (LKPR).</b> La zona interna è un cerchio con raggio di 5,5 km intorno al punto di riferimento dell’aerodromo (ARP); la zona esterna è al di fuori.</li>'
+      + '<li><b>Aerodromi militari:</b> Praha-Kbely (LKKB), Čáslav (LKCV), Náměšť (LKNA) e Pardubice (LKPD).</li>'
+      + '<li><b>Valgono in più altre zone.</b> LKR310–LKR320 riguardano tra l’altro centri abitati, strade, ferrovie e aree protette. Controlla anche queste.</li>',
+    noticeH: 'Questa pagina non mostra valori della griglia',
+    noticeHtml: 'Questa pagina non mostra valori della griglia: qui non puoi leggere alcuna altezza consentita. Non sostituisce la mappa ufficiale <b>DroneMap</b>. I numeri nel disegno sono esempi inventati.',
+    srcH: 'Fonti originali',
+    srcLead: 'Fa fede il testo ufficiale.',
+    srcListHtml: srcList([
+      ['Autorità per l’aviazione civile', 'Provvedimento di carattere generale LKR314 (PDF)', '(ceco). Il testo vincolante del 15 agosto 2025, rif. 13356-25-701.'],
+      ['Autorità per l’aviazione civile', 'Panoramica delle zone geografiche per droni', '(ceco).'],
+      ['Létejte zodpovědně', 'Il Grid spiegato', '(ceco).'],
+      ['Létejte zodpovědně', 'Coordinamento presso gli aerodromi', '(ceco). Come coordinare un volo.'],
+      ['Servizio ceco di informazioni aeronautiche', 'Zone geografiche UAS', '(ceco). L’insieme di dati «Grid» che fa fede.'],
+      ['Mappa digitale ufficiale', 'DroneMap', '(applicazione web). Leggere i valori e inserire il volo.'],
+      ['Unione europea', 'Regolamento di esecuzione (UE) 2019/947', '(tutte le lingue dell’UE). Le regole europee per i droni.'],
+    ]),
+    mapBtn: 'Apri DroneMap (mappa ufficiale)',
+    footDisc: 'Questa pagina è un riassunto in parole semplici di SkyCheck. Non è una consulenza legale né una pagina ufficiale. Controlla le fonti ufficiali prima di volare.',
+    stand: 'Pagina verificata il 23/12/2026',
+    footLinksHtml: foot('Regole di altezza CTR per la Germania', 'Paesi Bassi: regole CTR per i droni'),
+    imprint: 'Note legali',
+  },
+  nl: {
+    title: 'Tsjechië: droneregels bij vliegvelden (Grid)',
+    metaDesc: 'Drones bij Tsjechische vliegvelden met een controlezone (CTR) of IFR-procedures in een ATZ: binnenzone, buitenzone en het hoogteraster “Grid”, met de officiële bronnen.',
+    langLabel: 'Taal wisselen',
+    themeLabel: 'Thema wisselen',
+    back: '← Terug naar SkyCheck',
+    eyebrow: 'Tsjechië · CTR en ATZ · drones',
+    h1: 'Drones bij Tsjechische vliegvelden: het Grid',
+    sub: 'Op vliegvelden met een controlezone (CTR) of met IFR-procedures in een vliegveldverkeerszone (ATZ) hanteert Tsjechië een binnenzone, een buitenzone en een hoogteraster, het “Grid”. Duitsland heeft vaste hoogtes per zone; Tsjechië heeft voor elk rastervak een eigen waarde. Deze pagina legt de regels uit die sinds 1 september 2025 gelden. Het is geen juridisch advies.',
+    catNote: 'Deze regels gelden voor de <b>open categorie</b> en voor standaardscenario’s van de <b>specifieke categorie</b>. Bij een exploitatievergunning in de specifieke categorie kan de luchtvaartautoriteit andere voorwaarden stellen.',
+    answerH: 'Kort antwoord voor de open categorie',
+    answerHtml: '<b>Burgerluchthavens:</b> tot de rasterwaarde mag je in de buitenzone zonder verdere voorwaarden vliegen, en in de binnenzone pas nadat je je vlucht in DroneMap hebt ingevoerd. Boven de rasterwaarde is vooraf coördinatie met de luchtverkeersdienst nodig (in de binnenzone ook met de exploitant van het vliegveld) en een invoer in DroneMap. Op militaire vliegvelden is de invoer in DroneMap altijd nodig. In de buitenzone mag je dan tot de rasterwaarde vliegen, daarboven alleen na coördinatie met de militaire luchtverkeersleiding. In de binnenzone alleen met toestemming van de exploitant van het vliegveld en coördinatie met de militaire luchtverkeersleiding.',
+    answerNote: 'Rasterwaarde 0 betekent: niet vliegen zonder coördinatie. Andere geografische zones gelden daarnaast. De invoer in DroneMap is niet vereist voor drones waarvan de exploitant zich volgens artikel 14 van Verordening (EU) 2019/947 niet hoeft te registreren. De uitzondering betreft alleen de invoer in de kaart: rasterwaarde, coördinatie en toestemming gelden voor elke drone. Let op: ook drones onder 250 g met camera zijn in de regel registratieplichtig (artikel 14, lid 5, van Verordening (EU) 2019/947; speelgoed uitgezonderd).',
+    sceneH: 'Het Grid in doorsnede',
+    sceneLead: 'Een burgerluchthaven van opzij. Niet op schaal. De hoogte in het Grid geldt boven de grond. De grens van 120 m van de open categorie blijft gelden, ook buiten deze gebieden en zelfs als een rasterwaarde hoger zou zijn.',
+    sceneNote: 'Voorbeeldwaarden — de echte waarden vind je in DroneMap',
+    sceneAria: 'Doorsnede van een burgerluchthaven naar buiten: binnenzone, buitenzone en kolommen met voorbeeldwaarden boven het terrein',
+    legendHtml: '<li><i class="sw grn"></i><span><b>Groene kolom:</b> tot deze hoogte is geen coördinatie nodig.</span></li>'
+      + '<li><i class="sw hatch"></i><span><b>Oranje arcering:</b> boven de rasterwaarde mag je alleen na coördinatie vliegen.</span></li>'
+      + '<li><i class="sw zero"></i><span><b>Rood, waarde 0:</b> niet vliegen zonder coördinatie.</span></li>'
+      + '<li><i class="sw dash"></i><span><b>Binnen- en buitenzone:</b> in de binnenzone moet elke vlucht in DroneMap staan; in de civiele buitenzone alleen een vlucht boven de rasterwaarde.</span></li>',
+    svgAirport: 'Vliegveld', svgInner: 'Binnenzone', svgOuter: 'Buitenzone', svgEntry: 'melding in DroneMap',
+    svgExample: 'Voorbeeldwaarden',
+    svgOut: 'buiten', svgRule: 'algemene regel', svgEdge: 'rand CTR/ATZ',
+    tableH: 'Wat geldt waar',
+    tableLead: 'De zes beperkingsgebieden LKR314A tot en met LKR314F gelden dag en nacht, van de grond tot de bovengrens van de CTR of ATZ (zie de Tsjechische AIP).',
+    thArea: 'Gebied', thBelow: 'Tot de rasterwaarde', thAbove: 'Boven de rasterwaarde', thMap: 'Invoer in DroneMap', thId: 'Code',
+    stOk: 'Toegestaan', stCoord: 'Coördinatie', stPerm: 'Toestemming',
+    rows: [
+      row('Burgerluchthaven, buitenzone', 'LKR314A, LKR314C', ['ok', 'Zonder verdere voorwaarden.'], ['coord', 'Voorafgaande coördinatie met de luchtverkeersdienst en invoer in DroneMap.'], 'Alleen boven de rasterwaarde', 'CTR en ATZ met IFR-procedures, buiten de binnenzone. Praag: buiten een straal van 5,5 km rond het luchthavenreferentiepunt.'),
+      row('Burgerluchthaven, binnenzone', 'LKR314B, LKR314D', ['ok', 'Toegestaan met invoer in DroneMap.'], ['coord', 'Voorafgaande coördinatie met de luchtverkeersdienst en de exploitant van het vliegveld.'], 'Altijd', 'Tot 1 km rond de grens (perimeter) van het vliegveld en 1 km aan weerszijden van de baanas, 5 km verlengd vanaf de drempel. Praag: binnen een straal van 5,5 km rond het referentiepunt.'),
+      row('Militair vliegveld, buitenzone', 'LKR314E', ['ok', 'Toegestaan met invoer in DroneMap.'], ['coord', 'Voorafgaande coördinatie met de militaire luchtverkeersleiding.'], 'Altijd', 'Militaire controlezone (MCTR), buiten de binnenzone.'),
+      row('Militair vliegveld, binnenzone', 'LKR314F', ['perm', 'Geen rasterwaarde: alleen met voorafgaande toestemming van de exploitant van het vliegveld en coördinatie met de militaire luchtverkeersleiding.'], ['perm', 'Dezelfde voorwaarden.'], 'Altijd', '2,5 km evenwijdig aan de baanas, 1,5 km voorbij de drempel, en 1 km evenwijdig aan de as die 5 km vanaf de drempel is verlengd.'),
+    ],
+    rulesH: 'De regels een voor een',
+    cards: [
+      { h: 'Wat is het Grid?', p: 'Een kaartlaag met vierhoekige rastervakken. Elk vak heeft een waarde: de hoogste toegestane hoogte boven de grond. Daarin zijn de obstakelvrije vlakken van het vliegveld meegenomen (terrein vergeleken met die vlakken, afgerond verschil), evenals de geldende regels en de operationele situatie op het vliegveld. Risico’s op de grond zijn niet meegenomen.' },
+      { h: 'Waarde 0', p: 'In een vak met waarde <b>0</b> mag je niet zonder coördinatie vliegen.' },
+      { h: 'Waar lees ik de waarde?', p: 'In <b>DroneMap</b>, de officiële digitale kaart. Bepalend is de ' + A(SRC_AIM, 'dataset “Grid”') + ' die op de dag van de vlucht als actueel is gepubliceerd.' },
+      { h: 'Coördinatie', p: 'Coördineer vóór de vlucht. De werkwijze staat op de ' + A(SRC_COORD, 'pagina over coördinatie') + ' (Tsjechisch). In de civiele binnenzone hoort ook de exploitant van het vliegveld erbij. Aanbevolen is minstens drie werkdagen van tevoren te coördineren. In de civiele gebieden (A tot en met D) kunnen de luchtverkeersdiensten een klaring, continu radiocontact en een transponder eisen.' },
+      { h: 'Invoer in DroneMap en uitzondering', p: 'De invoer vermeldt het vluchtgebied met plaats, hoogte en tijd, het type drone en de gewichtsklasse, en het registratienummer van de exploitant. Ze is niet vereist voor drones waarvan de exploitant zich volgens artikel 14 van Verordening (EU) 2019/947 niet hoeft te registreren. De uitzondering betreft alleen de invoer in de kaart: rasterwaarde, coördinatie en toestemming gelden voor elke drone. Let op: ook drones onder 250 g met camera zijn in de regel registratieplichtig (artikel 14, lid 5, van Verordening (EU) 2019/947; speelgoed uitgezonderd).' },
+      { h: 'Jouw verantwoordelijkheid', p: 'In de civiele gebieden (LKR314A tot en met D) geven de luchtverkeersdiensten drones in beginsel geen verkeersinformatie en voorkomen ze geen botsingen. De piloot op afstand blijft verantwoordelijk voor het uitwijken voor bemande luchtvaartuigen.' },
+    ],
+    specialH: 'Bijzondere gevallen',
+    specialHtml: '<li><b>Praag (LKPR).</b> De binnenzone is een cirkel met een straal van 5,5 km rond het luchthavenreferentiepunt (ARP); de buitenzone ligt daarbuiten.</li>'
+      + '<li><b>Militaire vliegvelden:</b> Praha-Kbely (LKKB), Čáslav (LKCV), Náměšť (LKNA) en Pardubice (LKPD).</li>'
+      + '<li><b>Andere zones gelden daarnaast.</b> LKR310–LKR320 betreffen onder meer bebouwing, wegen, spoorlijnen en beschermde gebieden. Controleer die ook.</li>',
+    noticeH: 'Deze pagina toont geen rasterwaarden',
+    noticeHtml: 'Deze pagina toont geen rasterwaarden: je kunt hier geen toegestane hoogte aflezen. Ze vervangt de officiële kaart <b>DroneMap</b> niet. De getallen in de tekening zijn verzonnen voorbeelden.',
+    srcH: 'Originele bronnen',
+    srcLead: 'De officiële tekst is bindend.',
+    srcListHtml: srcList([
+      ['Burgerluchtvaartautoriteit', 'Besluit van algemene strekking LKR314 (PDF)', '(Tsjechisch). De bindende tekst van 15 augustus 2025, kenmerk 13356-25-701.'],
+      ['Burgerluchtvaartautoriteit', 'Overzicht van geografische zones voor drones', '(Tsjechisch).'],
+      ['Létejte zodpovědně', 'Het Grid uitgelegd', '(Tsjechisch).'],
+      ['Létejte zodpovědně', 'Coördinatie bij vliegvelden', '(Tsjechisch). Zo coördineer je een vlucht.'],
+      ['Tsjechische luchtvaartinformatiedienst', 'Geografische UAS-zones', '(Tsjechisch). De bepalende dataset “Grid”.'],
+      ['Officiële digitale kaart', 'DroneMap', '(webapplicatie). Waarden aflezen en je vlucht invoeren.'],
+      ['Europese Unie', 'Uitvoeringsverordening (EU) 2019/947', '(alle EU-talen). De EU-regels voor drones.'],
+    ]),
+    mapBtn: 'DroneMap openen (officiële kaart)',
+    footDisc: 'Deze pagina is een samenvatting in gewone taal van SkyCheck. Het is geen juridisch advies en geen officiële pagina. Raadpleeg de officiële bronnen voordat je vliegt.',
+    stand: 'Pagina gecontroleerd op 23-12-2026',
+    footLinksHtml: foot('CTR-hoogteregels voor Duitsland', 'Nederland: CTR-droneregels'),
+    imprint: 'Colofon',
+  },
+  pl: {
+    title: 'Czechy: zasady dla dronów przy lotniskach (Grid)',
+    metaDesc: 'Drony przy czeskich lotniskach ze strefą kontrolowaną (CTR) lub procedurami IFR w ATZ: strefa wewnętrzna, zewnętrzna i siatka wysokości „Grid”, z linkami do źródeł urzędowych.',
+    langLabel: 'Zmień język',
+    themeLabel: 'Przełącz motyw',
+    back: '← Wróć do SkyCheck',
+    eyebrow: 'Czechy · CTR i ATZ · drony',
+    h1: 'Drony przy czeskich lotniskach: siatka „Grid”',
+    sub: 'Na lotniskach ze strefą kontrolowaną (CTR) lub z procedurami IFR w strefie ruchu lotniskowego (ATZ) w Czechach obowiązują strefa wewnętrzna, strefa zewnętrzna i siatka wysokości „Grid”. Niemcy mają stałe wysokości dla stref, a Czechy osobną wartość dla każdego pola siatki. Ta strona wyjaśnia zasady obowiązujące od 1 września 2025 r. Nie jest to porada prawna.',
+    catNote: 'Zasady te dotyczą <b>kategorii otwartej</b> oraz scenariuszy standardowych w <b>kategorii szczególnej</b>. Przy zezwoleniu na operację w kategorii szczególnej urząd lotnictwa cywilnego może ustalić inne warunki.',
+    answerH: 'Krótka odpowiedź dla kategorii otwartej',
+    answerHtml: '<b>Lotniska cywilne:</b> do wartości z siatki w strefie zewnętrznej możesz latać bez dalszych warunków, a w strefie wewnętrznej dopiero po wpisaniu lotu w DroneMap. Powyżej tej wartości potrzebne są wcześniejsza koordynacja z organem służb ruchu lotniczego (w strefie wewnętrznej także z zarządzającym lotniskiem) oraz wpis w DroneMap. Na lotniskach wojskowych wpis w DroneMap jest zawsze wymagany. W strefie zewnętrznej możesz wtedy latać do wartości z siatki, powyżej tylko po koordynacji z wojskową kontrolą ruchu lotniczego. W strefie wewnętrznej tylko za zgodą zarządzającego lotniskiem i po koordynacji z wojskową kontrolą ruchu lotniczego.',
+    answerNote: 'Wartość 0 oznacza: bez koordynacji nie wolno latać. Dodatkowo obowiązują inne strefy geograficzne. Wpis w DroneMap nie jest wymagany dla dronów, których operator nie musi się rejestrować zgodnie z art. 14 rozporządzenia (UE) 2019/947. Wyjątek dotyczy tylko wpisu na mapie: wartość z siatki, koordynacja i zgoda obowiązują każdego drona. Uwaga: także drony poniżej 250 g z kamerą z reguły podlegają obowiązkowi rejestracji operatora (art. 14 ust. 5 rozporządzenia (UE) 2019/947; z wyjątkiem zabawek).',
+    sceneH: 'Siatka w przekroju',
+    sceneLead: 'Lotnisko cywilne widziane z boku. Rysunek nie jest w skali. Wysokość w siatce liczy się od ziemi. Granica 120 m dla kategorii otwartej nadal obowiązuje, także poza tymi strefami i nawet gdyby wartość z siatki była wyższa.',
+    sceneNote: 'Przykładowe wartości — prawdziwe znajdziesz w DroneMap',
+    sceneAria: 'Przekrój od lotniska cywilnego na zewnątrz: strefa wewnętrzna, zewnętrzna i kolumny z przykładowymi wartościami nad terenem',
+    legendHtml: '<li><i class="sw grn"></i><span><b>Zielona kolumna:</b> do tej wysokości koordynacja nie jest potrzebna.</span></li>'
+      + '<li><i class="sw hatch"></i><span><b>Pomarańczowe kreskowanie:</b> powyżej wartości z siatki wolno latać tylko po koordynacji.</span></li>'
+      + '<li><i class="sw zero"></i><span><b>Czerwony, wartość 0:</b> bez koordynacji nie wolno latać.</span></li>'
+      + '<li><i class="sw dash"></i><span><b>Strefa wewnętrzna i zewnętrzna:</b> w wewnętrznej każdy lot wymaga wpisu w DroneMap, w cywilnej zewnętrznej tylko lot powyżej wartości z siatki.</span></li>',
+    svgAirport: 'Lotnisko', svgInner: 'Strefa wewn.', svgOuter: 'Strefa zewn.', svgEntry: 'wpis w DroneMap',
+    svgExample: 'Przykładowe wartości',
+    svgOut: 'poza', svgRule: 'zasada ogólna', svgEdge: 'granica CTR/ATZ',
+    tableH: 'Co gdzie obowiązuje',
+    tableLead: 'Sześć stref ograniczonych od LKR314A do LKR314F obowiązuje całodobowo, od ziemi do górnej granicy CTR lub ATZ (zob. czeski AIP).',
+    thArea: 'Obszar', thBelow: 'Do wartości z siatki', thAbove: 'Powyżej wartości', thMap: 'Wpis w DroneMap', thId: 'Oznaczenie',
+    stOk: 'Dozwolone', stCoord: 'Koordynacja', stPerm: 'Zgoda',
+    rows: [
+      row('Lotnisko cywilne, strefa zewnętrzna', 'LKR314A, LKR314C', ['ok', 'Bez dalszych warunków.'], ['coord', 'Wcześniejsza koordynacja z organem służb ruchu lotniczego i wpis w DroneMap.'], 'Tylko powyżej wartości', 'CTR i ATZ z procedurami IFR, poza strefą wewnętrzną. Praga: poza promieniem 5,5 km od punktu odniesienia lotniska.'),
+      row('Lotnisko cywilne, strefa wewnętrzna', 'LKR314B, LKR314D', ['ok', 'Dozwolone z wpisem w DroneMap.'], ['coord', 'Wcześniejsza koordynacja z organem służb ruchu lotniczego i z zarządzającym lotniskiem.'], 'Zawsze', 'Do 1 km od granicy (perymetru) lotniska i 1 km po obu stronach osi drogi startowej, przedłużonej o 5 km od progu. Praga: w promieniu 5,5 km od punktu odniesienia.'),
+      row('Lotnisko wojskowe, strefa zewnętrzna', 'LKR314E', ['ok', 'Dozwolone z wpisem w DroneMap.'], ['coord', 'Wcześniejsza koordynacja z wojskową kontrolą ruchu lotniczego.'], 'Zawsze', 'Wojskowa strefa kontrolowana (MCTR), poza strefą wewnętrzną.'),
+      row('Lotnisko wojskowe, strefa wewnętrzna', 'LKR314F', ['perm', 'Brak wartości z siatki: tylko za wcześniejszą zgodą zarządzającego lotniskiem i po koordynacji z wojskową kontrolą ruchu lotniczego.'], ['perm', 'Te same warunki.'], 'Zawsze', '2,5 km równolegle do osi drogi startowej, 1,5 km poza próg, oraz 1 km równolegle do osi przedłużonej o 5 km od progu.'),
+    ],
+    rulesH: 'Zasady po kolei',
+    cards: [
+      { h: 'Czym jest Grid?', p: 'Warstwa mapy złożona z czworokątnych pól. Każde pole ma wartość: największą dozwoloną wysokość nad ziemią. Uwzględnia ona powierzchnie ograniczające przeszkody lotniska (teren porównany z tymi powierzchniami, różnica zaokrąglona), a także obowiązujące zasady i sytuację operacyjną na lotnisku. Nie uwzględnia zagrożeń na ziemi.' },
+      { h: 'Wartość 0', p: 'W polu o wartości <b>0</b> bez koordynacji nie wolno latać.' },
+      { h: 'Gdzie odczytać wartość?', p: 'W <b>DroneMap</b>, urzędowej mapie cyfrowej. Rozstrzyga ' + A(SRC_AIM, 'zbiór danych „Grid”') + ' opublikowany jako aktualny w dniu lotu.' },
+      { h: 'Koordynacja', p: 'Koordynuj przed lotem. Procedurę opisuje ' + A(SRC_COORD, 'strona o koordynacji') + ' (po czesku). W cywilnej strefie wewnętrznej trzeba uwzględnić także zarządzającego lotniskiem. Zaleca się koordynację co najmniej trzy dni robocze wcześniej. W strefach cywilnych (od A do D) służby ruchu lotniczego mogą wymagać zezwolenia, stałej łączności radiowej i transpondera.' },
+      { h: 'Wpis w DroneMap i wyjątek', p: 'Wpis zawiera obszar operacji z miejscem, wysokością i czasem, typ drona i kategorię masy oraz numer rejestracyjny operatora. Nie jest wymagany dla dronów, których operator nie musi się rejestrować zgodnie z art. 14 rozporządzenia (UE) 2019/947. Wyjątek dotyczy tylko wpisu na mapie: wartość z siatki, koordynacja i zgoda obowiązują każdego drona. Uwaga: także drony poniżej 250 g z kamerą z reguły podlegają obowiązkowi rejestracji operatora (art. 14 ust. 5 rozporządzenia (UE) 2019/947; z wyjątkiem zabawek).' },
+      { h: 'Twoja odpowiedzialność', p: 'W strefach cywilnych (od LKR314A do D) służby ruchu lotniczego co do zasady nie przekazują dronom informacji o ruchu i nie zapobiegają kolizjom. Pilot bezzałogowego statku powietrznego nadal odpowiada za ustępowanie załogowym statkom powietrznym.' },
+    ],
+    specialH: 'Przypadki szczególne',
+    specialHtml: '<li><b>Praga (LKPR).</b> Strefa wewnętrzna to okrąg o promieniu 5,5 km wokół punktu odniesienia lotniska (ARP); strefa zewnętrzna leży poza nim.</li>'
+      + '<li><b>Lotniska wojskowe:</b> Praha-Kbely (LKKB), Čáslav (LKCV), Náměšť (LKNA) i Pardubice (LKPD).</li>'
+      + '<li><b>Dodatkowo obowiązują inne strefy.</b> LKR310–LKR320 dotyczą między innymi zabudowy, dróg, linii kolejowych i obszarów chronionych. Sprawdź je również.</li>',
+    noticeH: 'Ta strona nie pokazuje wartości z siatki',
+    noticeHtml: 'Ta strona nie pokazuje wartości z siatki: nie odczytasz tu żadnej dozwolonej wysokości. Nie zastępuje urzędowej mapy <b>DroneMap</b>. Liczby na rysunku to zmyślone przykłady.',
+    srcH: 'Źródła oryginalne',
+    srcLead: 'Wiążący jest tekst urzędowy.',
+    srcListHtml: srcList([
+      ['Urząd Lotnictwa Cywilnego', 'Akt o charakterze ogólnym LKR314 (PDF)', '(po czesku). Wiążący tekst z 15 sierpnia 2025 r., sygn. 13356-25-701.'],
+      ['Urząd Lotnictwa Cywilnego', 'Przegląd stref geograficznych dla dronów', '(po czesku).'],
+      ['Létejte zodpovědně', 'Objaśnienie siatki Grid', '(po czesku).'],
+      ['Létejte zodpovědně', 'Koordynacja przy lotniskach', '(po czesku). Jak skoordynować lot.'],
+      ['Czeska służba informacji lotniczej', 'Strefy geograficzne UAS', '(po czesku). Rozstrzygający zbiór danych „Grid”.'],
+      ['Urzędowa mapa cyfrowa', 'DroneMap', '(aplikacja internetowa). Odczyt wartości i wpis lotu.'],
+      ['Unia Europejska', 'Rozporządzenie wykonawcze (UE) 2019/947', '(wszystkie języki UE). Unijne przepisy dotyczące dronów.'],
+    ]),
+    mapBtn: 'Otwórz DroneMap (mapa urzędowa)',
+    footDisc: 'Ta strona to streszczenie prostym językiem przygotowane przez SkyCheck. Nie jest poradą prawną ani stroną urzędową. Przed lotem sprawdź źródła urzędowe.',
+    stand: 'Stronę sprawdzono 23.12.2026',
+    footLinksHtml: foot('Zasady wysokości w CTR dla Niemiec', 'Holandia: zasady CTR dla dronów'),
+    imprint: 'Stopka redakcyjna',
+  },
+  cs: {
+    title: 'Česko: pravidla pro drony u letišť (Grid)',
+    metaDesc: 'Drony u českých letišť s řízeným okrskem (CTR) nebo s postupy IFR v ATZ: vnitřní část, vnější část a výškový Grid, s odkazy na úřední zdroje.',
+    langLabel: 'Změnit jazyk',
+    themeLabel: 'Přepnout vzhled',
+    back: '← Zpět na SkyCheck',
+    eyebrow: 'Česko · CTR a ATZ · drony',
+    h1: 'Drony u českých letišť: Grid',
+    sub: 'Na letištích s řízeným okrskem (CTR) nebo s postupy IFR v letištní provozní zóně (ATZ) platí v Česku vnitřní část, vnější část a výšková mřížka „Grid“. Německo má pevné výšky pro jednotlivé zóny, Česko vlastní hodnotu pro každé pole mřížky. Tato stránka vysvětluje pravidla platná od 1. září 2025. Nejde o právní radu.',
+    catNote: 'Tato pravidla platí pro <b>otevřenou kategorii</b> a pro standardní scénáře ve <b>specifické kategorii</b>. U oprávnění k provozu ve specifické kategorii může Úřad pro civilní letectví stanovit jiné podmínky.',
+    answerH: 'Krátká odpověď pro otevřenou kategorii',
+    answerHtml: '<b>Civilní letiště:</b> do hodnoty gridu smíte ve vnější části létat bez dalších podmínek a ve vnitřní části až po vyznačení letu v DroneMap. Nad hodnotou gridu je nutná předchozí koordinace se stanovištěm letových provozních služeb (ve vnitřní části také s provozovatelem letiště) a vyznačení v DroneMap. U vojenských letišť je vyznačení v DroneMap nutné vždy. Ve vnější části pak smíte létat do hodnoty gridu, nad ní jen po koordinaci s vojenským řízením letového provozu. Ve vnitřní části jen s povolením provozovatele letiště a po koordinaci s vojenským řízením letového provozu.',
+    answerNote: 'Hodnota 0 znamená: bez koordinace se neletí. Navíc platí další zeměpisné zóny. Vyznačení v DroneMap se nevyžaduje u dronů, u nichž článek 14 nařízení (EU) 2019/947 nevyžaduje registraci provozovatele. Výjimka se týká jen vyznačení v mapě: hodnota gridu, koordinace a povolení platí pro každý dron. Pozor: i drony pod 250 g s kamerou zpravidla podléhají registraci provozovatele (čl. 14 odst. 5 nařízení (EU) 2019/947; s výjimkou hraček).',
+    sceneH: 'Grid v řezu',
+    sceneLead: 'Civilní letiště při pohledu z boku. Není v měřítku. Výška v gridu se počítá nad zemí. Limit 120 m otevřené kategorie platí dál, i mimo tyto prostory a i kdyby byla hodnota gridu vyšší.',
+    sceneNote: 'Příkladové hodnoty — skutečné najdete v DroneMap',
+    sceneAria: 'Řez od civilního letiště směrem ven: vnitřní část, vnější část a sloupce s příkladovými hodnotami nad terénem',
+    legendHtml: '<li><i class="sw grn"></i><span><b>Zelený sloupec:</b> do této výšky není koordinace potřeba.</span></li>'
+      + '<li><i class="sw hatch"></i><span><b>Oranžové šrafování:</b> nad hodnotou gridu smíte létat jen po koordinaci.</span></li>'
+      + '<li><i class="sw zero"></i><span><b>Červená, hodnota 0:</b> bez koordinace se neletí.</span></li>'
+      + '<li><i class="sw dash"></i><span><b>Vnitřní a vnější část:</b> ve vnitřní musí být v DroneMap každý let, v civilní vnější jen let nad hodnotou gridu.</span></li>',
+    svgAirport: 'Letiště', svgInner: 'Vnitřní část', svgOuter: 'Vnější část', svgEntry: 'zápis v DroneMap',
+    svgExample: 'Příkladové hodnoty',
+    svgOut: 'mimo', svgRule: 'obecné pravidlo', svgEdge: 'okraj CTR/ATZ',
+    tableH: 'Co kde platí',
+    tableLead: 'Šest omezených prostorů LKR314A až LKR314F platí nepřetržitě, od země po horní hranici CTR nebo ATZ (viz AIP ČR).',
+    thArea: 'Prostor', thBelow: 'Do hodnoty gridu', thAbove: 'Nad hodnotou gridu', thMap: 'Vyznačení v DroneMap', thId: 'Označení',
+    stOk: 'Povoleno', stCoord: 'Koordinace', stPerm: 'Povolení',
+    rows: [
+      row('Civilní letiště, vnější část', 'LKR314A, LKR314C', ['ok', 'Bez další podmínky.'], ['coord', 'Předchozí koordinace se stanovištěm letových provozních služeb a vyznačení v DroneMap.'], 'Jen nad hodnotou gridu', 'CTR a ATZ s postupy IFR, mimo vnitřní část. Praha: mimo okruh o poloměru 5,5 km kolem vztažného bodu letiště.'),
+      row('Civilní letiště, vnitřní část', 'LKR314B, LKR314D', ['ok', 'Povoleno s vyznačením v DroneMap.'], ['coord', 'Předchozí koordinace se stanovištěm letových provozních služeb a s provozovatelem letiště.'], 'Vždy', 'Do 1 km od perimetru letiště a 1 km po obou stranách osy dráhy prodloužené o 5 km od prahu. Praha: v okruhu o poloměru 5,5 km kolem vztažného bodu.'),
+      row('Vojenské letiště, vnější část', 'LKR314E', ['ok', 'Povoleno s vyznačením v DroneMap.'], ['coord', 'Předchozí koordinace s vojenským řízením letového provozu.'], 'Vždy', 'Vojenský řízený okrsek (MCTR), mimo vnitřní část.'),
+      row('Vojenské letiště, vnitřní část', 'LKR314F', ['perm', 'Bez hodnoty gridu: jen s předchozím povolením provozovatele letiště a po koordinaci s vojenským řízením letového provozu.'], ['perm', 'Stejné podmínky.'], 'Vždy', '2,5 km rovnoběžně s osou dráhy, 1,5 km za práh, a 1 km rovnoběžně s osou prodlouženou o 5 km od prahu.'),
+    ],
+    rulesH: 'Pravidla jedno po druhém',
+    cards: [
+      { h: 'Co je Grid?', p: 'Mřížková mapová vrstva složená ze čtyřúhelníků. Každé pole má hodnotu: nejvyšší povolenou výšku nad zemí. Zohledňuje ochranná pásma letiště (porovnání terénu s nimi, zaokrouhlený rozdíl) i platná pravidla a provozní situaci na letišti. Rizika na zemi nezohledňuje.' },
+      { h: 'Hodnota 0', p: 'V poli s hodnotou <b>0</b> se bez koordinace neletí.' },
+      { h: 'Kde hodnotu zjistím?', p: 'V <b>DroneMap</b>, úřední digitální mapě. Rozhodný je ' + A(SRC_AIM, 'datový soubor „Grid“') + ' zveřejněný jako aktuální v den letu.' },
+      { h: 'Koordinace', p: 'Koordinujte před letem. Postup je popsán na ' + A(SRC_COORD, 'stránce o koordinaci') + '. V civilní vnitřní části patří ke koordinaci i provozovatel letiště. Doporučuje se koordinovat nejméně tři pracovní dny předem. V civilních prostorech (A až D) mohou letové provozní služby požadovat letové povolení, stálé rádiové spojení a odpovídač.' },
+      { h: 'Vyznačení v DroneMap a výjimka', p: 'Vyznačení obsahuje oblast provozu s místem, výškou a časem, typ a hmotnostní kategorii dronu a registrační číslo provozovatele. Nevyžaduje se u dronů, u nichž článek 14 nařízení (EU) 2019/947 nevyžaduje registraci provozovatele. Výjimka se týká jen vyznačení v mapě: hodnota gridu, koordinace a povolení platí pro každý dron. Pozor: i drony pod 250 g s kamerou zpravidla podléhají registraci provozovatele (čl. 14 odst. 5 nařízení (EU) 2019/947; s výjimkou hraček).' },
+      { h: 'Vaše odpovědnost', p: 'V civilních prostorech (LKR314A až D) letové provozní služby dronům zpravidla neposkytují informace o provozu ani nezabraňují srážkám. Dálkově řídící pilot nadále odpovídá za to, že se vyhne letadlům s posádkou.' },
+    ],
+    specialH: 'Zvláštní případy',
+    specialHtml: '<li><b>Praha (LKPR).</b> Vnitřní část je kruh o poloměru 5,5 km kolem vztažného bodu letiště (ARP), vnější část leží za ním.</li>'
+      + '<li><b>Vojenská letiště:</b> Praha-Kbely (LKKB), Čáslav (LKCV), Náměšť (LKNA) a Pardubice (LKPD).</li>'
+      + '<li><b>Navíc platí další zóny.</b> LKR310–LKR320 se týkají mimo jiné zástavby, silnic, železnic a chráněných území. Zkontrolujte i je.</li>',
+    noticeH: 'Tato stránka neukazuje hodnoty gridu',
+    noticeHtml: 'Tato stránka neukazuje hodnoty gridu: žádnou povolenou výšku z ní nevyčtete. Nenahrazuje úřední mapu <b>DroneMap</b>. Čísla v obrázku jsou smyšlené příklady.',
+    srcH: 'Původní zdroje',
+    srcLead: 'Závazný je úřední text.',
+    srcListHtml: srcList([
+      ['Úřad pro civilní letectví', 'Opatření obecné povahy LKR314 (PDF)', '(česky). Závazný text ze dne 15. 8. 2025, č. j. 13356-25-701.'],
+      ['Úřad pro civilní letectví', 'Přehled zeměpisných zón pro bezpilotní systémy', '(česky).'],
+      ['Létejte zodpovědně', 'Vysvětlení gridu', '(česky).'],
+      ['Létejte zodpovědně', 'Koordinace u letišť', '(česky). Jak let koordinovat.'],
+      ['Letecká informační služba', 'Zeměpisné zóny UAS', '(česky). Rozhodný datový soubor „Grid“.'],
+      ['Úřední digitální mapa', 'DroneMap', '(webová aplikace). Zjištění hodnot a vyznačení letu.'],
+      ['Evropská unie', 'Prováděcí nařízení (EU) 2019/947', '(všechny jazyky EU). Pravidla EU pro drony.'],
+    ]),
+    mapBtn: 'Otevřít DroneMap (úřední mapa)',
+    footDisc: 'Tato stránka je srozumitelné shrnutí od SkyCheck. Nejde o právní radu ani o úřední stránku. Před letem zkontrolujte úřední zdroje.',
+    stand: 'Stránka ověřena 23. 12. 2026',
+    footLinksHtml: foot('Výšková pravidla CTR pro Německo', 'Nizozemsko: pravidla CTR pro drony'),
+    imprint: 'Tiráž',
+  },
+};
+
+function pickLang(param, stored, nav) {
+  const ok = (l) => typeof l === 'string' && LANGS.indexOf(l) >= 0 && Object.prototype.hasOwnProperty.call(T, l);
+  const p = typeof param === 'string' ? param.toLowerCase() : '';
+  if (ok(p)) return p;
+  const s = typeof stored === 'string' ? stored.toLowerCase() : '';
+  if (ok(s)) return s;
+  const n = typeof nav === 'string' ? nav.slice(0, 2).toLowerCase() : '';
+  return ok(n) ? n : 'en';
+}
+
+function esc(v) { return String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+function tableHtml(d) {
+  const heads = [d.thArea, d.thBelow, d.thAbove, d.thMap, d.thId];
+  const badge = { ok: ['st-yes', '✓', d.stOk], coord: ['st-na', '!', d.stCoord], perm: ['st-no', '✕', d.stPerm] };
+  const chip = { ok: 'grn', perm: 'red' };
+  const state = (x) => '<span class="badge ' + badge[x.status][0] + '">' + badge[x.status][1] + ' ' + badge[x.status][2] + '</span><span class="otext">' + x.text + '</span>';
+  const rows = d.rows.map((z) => {
+    const cells = [
+      '<span class="zchip ' + chip[z.below.status] + '"></span><b>' + z.kind + '</b><span class="area">' + z.area + '</span>',
+      state(z.below), state(z.above), z.map, '<span class="ids">' + z.ids + '</span>',
+    ];
+    return '<tr>' + cells.map((c, i) => '<td data-label="' + esc(heads[i]) + '">' + c + '</td>').join('') + '</tr>';
+  }).join('');
+  return '<thead><tr>' + heads.map((h) => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody>';
+}
+
+function cardsHtml(d) {
+  const color = ['grn', 'red', 'grn', 'org', 'org', 'red'];
+  return d.cards.map((c, i) => '<div class="card ' + color[i] + '"><h3>' + c.h + '</h3><p>' + c.p + '</p></div>').join('');
+}
+
+function sceneSvg(d) {
+  // Maße in SVG-Einheiten, nicht maßstabsgetreu. 120 m über Grund = 150 Einheiten.
+  const U = 1.25, W = 42, X0 = 10, XB = X0 + 3 * W, XE = X0 + 8 * W;
+  const VALUES = [0, 10, 30, 50, 30, 80, 100, 120]; // Beispielwerte, keine echten
+  const HILL = [[0, 300], [136, 300], [178, 292], [210, 268], [228, 268], [262, 290], [300, 300], [440, 300]];
+  const ground = (x) => {
+    let i = 1;
+    while (HILL[i][0] < x) i++;
+    const a = HILL[i - 1], b = HILL[i];
+    return Math.round((a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])) * 10) / 10;
+  };
+  // Streifen zwischen zwei Höhen über Grund; folgt dem Gelände
+  const band = (x1, x2, lo, hi, cls) => {
+    const xs = [x1].concat(HILL.map((p) => p[0]).filter((x) => x > x1 && x < x2), x2);
+    const top = xs.map((x) => x + ',' + (ground(x) - hi * U));
+    const bot = xs.slice().reverse().map((x) => x + ',' + (ground(x) - lo * U));
+    return '<polygon points="' + top.concat(bot).join(' ') + '" class="' + cls + '"/>';
+  };
+  const t = (x, y, s, cls, anchor) => '<text x="' + x + '" y="' + y + '" class="' + cls + '"' + (anchor ? ' text-anchor="' + anchor + '"' : '') + '>' + esc(s) + '</text>';
+  const r = (x, y, w, h, cls) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" class="' + cls + '"/>';
+  let s = '<svg class="scene" viewBox="0 0 440 344" role="img" aria-label="' + esc(d.sceneAria) + '">';
+  s += '<defs><pattern id="czhatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" class="hbg"/><line x1="0" y1="0" x2="0" y2="7" class="hln"/></pattern></defs>';
+  s += r(0, 0, 440, 300, 'sky');
+  VALUES.forEach((v, i) => {
+    const x1 = X0 + i * W + 1.5, x2 = X0 + (i + 1) * W - 1.5;
+    if (v < 120) s += band(x1, x2, v, 120, 'col-up');
+    s += v ? band(x1, x2, 0, v, 'col-ok') : band(x1, x2, 0, 4, 'col-zero');
+  });
+  // 120-m-Linie, Zonengrenze (gestrichelt) und CTR-Rand
+  s += '<path class="env" d="M' + HILL.map((p) => p[0] + ' ' + (p[1] - 120 * U)).join(' L') + '"/>';
+  s += '<path class="zline" d="M' + XB + ' 14 V' + ground(XB) + '"/>';
+  s += '<path class="ctr" d="M' + XE + ' 14 V300"/>';
+  s += '<polygon points="' + HILL.map((p) => p.join(',')).join(' ') + ' 440,308 0,308" class="ground"/>';
+  // Landebahn und Kontrollturm
+  s += r(12, 295, 34, 5, 'rwy') + '<path class="rwl" d="M15 297.5 H43"/>';
+  s += r(49, 262, 6, 38, 'twr') + r(42, 252, 20, 10, 'twr') + r(44, 255, 16, 4, 'win') + r(40, 249, 24, 3, 'twr') + '<path class="ant" d="M52 249 V240"/>';
+  // Beispielwerte in den Säulen
+  VALUES.forEach((v, i) => {
+    const x = X0 + i * W + W / 2;
+    s += t(x, ground(x) - v * U - 5 - (v ? 0 : 5), v + ' m', 'val', 'middle');
+  });
+  const mid = (X0 + XB) / 2;
+  s += t(mid, 30, d.svgInner, 'zl', 'middle') + r(mid - 62, 42, 124, 22, 'chip') + t(mid, 57, d.svgEntry, 'zs', 'middle');
+  s += t((XB + XE) / 2, 30, d.svgOuter, 'zl', 'middle');
+  s += t(393, 30, d.svgOut, 'zs', 'middle'); s += t(393, 44, 'CTR/ATZ', 'zs', 'middle');
+  s += t(393, 126, '120 m', 'zl', 'middle') + t(393, 141, d.svgRule, 'zs', 'middle');
+  s += t(188, 326, d.svgExample, 'ax', 'middle');
+  s += t(X0, 326, d.svgAirport, 'ax') + t(XE, 326, d.svgEdge, 'ax', 'middle');
+  return s + '</svg>';
+}
+/* [/CZCTR-DATA] */
+
+
+  // ==== Flaggen =============================================================
+  const FLAG={
+    de:'<svg viewBox="0 0 5 3" class="flagsvg" aria-hidden="true"><rect width="5" height="1" fill="#000"/><rect width="5" height="1" y="1" fill="#D00"/><rect width="5" height="1" y="2" fill="#FFCE00"/></svg>',
+    en:'<svg viewBox="0 0 60 30" class="flagsvg" aria-hidden="true"><rect width="60" height="30" fill="#012169"/><path d="M0,0 60,30 M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30 M60,0 0,30" stroke="#C8102E" stroke-width="4"/><path d="M30,0 V30 M0,15 H60" stroke="#fff" stroke-width="10"/><path d="M30,0 V30 M0,15 H60" stroke="#C8102E" stroke-width="6"/></svg>',
+    fr:'<svg viewBox="0 0 3 2" class="flagsvg" aria-hidden="true"><rect width="1" height="2" fill="#0055A4"/><rect width="1" height="2" x="1" fill="#fff"/><rect width="1" height="2" x="2" fill="#EF4135"/></svg>',
+    es:'<svg viewBox="0 0 3 2" class="flagsvg" aria-hidden="true"><rect width="3" height="2" fill="#AA151B"/><rect width="3" height="1" y="0.5" fill="#F1BF00"/></svg>',
+    pl:'<svg viewBox="0 0 2 2" class="flagsvg" aria-hidden="true"><rect width="2" height="1" fill="#fff"/><rect width="2" height="1" y="1" fill="#DC143C"/></svg>',
+    nl:'<svg viewBox="0 0 3 3" class="flagsvg" aria-hidden="true"><rect width="3" height="1" fill="#AE1C28"/><rect width="3" height="1" y="1" fill="#fff"/><rect width="3" height="1" y="2" fill="#21468B"/></svg>',
+    it:'<svg viewBox="0 0 3 2" class="flagsvg" aria-hidden="true"><rect width="1" height="2" fill="#009246"/><rect width="1" height="2" x="1" fill="#fff"/><rect width="1" height="2" x="2" fill="#CE2B37"/></svg>',
+    cs:'<svg viewBox="0 0 6 4" class="flagsvg" aria-hidden="true"><rect width="6" height="2" fill="#fff"/><rect width="6" height="2" y="2" fill="#D7141A"/><path d="M0 0 3 2 0 4Z" fill="#11457E"/></svg>'
+  };
+  const LANG_NAME={en:"English",de:"Deutsch",fr:"Français",es:"Español",it:"Italiano",nl:"Nederlands",pl:"Polski",cs:"Čeština"};
+  function renderLangSwitcher(lang){
+    const cur=document.getElementById("lang-flag"); if(cur)cur.innerHTML=FLAG[lang]||FLAG.en;
+    document.querySelectorAll("#lang-menu .lang-opt").forEach(b=>{
+      const l=b.getAttribute("data-lang");
+      b.innerHTML=(FLAG[l]||"")+"<span>"+(LANG_NAME[l]||l)+"</span>";
+      b.setAttribute("aria-current", l===lang?"true":"false");
+    });
+  }
+
+  // ==== Sprache anwenden (Texte stammen nur aus der eigenen Tabelle T) =====
+  function applyLang(want){
+    const lang=pickLang(want,null,null);
+    try{localStorage.setItem("czctr-lang",lang);}catch(e){}
+    const d=T[lang];
+    document.documentElement.lang=lang;
+    document.title=d.title;
+    const md=document.querySelector('meta[name="description"]'); if(md)md.setAttribute("content",d.metaDesc);
+    document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.getAttribute("data-i18n"); if(typeof d[k]==="string")el.textContent=d[k];});
+    document.querySelectorAll("[data-i18n-html]").forEach(el=>{const k=el.getAttribute("data-i18n-html"); if(typeof d[k]==="string")el.innerHTML=d[k];});
+    document.getElementById("scene-card").innerHTML=sceneSvg(d);
+    document.getElementById("rule-table").innerHTML=tableHtml(d);
+    document.getElementById("cards").innerHTML=cardsHtml(d);
+    document.getElementById("lang-btn").setAttribute("aria-label",d.langLabel);
+    document.getElementById("theme-btn").setAttribute("aria-label",d.themeLabel);
+    renderLangSwitcher(lang);
+  }
+
+  // ==== Theme ===============================================================
+  function effTheme(){const e=document.documentElement.getAttribute("data-theme"); if(e)return e;
+    return (window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light";}
+  function updThemeIcon(){const ic=document.getElementById("theme-ic"); if(ic)ic.textContent=effTheme()==="dark"?"☀️":"🌙";}
+  function applyTheme(t){
+    if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);
+    else document.documentElement.removeAttribute("data-theme");
+    try{localStorage.setItem("czctr-theme",t);}catch(e){}
+    updThemeIcon();
+  }
+
+  // ==== Start ===============================================================
+  let stored=null; try{stored=localStorage.getItem("czctr-lang");}catch(e){}
+  applyLang(pickLang(new URLSearchParams(location.search).get("lang"),stored,navigator.language));
+  updThemeIcon();
+  (function langMenu(){
+    const btn=document.getElementById("lang-btn"), menu=document.getElementById("lang-menu");
+    const close=()=>{menu.classList.add("hidden");btn.setAttribute("aria-expanded","false");};
+    btn.addEventListener("click",e=>{e.stopPropagation();const willOpen=menu.classList.contains("hidden");menu.classList.toggle("hidden");btn.setAttribute("aria-expanded",willOpen?"true":"false");});
+    menu.querySelectorAll(".lang-opt").forEach(o=>o.addEventListener("click",e=>{e.stopPropagation();applyLang(o.getAttribute("data-lang"));close();}));
+    document.addEventListener("click",close);
+    document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
+  })();
+  document.getElementById("theme-btn").addEventListener("click",()=>applyTheme(effTheme()==="dark"?"light":"dark"));
+})();
+</script>
+</body>
+</html>
