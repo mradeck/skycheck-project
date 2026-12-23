@@ -159,8 +159,60 @@ test('Grafik: Texte werden maskiert', () => {
 test('Beispielwerte sind als solche gekennzeichnet; Seite sagt: keine Rasterwerte', () => {
   const W = { en: /Example values/, de: /Beispielwerte/, fr: /exemple/i, es: /ejemplo/i, it: /esempio/i, nl: /Voorbeeldwaarden/, pl: /Przykładowe/, cs: /Příkladové/ };
   for (const l of ALL) { assert.match(T[l].sceneNote, W[l], l); assert.match(T[l].sceneNote, /DroneMap/, l); }
-  assert.match(T.en.noticeHtml, /shows no grid values/);
-  assert.match(T.de.noticeHtml, /zeigt keine Rasterwerte/);
+});
+
+// Erwartete Wörter je Sprache: vertauschte Zeilen, Spalten oder Regeln fallen damit auf.
+const WORDS = {
+  en: { civil: /Civil/, mil: /Military/, inner: /inner zone/i, outer: /outer zone/i, onlyAbove: /^Only above/, always: /^Always$/, operator: /airfield operator/, milAtc: /military air traffic control/, noGrid: /shows no grid values/ },
+  de: { civil: /Zivil/, mil: /Militär/, inner: /Innenzone/, outer: /Außenzone/, onlyAbove: /^Nur über/, always: /^Immer$/, operator: /Flugplatzbetreiber/, milAtc: /militärischen Flugverkehrskontrolle/, noGrid: /zeigt keine Rasterwerte/ },
+  fr: { civil: /civil/, mil: /militaire/, inner: /zone intérieure/i, outer: /zone extérieure/i, onlyAbove: /^Seulement au-dessus/, always: /^Toujours$/, operator: /exploitant de l’aérodrome/, milAtc: /contrôle aérien militaire/, noGrid: /n’affiche aucune valeur de grille/ },
+  es: { civil: /civil/, mil: /militar/, inner: /zona interior/i, outer: /zona exterior/i, onlyAbove: /^Solo por encima/, always: /^Siempre$/, operator: /gestor del aeródromo/, milAtc: /control aéreo militar/, noGrid: /no muestra valores de la cuadrícula/ },
+  it: { civil: /civile/, mil: /militare/, inner: /zona interna/i, outer: /zona esterna/i, onlyAbove: /^Solo sopra/, always: /^Sempre$/, operator: /gestore dell’aerodromo/, milAtc: /traffico aereo militare/, noGrid: /non mostra valori della griglia/ },
+  nl: { civil: /Burger/, mil: /Militair/, inner: /binnenzone/i, outer: /buitenzone/i, onlyAbove: /^Alleen boven/, always: /^Altijd$/, operator: /exploitant van het vliegveld/, milAtc: /militaire luchtverkeersleiding/, noGrid: /toont geen rasterwaarden/ },
+  pl: { civil: /cywilne/, mil: /wojskowe/, inner: /wewnętrzn/, outer: /zewnętrzn/, onlyAbove: /^Tylko powyżej/, always: /^Zawsze$/, operator: /zarządzającym lotniskiem/, milAtc: /wojskową kontrolą ruchu lotniczego/, noGrid: /nie pokazuje wartości z siatki/ },
+  cs: { civil: /Civilní/, mil: /Vojenské/, inner: /vnitřní/i, outer: /vnější/i, onlyAbove: /^Jen nad/, always: /^Vždy$/, operator: /provozovatelem letiště/, milAtc: /vojenským řízením letového provozu/, noGrid: /neukazuje hodnoty gridu/ },
+};
+
+test('Regeln stehen in der richtigen Zeile und Spalte (alle Sprachen)', () => {
+  const other = { civil: 'mil', mil: 'civil', inner: 'outer', outer: 'inner' };
+  for (const l of ALL) {
+    const w = WORDS[l], rows = T[l].rows;
+    [['civil', 'outer'], ['civil', 'inner'], ['mil', 'outer'], ['mil', 'inner']].forEach(([who, zone], i) => {
+      for (const k of [who, zone]) {
+        assert.match(rows[i].kind, w[k], `${l} Zeile ${i + 1} ${k}`);
+        assert.doesNotMatch(rows[i].kind, w[other[k]], `${l} Zeile ${i + 1} ${other[k]}`);
+      }
+    });
+    assert.match(rows[0].map, w.onlyAbove, `${l} Karteneintrag Zeile 1`);
+    for (const i of [1, 2, 3]) assert.match(rows[i].map, w.always, `${l} Karteneintrag Zeile ${i + 1}`);
+    assert.match(rows[1].above.text, w.operator, `${l} Zeile 2 über`);
+    assert.doesNotMatch(rows[0].above.text, w.operator, `${l} Zeile 1 über`);
+    assert.match(rows[2].above.text, w.milAtc, `${l} Zeile 3 über`);
+  }
+});
+
+test('Kurzantwort nennt die militärische Außen- und Innenzone', () => {
+  for (const l of ALL) {
+    const mil = T[l].answerHtml.split(/(?<=\.) /).slice(-3).join(' ');
+    assert.match(mil, WORDS[l].outer, `${l} Außenzone`);
+    assert.match(mil, WORDS[l].inner, `${l} Innenzone`);
+    assert.match(mil, WORDS[l].milAtc, l);
+  }
+});
+
+test('Hinweis „keine Rasterwerte“ in allen Sprachen', () => {
+  for (const l of ALL) assert.match(T[l].noticeHtml, WORDS[l].noGrid, l);
+});
+
+test('ATZ, Ausnahme Artikel 14 Absatz 5, 120 m und Vermerk in der Grafik', () => {
+  for (const l of ALL) {
+    assert.match(T[l].sub, /CTR[\s\S]*ATZ/, l);
+    for (const x of [T[l].answerNote, T[l].cards[4].p]) assert.match(x, /250 g[\s\S]*2019\/947/, l);
+    assert.match(T[l].sceneLead, /120 m/, l);
+    const svg = M.sceneSvg(T[l]);
+    assert.ok(svg.includes(`>${T[l].svgExample}<`) && svg.includes('>CTR/ATZ<'), l);
+    assert.match(T[l].svgEdge, /CTR\/ATZ/, l);
+  }
 });
 
 test('HTML: statischer englischer Text entspricht T.en', () => {
