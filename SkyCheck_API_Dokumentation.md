@@ -887,4 +887,4 @@ Da `kp.gfz.de` keinen `Access-Control-Allow-Origin`-Header sendet, ist ein serve
 
 ---
 
-*Dokumentation erstellt aus SkyCheck v26.12.127.0 · Dezember 2026*
+*Dokumentation erstellt aus SkyCheck v26.12.128.0 · Dezember 2026*

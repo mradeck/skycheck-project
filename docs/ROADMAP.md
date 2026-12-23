@@ -200,6 +200,13 @@ Offene Ideen und geplante Verbesserungen. Kein festes Datum; Priorität nach Bed
     aviation use only“ und „Not for resale“ tragen; die Nutzung ist ungeklärt.
   - **Lettland: nicht möglich.** Kein öffentlicher Download, die Daten werden nur mit Konto verteilt.
 
+  **Nachtrag 2026-12-23 (v26.12.128.0):**
+  - **Tschechien: Regelseite erledigt (v26.12.128.0).** `cz-ctr-drone-rules.html` erklärt die
+    Flugplatz-Zonen mit Grid; die Länder-Variante `skycheck-cz` bleibt offen.
+  - **Anfrage-Entwürfe liegen vor.** Für Tschechien, das Vereinigte Königreich und Lettland gibt es
+    Entwürfe an die Herausgeber; das Senden ist Sache des Nutzers (Adressen der zuständigen Stellen
+    stehen auf deren Kontaktseiten).
+
   **Stufe 3 — derzeit keine abrufbare amtliche Datei**
   - [ ] **Tschechien (skycheck-cz).** Siehe Nachtrag Umsetzung v127 (machbar, Nutzungsbedingungen verlangen Zustimmung). Älterer Stand: unverändert zum Eintrag oben: `aim.rlp.cz/?lang=en&p=uas-gz`
         beschreibt die ED-318-Pakete (`ed_318_a1_a2.zip`, `ed_318_a3.zip`) und GeoJSON-Referenzdateien,
@@ -285,3 +292,10 @@ Offene Ideen und geplante Verbesserungen. Kein festes Datum; Priorität nach Bed
 - [ ] **Slowenien: bebautes Gebiet und Höhen.** Die Ebene „bebautes Gebiet“ (rund 190.000 Flächen) fehlt, die Quelle hat keine Höhenfelder; Gebiete „nur bei NOTAM“ bleiben gelb; die Ebenenliste ist fest und muss bei neuen amtlichen Ebenen gepflegt werden (amtliche Daten zuletzt im Mai 2026 geändert).
 - [ ] **Slowenien: Flugplätze gelb.** Flugplätze sind gelb trotz amtlich „verboten ohne Zustimmung“; Entscheidung gegebenenfalls neu bewerten.
 - [ ] **Beide: Lizenz und Sichtprüfung.** Keine Nachnutzungslizenz genannt; Stand nach den letzten Korrekturen, Karte im Vollbild und Dunkelmodus nicht im Browser gesehen; fr, es, pl ohne Muttersprachler-Prüfung.
+
+## Tschechien-Regelseite (v26.12.128.0)
+
+- [x] **Regelseite für die tschechischen Flugplatz-Zonen (Grid).** `cz-ctr-drone-rules.html`, acht Sprachen, verlinkt aus der deutschen und der niederländischen Regelseite. Erledigt mit v26.12.128.0.
+- [ ] **Tschechien-Regelseite: Übersetzungen prüfen lassen.** Die Fassungen fr, es, it, nl, pl und cs sind nicht von Muttersprachlern geprüft.
+- [ ] **Tschechien-Regelseite: Verfügung LKR314 beobachten.** Die Seite altert, wenn die Verfügung geändert wird (Prüfdatum in der Fußzeile: 2026-12-23).
+- [ ] **Tschechien-Regelseite: Sichtprüfung der übrigen Ansichten.** fr, es, it, nl, pl und en wurden nur gemessen, ein breites Handy wurde nicht angesehen.
