@@ -1,5 +1,11 @@
 // Gebündelte Netlify-Auslieferung: nur skycheck-de liefert selbst aus, alle anderen
 // Seiten reichen jede Anfrage dorthin durch. Reine Logik, keine Seiteneffekte beim Import.
+//
+// ACHTUNG:
+// - PRIMARY_SITE ist der Netlify-Name der Hauptseite. Wird die Seite umbenannt, wird sie selbst
+//   zum Proxy und alle Länder fallen aus: die Konstante vorher anpassen.
+// - Jede Änderung an einer PROXY_WATCH-Datei, auch ein Kommentar, liefert alle durchreichenden
+//   Seiten neu aus (15 Credits je Seite).
 
 export const PRIMARY_SITE = 'skycheck-de';
 export const PRIMARY_ORIGIN = 'https://skycheck-de.netlify.app';
@@ -9,17 +15,23 @@ export const PROXY_WATCH = ['scripts/netlify-site.mjs', 'scripts/netlify-build.m
 
 // Ohne Namen (lokal, unbekannt) verhält sich alles wie die Hauptseite.
 export function siteRole(siteName) {
-  return !siteName || siteName === PRIMARY_SITE ? 'primary' : 'proxy';
+  const name = (siteName ?? '').trim().toLowerCase();
+  return !name || name === PRIMARY_SITE ? 'primary' : 'proxy';
 }
 
 // "/" steht ausdrücklich da: skycheck-de schreibt "/" selbst um, und Netlify erlaubt nur einen Hop.
 export function redirectsText() {
-  return `/  ${PRIMARY_ORIGIN}/skycheck.html  200!\n/*  ${PRIMARY_ORIGIN}/:splat  200!\n`;
+  return [
+    `/  ${PRIMARY_ORIGIN}/skycheck.html  200!`,
+    `/.netlify/functions/*  ${PRIMARY_ORIGIN}/.netlify/functions/:splat  200!`,
+    `/*  ${PRIMARY_ORIGIN}/:splat  200!`,
+  ].join('\n') + '\n';
 }
 
 export function shouldBuild({ siteName, cachedRef, commitRef, changed }) {
   if (siteRole(siteName) === 'primary') return true;
-  if (!cachedRef || !commitRef) return true;
+  // Ohne Cache setzt Netlify CACHED_COMMIT_REF gleich COMMIT_REF: dann ist nichts vergleichbar.
+  if (!cachedRef || !commitRef || cachedRef === commitRef) return true;
   try {
     return changed(cachedRef, commitRef, PROXY_WATCH);
   } catch {

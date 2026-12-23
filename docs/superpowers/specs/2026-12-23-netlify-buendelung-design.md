@@ -49,18 +49,21 @@ Drei neue Dateien, eine geänderte:
    - `export const PROXY_WATCH = ['scripts/netlify-site.mjs', 'scripts/netlify-build.mjs', 'scripts/netlify-ignore.mjs']`
      (Dateien, deren Änderung die durchreichenden Seiten neu ausliefern lässt)
    - `export function siteRole(siteName)` → `'primary'` für `skycheck-de`; `'primary'` auch für
-     leeren/fehlenden Namen (lokal, unbekannt: verhält sich wie heute); sonst `'proxy'`.
+     leeren/fehlenden Namen (lokal, unbekannt: verhält sich wie heute); sonst `'proxy'`. Verglichen
+     wird `(siteName ?? '').trim().toLowerCase()`.
    - `export function redirectsText()` → Inhalt der `_redirects`-Datei einer durchreichenden Seite,
-     genau diese zwei Regeln in dieser Reihenfolge, mit Zeilenende:
+     genau diese drei Regeln in dieser Reihenfolge, mit Zeilenende:
      ```
      /  https://skycheck-de.netlify.app/skycheck.html  200!
+     /.netlify/functions/*  https://skycheck-de.netlify.app/.netlify/functions/:splat  200!
      /*  https://skycheck-de.netlify.app/:splat  200!
      ```
      (Die Startseite ausdrücklich, weil `skycheck-de` `/` selbst intern auf `/skycheck.html`
      umschreibt und Netlify nur einen Hop erlaubt.)
    - `export function shouldBuild({ siteName, cachedRef, commitRef, changed })` → boolean.
-     `primary` → immer `true`. `proxy`: `true`, wenn `cachedRef` oder `commitRef` fehlt (erste
-     Auslieferung); sonst `changed(cachedRef, commitRef, PROXY_WATCH)` — eine übergebene Funktion,
+     `primary` → immer `true`. `proxy`: `true`, wenn `cachedRef` oder `commitRef` fehlt oder
+     beide gleich sind (erste Auslieferung bzw. Bau ohne Cache: Netlify setzt dann
+     `CACHED_COMMIT_REF` gleich `COMMIT_REF`); sonst `changed(cachedRef, commitRef, PROXY_WATCH)` — eine übergebene Funktion,
      die `true` (geändert), `false` (unverändert) liefert oder wirft; wirft sie, gilt `true`
      (lieber einmal bauen als eine veraltete Regel behalten).
 2. `scripts/netlify-build.mjs` — Bauschritt (`[build] command`). Liest `process.env.SITE_NAME`.
@@ -75,7 +78,8 @@ Drei neue Dateien, eine geänderte:
    `git diff --quiet <cached> <commit> -- <dateien>` per `execFileSync` (Argumentliste, keine
    Shell) ausführt: Exit 0 → `false`, Exit 1 → `true`, alles andere → wirft. Refs werden vor dem
    Aufruf gegen `/^[0-9a-f]{7,40}$/i` geprüft; passt einer nicht → wie „fehlt“ behandeln.
-   Beendet sich mit Exit-Code 1 (bauen) oder 0 (abbrechen) und meldet die Entscheidung in einer Zeile.
+   Beendet sich mit Exit-Code 1 (bauen) oder 0 (abbrechen) und meldet die Entscheidung in einer Zeile mit Seite, Rolle und beiden Refs
+   (ungültige nur als „ungültig“, fehlende als „fehlt“, nie der Rohwert).
 4. `netlify.toml` — neuer Abschnitt ganz oben, sonst unverändert:
    ```toml
    [build]
@@ -90,34 +94,53 @@ durchreichenden Seiten greifen die `_redirects`-Regeln zuerst (erzwungen mit `!`
 ## Tests (`tests/netlify-bundle.test.mjs`, Node-Testläufer wie die übrigen)
 
 - `siteRole`: `skycheck-de` → primary; `skycheck-fr`, `skycheck-sk`, `enchanting-stardust-f713da` →
-  proxy; `''`, `undefined` → primary.
-- `redirectsText`: genau zwei Regelzeilen, erste für `/` auf `/skycheck.html`, zweite `/*` mit
-  `:splat`, beide `200!`, beide auf `PRIMARY_ORIGIN`, kein anderer Host.
+  proxy; `''`, `undefined`, `'  '`, `Skycheck-DE`, ` skycheck-de ` → primary; `SkyCheck-FR` → proxy.
+- `redirectsText`: genau drei Regelzeilen in der Reihenfolge `/` (auf `/skycheck.html`),
+  `/.netlify/functions/*`, `/*` (beide mit `:splat`), alle `200!`, alle auf `PRIMARY_ORIGIN`,
+  kein anderer Host.
 - `shouldBuild`: primary immer true (auch wenn `changed` false liefert oder wirft); proxy ohne
-  `cachedRef` → true; proxy unverändert → false; proxy geändert → true; proxy, `changed` wirft → true;
+  `cachedRef` → true; gleiche Refs → true, ohne `changed` aufzurufen; proxy unverändert → false; proxy geändert → true; proxy, `changed` wirft → true;
   `changed` bekommt genau `PROXY_WATCH`.
 - `runBuild` in einem Temp-Verzeichnis (`fs.mkdtempSync` unter `os.tmpdir()`): primary lässt alles
   unberührt (keine `_redirects`, `netlify/functions` bleibt); proxy schreibt `_redirects` mit
   `redirectsText()` und entfernt `netlify/functions`, lässt andere Dateien stehen; proxy ohne
   `netlify/functions` wirft nicht.
+- `netlify-build.mjs` direkt als Kindprozess in einem Temp-Verzeichnis: `skycheck-fr` schreibt
+  `_redirects` und entfernt `netlify/functions`; `skycheck-de` ändert nichts.
 - `netlify-ignore.mjs` als Kindprozess in einem Temp-Git-Repository mit zwei Commits: Exit 0 für
   `skycheck-fr`, wenn sich nur eine andere Datei geändert hat; Exit 1, wenn `scripts/netlify-site.mjs`
   geändert wurde; Exit 1 für `skycheck-de`; Exit 1 für `skycheck-fr` ohne `CACHED_COMMIT_REF`;
-  Exit 1 bei einem Ref mit Schadzeichen (z. B. `abc; rm -rf x`), ohne dass etwas ausgeführt wird.
+  Exit 1 bei einem Ref mit Schadzeichen (z. B. `abc; rm -rf x`), ohne dass etwas ausgeführt wird; Exit 1 bei gleichen Refs; die Meldezeile nennt Seite, Rolle und
+  Refs und nie einen ungültigen Rohwert.
 - `netlify.toml`: enthält den `[build]`-Abschnitt mit genau diesen drei Werten; `PROXY_WATCH`-Dateien
   existieren; die vorhandenen Abschnitte (Redirect `/` → `/skycheck.html`, CSP-Kopfzeile,
   `included_files`) sind weiter vorhanden.
 
 ## Was erst an einer Pilot-Seite belegbar ist (nicht Teil dieses Pakets)
 
-Kopfzeilen (CSP) von `skycheck-de` kommen durch; Zonenabfrage, Adresssuche, Luftverkehr, Webcams
-laufen über die durchgereichte Adresse; `sw.js` und die installierte App aktualisieren; die
-Abbruch-Regel bricht wirklich kostenlos ab; `git diff` funktioniert im Netlify-Bau (Tiefe des Klons).
+Pilot als Deploy Preview bzw. Branch-Deploy **einer** Seite (kostet keine Credits). Kein Push auf
+den Produktionsbranch als Pilot: der erste Push stellt alle Seiten gleichzeitig um.
+
+- P1: Zwei Bauten ohne Regeländerung brechen ab und kosten nichts (Refs im Log).
+- P2 (Pflicht): Dieselbe Zonen-Function über die Pilot-Seite binnen 5 Minuten mit zwei Orten und
+  zwei Ländern — die Antworten sind verschieden und gleich denen von `skycheck-de` (Cache-Schlüssel
+  mit Query); sonst `Netlify-Vary: query` in den Functions setzen.
+- P3: Alle 13 Functions über die Pilot-Adresse.
+- P4: `/`, `/skycheck.html`, `/?country=fr`, eine 404-Adresse; die Adresszeile bleibt.
+- P5: `skycheck-de` selbst per Deploy Preview (13 Functions, `/` geht; in der Netlify-Oberfläche
+  gesetzte Werte für Base directory, Publish, Build command ansehen).
+- P6: Alle Seiten im selben Team, keine passwortgeschützt.
+- P7: CSP und `no-cache` von `/sw.js` kommen an, eine neue Version ist sofort sichtbar, `/data/*`
+  prüfen.
+- P8: Verbrauch nach einigen Tagen ansehen.
 
 ## Bekannte Nachteile
 
-Fällt `skycheck-de` aus, fallen alle Länder aus. Jeder Aufruf zählt bei zwei Seiten. Per
-„Trigger deploy“ oder Build-Hook ausgelöste Bauten umgehen die Abbruch-Regel.
+Fällt `skycheck-de` aus, fallen alle Länder aus. Jeder Aufruf zählt bei zwei Seiten. Wird die
+Netlify-Seite `skycheck-de` umbenannt, wird sie selbst zum Proxy und alle Länder fallen aus
+(`PRIMARY_SITE` vorher anpassen). `PROXY_WATCH`-Dateien sind teuer: jede Änderung, auch ein
+Kommentar, liefert alle durchreichenden Seiten neu aus (15 Credits je Seite). Per Build-Hook
+ausgelöste Bauten umgehen die Abbruch-Regel; für „Trigger deploy“ ist eine Umgehung nicht belegt.
 
 ## Regeln für die Umsetzung
 

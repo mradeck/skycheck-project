@@ -27,12 +27,15 @@ test('siteRole: nur skycheck-de und unbekannt bauen selbst', () => {
   for (const s of ['skycheck-fr', 'skycheck-sk', 'enchanting-stardust-f713da']) assert.equal(siteRole(s), 'proxy', s);
   assert.equal(siteRole(''), 'primary');
   assert.equal(siteRole(undefined), 'primary');
+  for (const s of ['Skycheck-DE', ' skycheck-de ', '  ']) assert.equal(siteRole(s), 'primary', JSON.stringify(s));
+  assert.equal(siteRole('SkyCheck-FR'), 'proxy');
 });
 
-test('redirectsText: genau zwei erzwungene Regeln auf die Hauptseite', () => {
+test('redirectsText: genau drei erzwungene Regeln auf die Hauptseite', () => {
   assert.equal(PRIMARY_ORIGIN, 'https://skycheck-de.netlify.app');
   assert.equal(redirectsText(),
     '/  https://skycheck-de.netlify.app/skycheck.html  200!\n' +
+    '/.netlify/functions/*  https://skycheck-de.netlify.app/.netlify/functions/:splat  200!\n' +
     '/*  https://skycheck-de.netlify.app/:splat  200!\n');
 });
 
@@ -48,6 +51,9 @@ test('shouldBuild: primary immer, proxy nur bei Änderung oder im Zweifel', () =
   assert.equal(shouldBuild({ siteName: 'skycheck-fr', ...refs, changed: () => true }), true);
   assert.equal(shouldBuild({ siteName: 'skycheck-fr', ...refs, changed: boom }), true);
   const seen = [];
+  const equal = { cachedRef: 'aaaaaaa', commitRef: 'aaaaaaa' };
+  assert.equal(shouldBuild({ siteName: 'skycheck-fr', ...equal, changed: (...a) => { seen.push(a); return false; } }), true);
+  assert.deepEqual(seen, []);
   shouldBuild({ siteName: 'skycheck-fr', ...refs, changed: (...a) => { seen.push(a); return false; } });
   assert.deepEqual(seen, [['aaaaaaa', 'bbbbbbb', PROXY_WATCH]]);
 });
@@ -83,6 +89,24 @@ test('runBuild: proxy ohne netlify/functions', (t) => {
   assert.deepEqual(readdirSync(dir), ['_redirects']);
 });
 
+test('netlify-build: Direktstart wirkt nur auf durchreichenden Seiten', (t) => {
+  const script = join(ROOT, 'scripts/netlify-build.mjs');
+  const start = (dir, siteName) => {
+    const r = spawnSync(process.execPath, [script], { cwd: dir, env: { ...process.env, SITE_NAME: siteName }, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+  };
+  const proxy = siteDir(t);
+  start(proxy, 'skycheck-fr');
+  assert.equal(readFileSync(join(proxy, '_redirects'), 'utf8'), redirectsText());
+  assert.equal(existsSync(join(proxy, 'netlify/functions')), false);
+  assert.equal(existsSync(join(proxy, 'skycheck.html')), true);
+  const primary = siteDir(t);
+  const list = () => readdirSync(primary, { recursive: true }).sort();
+  const before = list();
+  start(primary, 'skycheck-de');
+  assert.deepEqual(list(), before);
+});
+
 // Temp-Repo mit zwei Commits; der zweite ändert `file`.
 const repo = (t, file) => {
   const dir = tmp(t);
@@ -102,8 +126,10 @@ const ignore = (dir, vars) => {
   const r = spawnSync(process.execPath, [IGNORE], { cwd: dir, env, encoding: 'utf8' });
   assert.equal(r.stderr, '');
   assert.equal(r.stdout.trim().split('\n').length, 1, r.stdout);
+  out = r.stdout.trim();
   return r.status;
 };
+let out = '';
 
 test('netlify-ignore: Proxy bricht ab, wenn sich nur anderes geändert hat', (t) => {
   const { dir, first, second } = repo(t, 'skycheck.html');
@@ -111,6 +137,17 @@ test('netlify-ignore: Proxy bricht ab, wenn sich nur anderes geändert hat', (t)
   assert.equal(ignore(dir, { SITE_NAME: 'skycheck-fr', ...refs }), 0);
   assert.equal(ignore(dir, { SITE_NAME: 'skycheck-de', ...refs }), 1);
   assert.equal(ignore(dir, { SITE_NAME: 'skycheck-fr', COMMIT_REF: second }), 1);
+  // Ohne Cache setzt Netlify beide Refs gleich.
+  assert.equal(ignore(dir, { SITE_NAME: 'skycheck-fr', CACHED_COMMIT_REF: second, COMMIT_REF: second }), 1);
+});
+
+test('netlify-ignore: Meldezeile nennt Seite, Rolle und Refs, nie ungültige Rohwerte', (t) => {
+  const { dir, first, second } = repo(t, 'skycheck.html');
+  ignore(dir, { SITE_NAME: 'skycheck-fr', CACHED_COMMIT_REF: first, COMMIT_REF: second });
+  for (const part of ['skycheck-fr', 'proxy', `CACHED_COMMIT_REF=${first}`, `COMMIT_REF=${second}`]) assert.ok(out.includes(part), out);
+  ignore(dir, { SITE_NAME: 'skycheck-fr', CACHED_COMMIT_REF: 'abc; geheim' });
+  assert.ok(out.includes('CACHED_COMMIT_REF=ungültig') && out.includes(' COMMIT_REF=fehlt'), out);
+  assert.equal(out.includes('geheim'), false);
 });
 
 test('netlify-ignore: Proxy baut bei geänderter Regeldatei oder unbekanntem Commit', (t) => {
