@@ -299,3 +299,10 @@ Offene Ideen und geplante Verbesserungen. Kein festes Datum; Priorität nach Bed
 - [ ] **Tschechien-Regelseite: Übersetzungen prüfen lassen.** Die Fassungen fr, es, it, nl, pl und cs sind nicht von Muttersprachlern geprüft.
 - [ ] **Tschechien-Regelseite: Verfügung LKR314 beobachten.** Die Seite altert, wenn die Verfügung geändert wird (Prüfdatum in der Fußzeile: 2026-12-23).
 - [ ] **Tschechien-Regelseite: Sichtprüfung der übrigen Ansichten.** fr, es, it, nl, pl und en wurden nur gemessen, ein breites Handy wurde nicht angesehen.
+
+## Gebündelte Netlify-Auslieferung (v26.12.128.1)
+
+- [x] **Nur `skycheck-de` liefert aus.** Die anderen Seiten reichen durch (`[build]` in `netlify.toml`, drei Skripte unter `scripts/`). Erledigt mit v26.12.128.1.
+- [ ] **Abbruch-Regel im Produktionsbetrieb prüfen.** Nach dem Release an einem weiteren Push ansehen, ob die durchreichenden Seiten abbrechen und nichts kosten.
+- [ ] **Credit-Verbrauch ansehen.** Nach einigen Tagen prüfen; die Umstellung selbst kostet einmalig rund 315 Credits.
+- [ ] **Luxemburg-Server beobachten.** `drones.geoportail.lu` antwortet nicht (Wochenlauf am 2026-12-21 und 2026-12-28 rot); der Luxemburg-Snapshot steht auf dem Stand vom 2026-11-30.
