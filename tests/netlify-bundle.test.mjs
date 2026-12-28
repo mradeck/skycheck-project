@@ -31,12 +31,13 @@ test('siteRole: nur skycheck-de und unbekannt bauen selbst', () => {
   assert.equal(siteRole('SkyCheck-FR'), 'proxy');
 });
 
-test('redirectsText: genau drei erzwungene Regeln auf die Hauptseite', () => {
+test('redirectsText: genau zwei erzwungene Regeln auf die Hauptseite', () => {
   assert.equal(PRIMARY_ORIGIN, 'https://skycheck-de.netlify.app');
   assert.equal(redirectsText(),
     '/  https://skycheck-de.netlify.app/skycheck.html  200!\n' +
-    '/.netlify/functions/*  https://skycheck-de.netlify.app/.netlify/functions/:splat  200!\n' +
     '/*  https://skycheck-de.netlify.app/:splat  200!\n');
+  // Netlify lehnt Regeln mit Quelle unter /.netlify ab.
+  for (const rule of redirectsText().trimEnd().split('\n')) assert.equal(rule.startsWith('/.netlify'), false, rule);
 });
 
 test('shouldBuild: primary immer, proxy nur bei Änderung oder im Zweifel', () => {

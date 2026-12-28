@@ -38,6 +38,7 @@ Die Adresse im Browser bleibt gleich, die Länder-Erkennung über den Hostnamen 
 - Rewrite an eine andere Netlify-Seite desselben Teams: `/pfad/*  https://andere.netlify.app/:splat  200`.
   Nur ein „Hop“ erlaubt; Zeitlimit 26 Sekunden; eigene Kopfzeilen der durchreichenden Seite gelten
   nicht für durchgereichte Inhalte.
+- Am 2026-12-28 an Vorschau-Adressen belegt: Netlify lehnt Umleitungsregeln ab, deren Quelle unter `/.netlify` liegt; Function-Aufrufe werden über `/*` durchgereicht.
 
 ## Entwurf
 
@@ -52,10 +53,9 @@ Drei neue Dateien, eine geänderte:
      leeren/fehlenden Namen (lokal, unbekannt: verhält sich wie heute); sonst `'proxy'`. Verglichen
      wird `(siteName ?? '').trim().toLowerCase()`.
    - `export function redirectsText()` → Inhalt der `_redirects`-Datei einer durchreichenden Seite,
-     genau diese drei Regeln in dieser Reihenfolge, mit Zeilenende:
+     genau diese zwei Regeln in dieser Reihenfolge, mit Zeilenende:
      ```
      /  https://skycheck-de.netlify.app/skycheck.html  200!
-     /.netlify/functions/*  https://skycheck-de.netlify.app/.netlify/functions/:splat  200!
      /*  https://skycheck-de.netlify.app/:splat  200!
      ```
      (Die Startseite ausdrücklich, weil `skycheck-de` `/` selbst intern auf `/skycheck.html`
@@ -70,7 +70,7 @@ Drei neue Dateien, eine geänderte:
    `primary`: tut nichts, meldet das in einer Zeile. `proxy`: schreibt `_redirects` (aus
    `redirectsText()`) in das Arbeitsverzeichnis und entfernt das Verzeichnis `netlify/functions`
    (rekursiv, falls vorhanden), damit die Seite keine eigenen Functions ausliefert und auch
-   `/.netlify/functions/*` durchgereicht wird; meldet beides. Die Arbeit steckt in einer
+   `/.netlify/functions/*` durchgereicht wird (über die Regel `/*`); meldet beides. Die Arbeit steckt in einer
    exportierten Funktion `runBuild({ siteName, cwd })` (gibt `{ role, wrote, removed }` zurück);
    das Skript ruft sie nur auf, wenn es direkt gestartet wurde. Schreibt nie außerhalb von `cwd`.
 3. `scripts/netlify-ignore.mjs` — Abbruch-Regel (`[build] ignore`). Ruft `shouldBuild` mit
@@ -95,8 +95,8 @@ durchreichenden Seiten greifen die `_redirects`-Regeln zuerst (erzwungen mit `!`
 
 - `siteRole`: `skycheck-de` → primary; `skycheck-fr`, `skycheck-sk`, `enchanting-stardust-f713da` →
   proxy; `''`, `undefined`, `'  '`, `Skycheck-DE`, ` skycheck-de ` → primary; `SkyCheck-FR` → proxy.
-- `redirectsText`: genau drei Regelzeilen in der Reihenfolge `/` (auf `/skycheck.html`),
-  `/.netlify/functions/*`, `/*` (beide mit `:splat`), alle `200!`, alle auf `PRIMARY_ORIGIN`,
+- `redirectsText`: genau zwei Regelzeilen in der Reihenfolge `/` (auf `/skycheck.html`),
+  `/*` (mit `:splat`), beide `200!`, beide auf `PRIMARY_ORIGIN`, keine Quelle unter `/.netlify`,
   kein anderer Host.
 - `shouldBuild`: primary immer true (auch wenn `changed` false liefert oder wirft); proxy ohne
   `cachedRef` → true; gleiche Refs → true, ohne `changed` aufzurufen; proxy unverändert → false; proxy geändert → true; proxy, `changed` wirft → true;

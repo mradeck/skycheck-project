@@ -20,10 +20,11 @@ export function siteRole(siteName) {
 }
 
 // "/" steht ausdrücklich da: skycheck-de schreibt "/" selbst um, und Netlify erlaubt nur einen Hop.
+// Netlify lehnt Regeln mit Quelle unter /.netlify ab ("Invalid /.netlify path in redirect source");
+// Function-Aufrufe laufen über die Regel /*, weil die durchreichende Seite keine eigenen Functions hat.
 export function redirectsText() {
   return [
     `/  ${PRIMARY_ORIGIN}/skycheck.html  200!`,
-    `/.netlify/functions/*  ${PRIMARY_ORIGIN}/.netlify/functions/:splat  200!`,
     `/*  ${PRIMARY_ORIGIN}/:splat  200!`,
   ].join('\n') + '\n';
 }
