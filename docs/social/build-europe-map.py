@@ -13,6 +13,9 @@ Options: --lang en|de (default en), --work DIR (temporary files),
          --reuse-map (only redo the text: takes the map renders of an earlier run
          from --work, does not start Blender and leaves the .blend alone),
          --only portrait|landscape|square, --quick (draft),
+         --animate (makes the MP4 instead of the PNGs: one country after another
+         lights up, from left to right; formats see ANIMATED. With --reuse-map it
+         also reuses the highlight renders that exist in --work),
          --labels (extra debug image with the country codes drawn on the map).
 
 A full run also saves the 3D scene as skycheck-europe.blend. It has one Blender
@@ -20,8 +23,8 @@ scene per format ("portrait", "landscape", "square": own camera and resolution, 
 objects, one object per country named by ISO code). The text is not in it; it is
 added afterwards as an HTML page photographed by Chrome.
 
-Needs Blender and Google Chrome (macOS paths below), no Python packages. The file
-runs twice: as a normal script, and inside Blender (then it only renders the map).
+Needs Blender and Google Chrome, for --animate also ffmpeg (paths below), no Python packages. The file
+runs twice: as a normal script, and inside Blender (renders, video frames).
 """
 import argparse
 import html
@@ -42,13 +45,15 @@ TEXTS = {
     "en": dict(file="", headline="Drone airspace check —\nnow in {n} European countries"),
     "de": dict(file="de-", headline="Drohnen-Luftraumcheck —\njetzt in {n} europäischen Ländern"),
 }
-ADDRESS = "skycheck-de.netlify.app"
+ADDRESS = ("skycheck", "de", ".netlify.app")  # the middle part is the country code
 
 # ── Brand colours: dark theme, `:root` in skycheck.html ─────────────────────
 BG, CARD, BORDER_HI = "#07101f", "#101f36", "#2a4a72"
 ACCENT, TEXT, TEXT2 = "#00b4d8", "#ddeeff", "#7e99bc"
+HIGHLIGHT = "#ff7043"  # country suffix, `.cl-logo b` in skycheck.html
 # Only used for the map:
 SEA, LAND_GREY, LAND_LINE, BLOCK_LINE = "#0a1729", "#333a45", "#566070", "#a5ecfa"
+HIGHLIGHT_LINE = "#ffd9c4"
 
 # ── Formats; `fit` = box (left, top, right, bottom) in px that the covered
 #    countries are scaled into. The camera is derived from it. ───────────────
@@ -57,6 +62,15 @@ FORMATS = {
     "landscape": dict(size=(1200, 627), fit=(505, 48, 1150, 585)),
     "square": dict(size=(1080, 1080), fit=(60, 244, 1020, 862)),
 }
+
+# ── Animation (--animate) ────────────────────────────────────────────────────
+ANIMATED = ("square", "portrait", "landscape")
+FPS = 30
+# Strength of the highlight (0 = cyan, 1 = orange) and of the glow in each frame of
+# one country's turn; their length sets the time per country (15 frames = 0.5 s).
+PULSE = [.30, .70, .95, 1, 1, 1, 1, 1, 1, 1, 1, 1, .80, .45, .15]
+GLOW = [.35, .90, 1.25, 1.30, 1.22, 1.14, 1.07, 1.02, 1, 1, 1, .95, .75, .40, .12]
+END_HOLD = 30           # neutral frames at the end
 
 TILT_DEG = 47           # camera angle away from straight down
 CAMERA_DISTANCE = 95    # 1 unit = 100 km; smaller = stronger perspective
@@ -69,6 +83,7 @@ CONTEXT = (-75.0, 15.0, 95.0, 84.0)
 
 BLENDER = "/Applications/Blender.app/Contents/MacOS/Blender"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+FFMPEG = "/opt/homebrew/bin/ffmpeg"
 
 
 # ════════════════════════════ Geometry ══════════════════════════════════════
@@ -98,6 +113,11 @@ def clip_ring(ring, box):
 
 def signed_area(r):
     return sum(r[i - 1][0] * r[i][1] - r[i][0] * r[i - 1][1] for i in range(len(r))) / 2
+
+
+def centroid(r):
+    w = [r[i - 1][0] * r[i][1] - r[i][0] * r[i - 1][1] for i in range(len(r))]
+    return [sum((r[i - 1][k] + r[i][k]) * w[i] for i in range(len(r))) / (3 * sum(w)) for k in (0, 1)]
 
 
 def load_countries(path):
@@ -169,6 +189,10 @@ def render_maps(job):
     mats = {True: material("covered", ACCENT, 0.17, 0.5), False: material("other", LAND_GREY)}
     lines = {True: material("covered line", BLOCK_LINE, 0.55), False: material("other line", LAND_LINE)}
 
+    lit = [material("highlight", HIGHLIGHT, 0.17, 0.5), material("highlight line", HIGHLIGHT_LINE, 0.75)]
+    for m in lit:
+        m.use_fake_user = True  # keep them in the .blend
+
     fit_points, centres = [], {}
     for iso, covered, polys in countries:
         top = BLOCK_HEIGHT if covered else GREY_HEIGHT
@@ -210,7 +234,7 @@ def render_maps(job):
         if covered:
             fit_points += [Vector(v) for v in verts]
             big = max((r[0] for r in polys), key=lambda r: abs(signed_area(r)))
-            centres[iso] = Vector((sum(p[0] for p in big) / len(big), sum(p[1] for p in big) / len(big), top))
+            centres[iso] = Vector((*centroid(big), top))
 
     sea = bpy.data.meshes.new("sea")
     sea.from_pydata([(-400, -400, 0), (400, -400, 0), (400, 400, 0), (-400, 400, 0)], [], [(0, 1, 2, 3)])
@@ -283,6 +307,22 @@ def render_maps(job):
         sc.render.filepath = fmt["out"]
         pathlib.Path(fmt["points"]).write_text(json.dumps(
             {k: [px + f * plane(v)[0], py - f * plane(v)[1]] for k, v in centres.items()}))
+    if job.get("highlight"):  # one render per covered country, that country in orange
+        for sc, fmt in zip(scenes, job["formats"]):
+            sc.render.use_persistent_data = True
+            sc.cycles.samples = min(sc.cycles.samples, 64)  # shown small and briefly
+            for iso in COVERED:
+                sc.render.filepath = fmt["highlight"].format(iso)
+                if pathlib.Path(sc.render.filepath).exists():
+                    continue
+                parts = [bpy.data.objects[iso].data, bpy.data.objects[iso + " line"].data]
+                old = [d.materials[0] for d in parts]
+                for d, m in zip(parts, lit):
+                    d.materials[0] = m
+                bpy.ops.render.render(write_still=True, scene=sc.name)
+                for d, m in zip(parts, old):
+                    d.materials[0] = m
+        return
     for sc in scenes:
         bpy.ops.render.render(write_still=True, scene=sc.name)
     if job["blend"]:
@@ -290,6 +330,77 @@ def render_maps(job):
             sc.render.filepath = f"//map-{sc.name}.png"  # next to the .blend, no private paths
         bpy.context.preferences.filepaths.save_version = 0
         bpy.ops.wm.save_as_mainfile(filepath=job["blend"], compress=True)
+
+
+def encode_video(job):
+    """Mix map, highlight renders, glow and text layers into frames and pipe them to
+    ffmpeg. Runs inside Blender only because its Python has numpy and a PNG reader."""
+    import bpy
+    import numpy as np
+
+    W, H = job["size"]
+
+    def load(path):
+        img = bpy.data.images.load(path)
+        img.alpha_mode = "CHANNEL_PACKED"  # plain values, no premultiplication
+        w, h = img.size
+        a = np.empty(w * h * 4, np.float32)
+        img.pixels.foreach_get(a)
+        bpy.data.images.remove(img)
+        a = a.reshape(h, w, 4)[::-1]
+        k = w // W
+        return a.reshape(H, k, W, k, 4).mean((1, 3)) if k > 1 else a
+
+    fy, fx = np.meshgrid(np.fft.fftfreq(H + 256), np.fft.rfftfreq(W + 256), indexing="ij")
+
+    def blur(a, sigma):
+        pad = np.pad(a, 128)
+        out = np.fft.irfft2(np.fft.rfft2(pad) * np.exp(-2 * (np.pi * sigma) ** 2 * (fx ** 2 + fy ** 2)), pad.shape)
+        return out[128:-128, 128:-128].astype(np.float32)
+
+    orange = np.array([int(HIGHLIGHT[i:i + 2], 16) / 255 for i in (1, 3, 5)], np.float32)
+    base = load(job["map"])[..., :3]
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    ff = subprocess.Popen(
+        [FFMPEG, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H + H % 2}", "-r", str(FPS),
+         "-i", "-", "-an", "-vf", "scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuv420p",
+         "-c:v", "libx264", "-preset", "slow", "-crf", "15", "-colorspace", "bt709", "-color_primaries", "bt709",
+         "-color_trc", "bt709", "-movflags", "+faststart", job["out"]], stdin=subprocess.PIPE)
+
+    def emit(rgb, text):
+        a = text[..., 3:]
+        out = rgb * (1 - a) + text[..., :3] * a
+        out = (np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)
+        if H % 2:  # H.264 (yuv420p) needs an even height: repeat the last row
+            out = np.concatenate([out, out[-1:]])
+        ff.stdin.write(out.tobytes())
+
+    for iso in job["order"]:
+        lit, text = load(job["highlight"].format(iso))[..., :3], load(job["text"].format(iso))
+        # Nothing else in the picture is orange, so the colour itself is the mask.
+        mask = np.clip((lit[..., 0] - lit[..., 2] - 0.12) / 0.3, 0, 1)
+        area = float(mask.sum())
+        cx, cy = job["centres"][iso]
+        dist = np.hypot(xx - cx, yy - cy)
+        # Countries of a few pixels get a soft orange spot, so that something lights up.
+        spot = np.clip((9.5 - dist) / 3, 0, 1) if area < 100 else 0 * dist
+        lit = lit + (orange - lit) * (spot * (1 - mask))[..., None]
+        source = np.maximum(mask, spot)
+        halo = 0.55 * blur(source, 5) + 0.55 * blur(source, 14) + 0.60 * blur(source, 34)
+        if area < 3000:  # minimum halo
+            halo = np.maximum(halo, 0.75 * np.exp(-(dist / 26) ** 2))
+        halo = (halo * (1 - 0.85 * source))[..., None] * orange
+        print(f"{iso} {area:.0f} px", flush=True)
+        for p, g in zip(PULSE, GLOW):
+            # the short flash hides the grey halfway between cyan and orange
+            rgb = base + (lit - base) * p + (0.8 * p * (1 - p) * source)[..., None]
+            emit(1 - (1 - np.minimum(rgb, 1)) * (1 - np.clip(halo * g, 0, 1)), text)
+    text = load(job["text"].format("neutral"))
+    for _ in range(END_HOLD):
+        emit(base, text)
+    ff.stdin.close()
+    if ff.wait():
+        sys.exit("ERROR: ffmpeg failed")
 
 
 # ════════════════════════════ Text composition ══════════════════════════════
@@ -303,7 +414,13 @@ body{position:relative;color:%(TEXT)s;font-family:-apple-system,BlinkMacSystemFo
 h1{font-weight:650;letter-spacing:-.015em;line-height:1.16;white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap}
 .chips b{font-weight:650;color:%(ACCENT)s;background:%(CARD)s;border:1.5px solid %(BORDER_HI)s;text-align:center;letter-spacing:.03em}
+.chips b.on{color:%(HIGHLIGHT)s;border-color:%(HIGHLIGHT)s;background:#3a2029;box-shadow:0 0 18px %(HIGHLIGHT)s99}
 .url{font-weight:600;color:%(TEXT)s}
+.url b{font-weight:inherit;color:%(HIGHLIGHT)s}
+/* other codes are wider or narrower: the line starts where the neutral one does */
+.url i{font-style:normal;position:relative;white-space:nowrap}
+.url u{visibility:hidden;text-decoration:none}
+.url s{text-decoration:none;position:absolute;left:0;top:0}
 .dbg{position:absolute;transform:translate(-50%%,-50%%);font:700 11px sans-serif;color:#000;background:#ff0;padding:0 2px}
 """
 LAYOUT = {
@@ -331,27 +448,58 @@ h1{position:absolute;left:61px;top:131px;font-size:40px}
 }
 
 
-def compose(name, lang, render, out, work, points=None):
+def screenshot(out, name, lang, work, render=None, points=None, active=None):
+    """Text over the map render; without `render` only the text, on transparent
+    ground. `active` = country shown in the address and marked in the chips."""
     W, H = FORMATS[name]["size"]
     css = (CSS + LAYOUT[name]) % {**globals(), "W": W, "H": H}
-    chips = "".join(f"<b>{c}</b>" for c in COVERED)
+    if not render:
+        css += "html,body{background:transparent}"
+    chips = "".join(f"<b{' class=on' if c == active else ''}>{c}</b>" for c in COVERED)
     dbg = "".join(f'<i class="dbg" style="left:{x}px;top:{y}px">{c}</i>' for c, (x, y) in (points or {}).items())
     headline = html.escape(TEXTS[lang]["headline"].format(n=len(COVERED))).replace("\n", "<br>")
+
+    def address(code):
+        return f"{ADDRESS[0]}<b>-{code}</b>{ADDRESS[2]}"
+
+    url = address(ADDRESS[1])
+    if active:
+        url = f"<i><u>{url}</u><s>{address(active.lower())}</s></i>"
     page = work / f"{out.stem}.html"
     page.write_text(
         f'<!doctype html><html lang="{lang}"><meta charset="utf-8"><style>{css}</style>'
-        f'<img class="map" src="{render.as_uri()}"><div class="fade"></div>'
-        f'<div class="logo">Sky<span>Check</span></div><h1>{headline}</h1>'
-        f'<div class="chips">{chips}</div><div class="url">{ADDRESS}</div>{dbg}', "utf-8")
+        + (f'<img class="map" src="{render.as_uri()}">' if render else "") +
+        f'<div class="fade"></div><div class="logo">Sky<span>Check</span></div><h1>{headline}</h1>'
+        f'<div class="chips">{chips}</div><div class="url">{url}</div>{dbg}', "utf-8")
     out.unlink(missing_ok=True)
     subprocess.run([CHROME, "--headless=new", "--hide-scrollbars", "--force-device-scale-factor=1",
                     "--force-color-profile=srgb", "--allow-file-access-from-files", "--no-first-run",
+                    *([] if render else ["--default-background-color=00000000"]),
                     f"--user-data-dir={work / 'chrome'}", f"--window-size={W},{H}",
                     f"--screenshot={out}", page.as_uri()], check=True, capture_output=True, timeout=120)
     size = struct.unpack(">II", out.read_bytes()[16:24])
     if size != (W, H):
         sys.exit(f"ERROR: {out} is {size}, expected {(W, H)}")
-    print(f"{out}  {W}x{H}")
+
+
+def blender(job):
+    r = subprocess.run([BLENDER, "-b", "--factory-startup", "--python-exit-code", "1", "-P",
+                        str(pathlib.Path(__file__).resolve()), "--", json.dumps(job)], capture_output=True, text=True)
+    if r.returncode:
+        sys.exit(r.stdout[-3000:] + r.stderr[-3000:])
+
+
+def animate(fmt, lang, work, out):
+    name = fmt["name"]
+    centres = json.loads(pathlib.Path(fmt["points"]).read_text())
+    order = sorted(COVERED, key=lambda c: centres[c][0])  # left to right in the picture
+    text = str(work / f"text-{name}-{lang}-{{}}.png")
+    for c in [None, *COVERED]:
+        screenshot(pathlib.Path(text.format(c or "neutral")), name, lang, work, active=c)
+    blender(dict(mode="video", size=fmt["size"], map=fmt["out"], highlight=fmt["highlight"], text=text,
+                 order=order, centres=centres, out=str(out)))
+    seconds = (len(order) * len(PULSE) + END_HOLD) / FPS
+    print(f"{out}  {seconds:.1f} s  {out.stat().st_size / 1e6:.1f} MB\n  order: {' '.join(order)}")
 
 
 def main():
@@ -362,6 +510,7 @@ def main():
     ap.add_argument("--work", type=pathlib.Path)
     ap.add_argument("--only", choices=FORMATS)
     ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--animate", action="store_true")
     ap.add_argument("--labels", action="store_true")
     a = ap.parse_args()
     if a.reuse_map and not a.work:
@@ -370,34 +519,42 @@ def main():
     work = (a.work or pathlib.Path(tempfile.mkdtemp(prefix="skycheck-map-"))).resolve()
     work.mkdir(parents=True, exist_ok=True)
     here = pathlib.Path(__file__).resolve()
-    formats = [dict(fmt, name=name, out=str(work / f"map-{name}.png"), points=str(work / f"points-{name}.json"))
-               for name, fmt in FORMATS.items() if a.only in (None, name)]
+    names = [n for n in FORMATS if a.only in (None, n) and (n in ANIMATED or not a.animate)]
+    if not names:
+        ap.error(f"--animate is set up for {ANIMATED}")
+    formats = [dict(FORMATS[n], name=n, out=str(work / f"map-{n}.png"), points=str(work / f"points-{n}.json"),
+                    highlight=str(work / f"highlight-{n}-{{}}.png")) for n in names]
+    job = dict(formats=formats, geojson=str(a.geojson.resolve()), quick=a.quick, blend=None)
     if not a.reuse_map:
-        for fmt in formats:
-            pathlib.Path(fmt["out"]).unlink(missing_ok=True)
-        blend = None if a.quick or a.only else here.parent / "skycheck-europe.blend"
-        job = dict(formats=formats, geojson=str(a.geojson.resolve()), quick=a.quick, blend=blend and str(blend))
-        r = subprocess.run([BLENDER, "-b", "--factory-startup", "--python-exit-code", "1", "-P", str(here), "--",
-                            json.dumps(job)], capture_output=True, text=True)
-        if r.returncode:
-            sys.exit(r.stdout[-3000:] + r.stderr[-3000:])
+        for old in [f for n in names for p in (f"map-{n}.png", f"highlight-{n}-*.png") for f in work.glob(p)]:
+            old.unlink()
+        blend = None if a.quick or a.only or a.animate else here.parent / "skycheck-europe.blend"
+        blender(dict(job, blend=blend and str(blend)))
         if blend:
             print(f"{blend}  {blend.stat().st_size / 1e6:.1f} MB")
     missing = [fmt["out"] for fmt in formats if not pathlib.Path(fmt["out"]).exists()]
     if missing:
         sys.exit(f"ERROR: no map render at {missing}")
+    if a.animate:
+        blender(dict(job, highlight=True))
     for fmt in formats:
         name, render, points = fmt["name"], pathlib.Path(fmt["out"]), pathlib.Path(fmt["points"])
         W, H = fmt["size"]
         # drafts stay in the work folder
-        out = (work if a.quick else here.parent) / f"skycheck-europe-{TEXTS[a.lang]['file']}{W}x{H}.png"
-        compose(name, a.lang, render, out, work)
+        stem = (work if a.quick else here.parent) / f"skycheck-europe-{TEXTS[a.lang]['file']}"
+        if a.animate:
+            animate(fmt, a.lang, work, pathlib.Path(f"{stem}anim-{W}x{H}.mp4"))
+            continue
+        out = pathlib.Path(f"{stem}{W}x{H}.png")
+        screenshot(out, name, a.lang, work, render)
+        print(f"{out}  {W}x{H}")
         if a.labels:
-            compose(name, a.lang, render, work / f"labels-{name}.png", work, json.loads(points.read_text()))
+            screenshot(work / f"labels-{name}.png", name, a.lang, work, render, json.loads(points.read_text()))
 
 
 if __name__ == "__main__":
     if "bpy" in sys.modules or pathlib.Path(sys.executable).name.lower().startswith("blender"):
-        render_maps(json.loads(sys.argv[sys.argv.index("--") + 1]))
+        task = json.loads(sys.argv[sys.argv.index("--") + 1])
+        (encode_video if task.get("mode") == "video" else render_maps)(task)
     else:
         main()
